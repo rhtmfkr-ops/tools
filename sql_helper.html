@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL IN 조건문 · 텍스트 일괄 변환기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .code-area {
+      font-family: 'JetBrains Mono', 'Noto Sans KR', monospace;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">SQL IN 조건문 · 텍스트 변환기</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">엑셀 목록을 SQL IN 절, 1000건 분할, 쉼표 구분, JSON 배열로 즉시 변환</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+        <button id="btnReset" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 flex-1">
+
+    <!-- 1. 변환 모드 선택 및 옵션 패널 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <!-- 프리셋 모드 탭 -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-600">변환 형식 선택</span>
+          <span class="text-[11px] text-slate-400">옵션을 바꾸면 결과가 실시간으로 갱신됩니다</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="modeButtons">
+          <button type="button" data-mode="sql_str" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition text-center bg-brand-600 text-white border-brand-600 shadow-sm">
+            SQL IN ('문자')
+          </button>
+          <button type="button" data-mode="sql_num" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+            SQL IN (숫자)
+          </button>
+          <button type="button" data-mode="sql_chunk" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+            1000건 분할 IN
+          </button>
+          <button type="button" data-mode="csv" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+            쉼표 · 구분자
+          </button>
+          <button type="button" data-mode="json" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+            JSON 배열
+          </button>
+        </div>
+      </div>
+
+      <!-- 세부 옵션 그리드 -->
+      <div class="pt-3 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <!-- 데이터 정제 체크박스 -->
+        <div class="lg:col-span-6 flex flex-wrap gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-700">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="optDedupe" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>중복 제거</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="optTrim" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>앞뒤 공백 제거</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="optEscape" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>따옴표 이스케이프('→'')</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="optInKeyword" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>IN 키워드 포함</span>
+          </label>
+        </div>
+
+        <!-- 정렬 / 줄바꿈 / 0 패딩 -->
+        <div class="lg:col-span-6 grid grid-cols-3 gap-2">
+          <div>
+            <label for="optSort" class="block text-[11px] font-semibold text-slate-500 mb-1">정렬</label>
+            <select id="optSort" class="w-full px-2.5 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="none">원본 유지</option>
+              <option value="asc">오름차순</option>
+              <option value="desc">내림차순</option>
+            </select>
+          </div>
+          <div>
+            <label for="optLineBreak" class="block text-[11px] font-semibold text-slate-500 mb-1">줄바꿈 단위</label>
+            <select id="optLineBreak" class="w-full px-2.5 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="0">한 줄로 출력</option>
+              <option value="5" selected>5개마다 줄바꿈</option>
+              <option value="10">10개마다 줄바꿈</option>
+              <option value="1">1개씩 줄바꿈</option>
+            </select>
+          </div>
+          <div>
+            <label for="optPadZero" class="block text-[11px] font-semibold text-slate-500 mb-1">앞자리 0 채우기</label>
+            <input id="optPadZero" type="number" min="0" max="30" value="0" placeholder="0 (미사용)"
+              title="예: 10 입력 시 12345 → 0000012345 (SAP 코드용)"
+              class="w-full px-2.5 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 모드별 추가 옵션 (조건부 표시) -->
+      <div id="extraChunkOptions" class="hidden pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl">
+        <div>
+          <label for="optColumnName" class="block text-[11px] font-semibold text-slate-600 mb-1">대상 컬럼명 (예: MATNR, BUKRS)</label>
+          <input id="optColumnName" type="text" value="COLUMN_NAME"
+            class="w-full px-3 py-1.5 text-xs font-mono bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label for="optChunkSize" class="block text-[11px] font-semibold text-slate-600 mb-1">분할 단위 (Oracle 최대 1000)</label>
+          <input id="optChunkSize" type="number" min="1" max="5000" value="1000"
+            class="w-full px-3 py-1.5 text-xs font-mono bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label for="optChunkQuote" class="block text-[11px] font-semibold text-slate-600 mb-1">값 타입</label>
+          <select id="optChunkQuote" class="w-full px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="str">문자열 ('값')</option>
+            <option value="num">숫자 (값)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="extraCsvOptions" class="hidden pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl">
+        <div>
+          <label for="optDelimiter" class="block text-[11px] font-semibold text-slate-600 mb-1">구분자 선택</label>
+          <select id="optDelimiter" class="w-full px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value=", ">쉼표 + 공백 (, )</option>
+            <option value=",">쉼표 (,)</option>
+            <option value=";">세미콜론 (;)</option>
+            <option value="|">파이프 (|)</option>
+            <option value="\t">탭 (Tab)</option>
+            <option value="\n">줄바꿈 (Enter)</option>
+          </select>
+        </div>
+        <div>
+          <label for="optWrapQuote" class="block text-[11px] font-semibold text-slate-600 mb-1">따옴표 감싸기</label>
+          <select id="optWrapQuote" class="w-full px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="none">감싸지 않음</option>
+            <option value="single">작은따옴표 ('값')</option>
+            <option value="double">큰따옴표 ("값")</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 좌우 입력 / 출력 영역 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- 좌측: 원본 데이터 입력 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-800">원본 목록 입력</span>
+            <span id="badgeInputCount" class="px-2 py-0.5 text-[11px] font-semibold bg-slate-200/80 text-slate-700 rounded-full">0건</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnSample" type="button" class="px-2.5 py-1 text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">
+              예시 넣기
+            </button>
+            <button id="btnClearInput" type="button" class="px-2.5 py-1 text-xs font-medium text-slate-500 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">
+              비우기
+            </button>
+          </div>
+        </div>
+        <textarea id="inputArea" rows="16" spellcheck="false"
+          placeholder="엑셀에서 열을 복사해 그대로 붙여넣으세요.&#10;(줄바꿈, 탭, 쉼표 구분 자동 인식)&#10;&#10;예시:&#10;10004512&#10;10004513&#10;10004514"
+          class="code-area custom-scrollbar w-full flex-1 p-4 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none resize-none leading-relaxed"></textarea>
+        <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-[11px] text-slate-500">
+          <span id="inputSplitInfo">입력 구분: 줄바꿈 기준 (필요 시 쉼표·탭 자동 분리)</span>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <input id="optSplitComma" type="checkbox" class="w-3.5 h-3.5 accent-emerald-600 rounded" />
+            <span>쉼표(,)도 항목 분리</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 우측: 변환 결과 출력 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm font-bold text-slate-800">변환 결과</span>
+            <span id="badgeOutputCount" class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700 rounded-full">0건</span>
+            <span id="badgeRemovedCount" class="hidden px-2 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-700 rounded-full">중복 0건 제거</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnDownload" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">
+              파일 저장
+            </button>
+            <button id="btnCopy" type="button" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm transition">
+              결과 복사
+            </button>
+          </div>
+        </div>
+        <textarea id="outputArea" rows="16" readonly spellcheck="false"
+          placeholder="왼쪽에 데이터를 붙여넣으면 변환된 결과가 이곳에 표시됩니다."
+          class="code-area custom-scrollbar w-full flex-1 p-4 text-xs sm:text-sm text-slate-900 bg-slate-50/40 focus:outline-none resize-none leading-relaxed"></textarea>
+        <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-[11px] text-slate-500">
+          <span id="outputCharCount">0자</span>
+          <span>100% 브라우저 로컬 처리 (서버 전송 없음)</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-400">
+    입력한 데이터는 외부 서버로 전송되지 않으며 브라우저 메모리에서만 즉시 변환됩니다.
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    복사되었습니다.
+  </div>
+
+  <script>
+    let currentMode = 'sql_str';
+    let toastTimer = null;
+
+    const els = {
+      inputArea: document.getElementById('inputArea'),
+      outputArea: document.getElementById('outputArea'),
+      badgeInputCount: document.getElementById('badgeInputCount'),
+      badgeOutputCount: document.getElementById('badgeOutputCount'),
+      badgeRemovedCount: document.getElementById('badgeRemovedCount'),
+      outputCharCount: document.getElementById('outputCharCount'),
+
+      optDedupe: document.getElementById('optDedupe'),
+      optTrim: document.getElementById('optTrim'),
+      optEscape: document.getElementById('optEscape'),
+      optInKeyword: document.getElementById('optInKeyword'),
+      optSort: document.getElementById('optSort'),
+      optLineBreak: document.getElementById('optLineBreak'),
+      optPadZero: document.getElementById('optPadZero'),
+      optSplitComma: document.getElementById('optSplitComma'),
+
+      extraChunkOptions: document.getElementById('extraChunkOptions'),
+      optColumnName: document.getElementById('optColumnName'),
+      optChunkSize: document.getElementById('optChunkSize'),
+      optChunkQuote: document.getElementById('optChunkQuote'),
+
+      extraCsvOptions: document.getElementById('extraCsvOptions'),
+      optDelimiter: document.getElementById('optDelimiter'),
+      optWrapQuote: document.getElementById('optWrapQuote'),
+
+      btnSample: document.getElementById('btnSample'),
+      btnClearInput: document.getElementById('btnClearInput'),
+      btnCopy: document.getElementById('btnCopy'),
+      btnDownload: document.getElementById('btnDownload'),
+      btnReset: document.getElementById('btnReset'),
+      toast: document.getElementById('toast'),
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    function parseItems(raw) {
+      if (!raw) return { rawCount: 0, items: [], removedDupes: 0 };
+
+      const splitRegex = els.optSplitComma.checked ? /[\r\n\t,]+/ : /[\r\n\t]+/;
+      let list = raw.split(splitRegex);
+
+      if (els.optTrim.checked) {
+        list = list.map((v) => v.trim());
+      }
+      list = list.filter((v) => v.length > 0);
+
+      const rawCount = list.length;
+
+      // 앞자리 0 채우기 (LPAD)
+      const padLen = Math.max(0, Math.min(30, parseInt(els.optPadZero.value, 10) || 0));
+      if (padLen > 0) {
+        list = list.map((v) => (v.length < padLen ? v.padStart(padLen, '0') : v));
+      }
+
+      // 중복 제거
+      let removedDupes = 0;
+      if (els.optDedupe.checked) {
+        const seen = new Set();
+        const unique = [];
+        for (const item of list) {
+          if (!seen.has(item)) {
+            seen.add(item);
+            unique.push(item);
+          } else {
+            removedDupes++;
+          }
+        }
+        list = unique;
+      }
+
+      // 정렬
+      const sortMode = els.optSort.value;
+      if (sortMode === 'asc') {
+        list.sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+      } else if (sortMode === 'desc') {
+        list.sort((a, b) => b.localeCompare(a, 'ko', { numeric: true }));
+      }
+
+      return { rawCount, items: list, removedDupes };
+    }
+
+    function formatGrouped(formattedItems, delimiter, perLine, indent = '') {
+      if (perLine <= 0) {
+        return formattedItems.join(delimiter);
+      }
+      const lines = [];
+      for (let i = 0; i < formattedItems.length; i += perLine) {
+        const slice = formattedItems.slice(i, i + perLine);
+        const isLast = i + perLine >= formattedItems.length;
+        lines.push(indent + slice.join(delimiter) + (isLast ? '' : delimiter.trimEnd()));
+      }
+      return lines.join('\n');
+    }
+
+    function escapeSingleQuote(str) {
+      return els.optEscape.checked ? str.replace(/'/g, "''") : str;
+    }
+
+    function convert() {
+      const { rawCount, items, removedDupes } = parseItems(els.inputArea.value);
+
+      els.badgeInputCount.textContent = `${rawCount.toLocaleString('ko-KR')}건`;
+      els.badgeOutputCount.textContent = `${items.length.toLocaleString('ko-KR')}건`;
+
+      if (removedDupes > 0) {
+        els.badgeRemovedCount.textContent = `중복 ${removedDupes.toLocaleString('ko-KR')}건 제거`;
+        els.badgeRemovedCount.classList.remove('hidden');
+      } else {
+        els.badgeRemovedCount.classList.add('hidden');
+      }
+
+      if (items.length === 0) {
+        els.outputArea.value = '';
+        els.outputCharCount.textContent = '0자';
+        return;
+      }
+
+      const perLine = parseInt(els.optLineBreak.value, 10) || 0;
+      const useIn = els.optInKeyword.checked;
+      let output = '';
+
+      if (currentMode === 'sql_str') {
+        const quoted = items.map((v) => `'${escapeSingleQuote(v)}'`);
+        const body = formatGrouped(quoted, ', ', perLine, perLine > 0 ? '  ' : '');
+        const wrapped = perLine > 0 ? `(\n${body}\n)` : `(${body})`;
+        output = useIn ? `IN ${wrapped}` : wrapped;
+      } else if (currentMode === 'sql_num') {
+        const body = formatGrouped(items, ', ', perLine, perLine > 0 ? '  ' : '');
+        const wrapped = perLine > 0 ? `(\n${body}\n)` : `(${body})`;
+        output = useIn ? `IN ${wrapped}` : wrapped;
+      } else if (currentMode === 'sql_chunk') {
+        const colName = (els.optColumnName.value || 'COLUMN_NAME').trim();
+        const chunkSize = Math.max(1, parseInt(els.optChunkSize.value, 10) || 1000);
+        const isStr = els.optChunkQuote.value === 'str';
+        const formatted = isStr ? items.map((v) => `'${escapeSingleQuote(v)}'`) : items;
+
+        const chunks = [];
+        for (let i = 0; i < formatted.length; i += chunkSize) {
+          const part = formatted.slice(i, i + chunkSize);
+          const body = formatGrouped(part, ', ', perLine, perLine > 0 ? '    ' : '');
+          const wrapped = perLine > 0 ? `(\n${body}\n  )` : `(${body})`;
+          chunks.push(`${colName} IN ${wrapped}`);
+        }
+        output = chunks.length > 1 ? `(\n  ${chunks.join('\n  OR ')}\n)` : chunks[0];
+      } else if (currentMode === 'csv') {
+        let delim = els.optDelimiter.value;
+        if (delim === '\\t') delim = '\t';
+        if (delim === '\\n') delim = '\n';
+
+        const quoteType = els.optWrapQuote.value;
+        const formatted = items.map((v) => {
+          if (quoteType === 'single') return `'${escapeSingleQuote(v)}'`;
+          if (quoteType === 'double') return `"${v.replace(/"/g, '""')}"`;
+          return v;
+        });
+        output = formatted.join(delim);
+      } else if (currentMode === 'json') {
+        output = perLine === 0 ? JSON.stringify(items) : JSON.stringify(items, null, 2);
+      }
+
+      els.outputArea.value = output;
+      els.outputCharCount.textContent = `${output.length.toLocaleString('ko-KR')}자`;
+    }
+
+    function updateModeUI(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-mode') === mode;
+        btn.className = isActive
+          ? 'mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition text-center bg-brand-600 text-white border-brand-600 shadow-sm'
+          : 'mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+      });
+
+      els.extraChunkOptions.classList.toggle('hidden', mode !== 'sql_chunk');
+      els.extraCsvOptions.classList.toggle('hidden', mode !== 'csv');
+      els.optInKeyword.disabled = !(mode === 'sql_str' || mode === 'sql_num');
+
+      convert();
+    }
+
+    async function copyOutput() {
+      const text = els.outputArea.value;
+      if (!text) {
+        showToast('복사할 결과가 없습니다.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('변환 결과가 클립보드에 복사되었습니다.');
+      } catch {
+        els.outputArea.select();
+        document.execCommand('copy');
+        showToast('변환 결과가 클립보드에 복사되었습니다.');
+      }
+    }
+
+    function downloadOutput() {
+      const text = els.outputArea.value;
+      if (!text) {
+        showToast('저장할 결과가 없습니다.');
+        return;
+      }
+      const ext = currentMode === 'json' ? 'json' : currentMode === 'csv' ? 'txt' : 'sql';
+      const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `converted_result.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`converted_result.${ext} 파일이 저장되었습니다.`);
+    }
+
+    // 이벤트 바인딩
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => updateModeUI(btn.getAttribute('data-mode')));
+    });
+
+    [
+      els.inputArea,
+      els.optDedupe,
+      els.optTrim,
+      els.optEscape,
+      els.optInKeyword,
+      els.optSort,
+      els.optLineBreak,
+      els.optPadZero,
+      els.optSplitComma,
+      els.optColumnName,
+      els.optChunkSize,
+      els.optChunkQuote,
+      els.optDelimiter,
+      els.optWrapQuote,
+    ].forEach((el) => {
+      el.addEventListener('input', convert);
+      el.addEventListener('change', convert);
+    });
+
+    els.btnSample.addEventListener('click', () => {
+      els.inputArea.value = [
+        '10004512',
+        '10004513',
+        '10004514',
+        '10004513',
+        '10004515',
+        '10004516',
+        '10004517',
+      ].join('\n');
+      convert();
+      showToast('예시 데이터가 입력되었습니다.');
+    });
+
+    els.btnClearInput.addEventListener('click', () => {
+      els.inputArea.value = '';
+      convert();
+      els.inputArea.focus();
+    });
+
+    els.btnReset.addEventListener('click', () => {
+      els.inputArea.value = '';
+      els.optDedupe.checked = true;
+      els.optTrim.checked = true;
+      els.optEscape.checked = true;
+      els.optInKeyword.checked = true;
+      els.optSplitComma.checked = false;
+      els.optSort.value = 'none';
+      els.optLineBreak.value = '5';
+      els.optPadZero.value = '0';
+      els.optColumnName.value = 'COLUMN_NAME';
+      els.optChunkSize.value = '1000';
+      els.optChunkQuote.value = 'str';
+      els.optDelimiter.value = ', ';
+      els.optWrapQuote.value = 'none';
+      updateModeUI('sql_str');
+      showToast('모든 설정이 초기화되었습니다.');
+    });
+
+    els.btnCopy.addEventListener('click', copyOutput);
+    els.btnDownload.addEventListener('click', downloadOutput);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateModeUI('sql_str');
+    });
+  </script>
+</body>
+</html>
