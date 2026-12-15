@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>웹 도구 모음 | Useful Web Tools</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(219, 234, 254, 0.55) 0px, transparent 45%),
+        radial-gradient(at 90% 15%, rgba(255, 237, 213, 0.5) 0px, transparent 45%),
+        radial-gradient(at 50% 95%, rgba(224, 231, 255, 0.45) 0px, transparent 50%);
+      min-height: 100vh;
+    }
+    .tool-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.1);
+      border-color: rgba(148, 163, 184, 0.6);
+    }
+  </style>
+</head>
+<body class="text-slate-900 antialiased flex flex-col min-h-screen">
+
+  <main class="flex-1 w-full max-w-3xl mx-auto px-5 py-14 sm:py-20">
+    <!-- 헤더 -->
+    <header class="text-center mb-12">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-slate-200/80 text-xs font-semibold text-slate-600 shadow-sm mb-4">
+        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+        <span>Simple Web Utilities</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+        무료 웹 도구 모음
+      </h1>
+      <p class="mt-3 text-sm sm:text-base text-slate-500">
+        설치나 로그인 없이 브라우저에서 바로 사용하는 간편 도구입니다.
+      </p>
+    </header>
+
+    <!-- 도구 카드 그리드 -->
+    <section id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5" aria-label="웹 도구 목록">
+      <!-- 스크립트에서 자동 렌더링 -->
+    </section>
+  </main>
+
+  <!-- 심플 푸터 -->
+  <footer class="py-8 text-center text-xs text-slate-400">
+    모든 계산과 처리는 별도 서버 저장 없이 브라우저 내에서 안전하게 실행됩니다.
+  </footer>
+
+  <script>
+    // =========================================================
+    // [도구 목록 관리]
+    // 새 도구를 추가할 때 아래 배열에 항목만 추가하면 자동으로 카드가 생성됩니다.
+    // =========================================================
+    const TOOLS = [
+      {
+        title: '잔여 대출 상환 시뮬레이터',
+        category: '금융 · 계산',
+        description: '원금균등·원리금균등·만기일시 상환 비교와 중도상환 스노우볼 효과를 차트와 스케줄표로 확인합니다.',
+        url: 'https://rhtmfkr-ops.github.io/loan-calculator/',
+        icon: '💳',
+        accentBg: 'bg-blue-50',
+        accentText: 'text-blue-600',
+        badgeBg: 'bg-blue-50 text-blue-700',
+      },
+      {
+        title: '2027 정미년 초간단 운세',
+        category: '2027 · 운세',
+        description: '이름과 생년월일만으로 2027년 붉은 양의 해 핵심 요약 운세와 오행·행운 키워드를 확인합니다.',
+        url: 'https://rhtmfkr-ops.github.io/2027-fortune-telling/fortune_2027.html',
+        icon: '🐑',
+        accentBg: 'bg-orange-50',
+        accentText: 'text-orange-600',
+        badgeBg: 'bg-orange-50 text-orange-700',
+      },
+    ];
+
+    function renderTools() {
+      const grid = document.getElementById('toolsGrid');
+      grid.innerHTML = TOOLS.map((tool) => `
+        <a href="${tool.url}" target="_blank" rel="noopener noreferrer"
+          class="tool-card group rounded-2xl p-6 flex flex-col justify-between h-full">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-2xl ${tool.accentBg} flex items-center justify-center text-2xl shadow-sm">
+                ${tool.icon}
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${tool.badgeBg}">
+                ${tool.category}
+              </span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+              ${tool.title}
+            </h2>
+            <p class="mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed">
+              ${tool.description}
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600 group-hover:text-blue-600 transition-colors">
+            <span>바로 실행하기</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderTools);
+  </script>
+</body>
+</html>
