@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연봉 실수령액 계산기 · 향후 연봉 인상 예측 시뮬레이터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">연봉 실수령액 · 인상 예측 시뮬레이터</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">2026·2027 4대보험 요율 반영 · 향후 연봉 예측 · 목표 월급 역산 · 이직 협상 비교</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+        <button id="btnReset" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- 상단 기능 탭 -->
+    <nav class="bg-white rounded-2xl border border-slate-200 shadow-sm p-1.5 grid grid-cols-2 lg:grid-cols-4 gap-1.5" aria-label="계산기 기능 탭">
+      <button type="button" data-main-tab="main" class="main-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm">
+        실수령액 · 향후 예측
+      </button>
+      <button type="button" data-main-tab="reverse" class="main-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        목표 월급 역산기
+      </button>
+      <button type="button" data-main-tab="compare" class="main-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        이직 · 연봉 협상 비교
+      </button>
+      <button type="button" data-main-tab="table" class="main-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        연봉 구간별 실수령표
+      </button>
+    </nav>
+
+    <!-- 공통 기본 조건 설정 패널 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">급여 및 공제 조건 설정</h2>
+          <p class="text-xs text-slate-500 mt-0.5">설정한 부양가족·비과세·기준 연도는 모든 탭(예측·역산·비교·구간표)에 공통 반영됩니다.</p>
+        </div>
+        <!-- 기준 연도 선택 -->
+        <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto">
+          <button type="button" data-year="2026" class="year-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition">
+            2026년 요율
+          </button>
+          <button type="button" data-year="2027" class="year-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            2027년 요율
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 좌측: 연봉/월급 입력 (6컬럼) -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex p-0.5 bg-slate-100 rounded-lg text-xs font-semibold">
+              <button type="button" data-input-mode="annual" class="input-mode-btn px-3 py-1 rounded-md bg-white text-brand-600 shadow-sm transition">연봉 기준</button>
+              <button type="button" data-input-mode="monthly" class="input-mode-btn px-3 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">월급 기준</button>
+            </div>
+            <span id="salaryKorean" class="text-xs font-bold text-brand-600">6,000만 원</span>
+          </div>
+
+          <div class="relative">
+            <input id="inputSalary" type="text" inputmode="numeric" value="60,000,000"
+              class="w-full pl-4 pr-10 py-3 text-lg font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500">원</span>
+          </div>
+
+          <!-- 빠른 증감 버튼 -->
+          <div class="flex flex-wrap gap-1.5" id="quickButtons">
+            <button type="button" data-delta="1000000" class="quick-sal-btn px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">+100만</button>
+            <button type="button" data-delta="5000000" class="quick-sal-btn px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">+500만</button>
+            <button type="button" data-delta="10000000" class="quick-sal-btn px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">+1,000만</button>
+            <button type="button" data-delta="-5000000" class="quick-sal-btn px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">-500만</button>
+          </div>
+
+          <!-- 퇴직금 별도/포함 & 원천징수 비율 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">퇴직금 구분</label>
+              <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+                <label class="cursor-pointer">
+                  <input type="radio" name="severanceMode" value="separate" checked class="peer sr-only" />
+                  <div class="py-1.5 text-center rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-brand-600 peer-checked:shadow-sm transition">별도 (÷12)</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="severanceMode" value="included" class="peer sr-only" />
+                  <div class="py-1.5 text-center rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-brand-600 peer-checked:shadow-sm transition">포함 (÷13)</div>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">근로소득세 원천징수 비율</label>
+              <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+                <label class="cursor-pointer">
+                  <input type="radio" name="taxRatio" value="0.8" class="peer sr-only" />
+                  <div class="py-1.5 text-center rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-brand-600 peer-checked:shadow-sm transition">80%</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="taxRatio" value="1.0" checked class="peer sr-only" />
+                  <div class="py-1.5 text-center rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-brand-600 peer-checked:shadow-sm transition">100%</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="taxRatio" value="1.2" class="peer sr-only" />
+                  <div class="py-1.5 text-center rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-brand-600 peer-checked:shadow-sm transition">120%</div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 비과세 및 부양가족 설정 (6컬럼) -->
+        <div class="lg:col-span-6 bg-slate-50 rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="inputNonTax" class="text-xs sm:text-sm font-semibold text-slate-700">비과세액 (월 기준)</label>
+              <span id="nonTaxKorean" class="text-xs font-semibold text-slate-500">20만 원 (식대 기본)</span>
+            </div>
+            <div class="relative">
+              <input id="inputNonTax" type="text" inputmode="numeric" value="200,000"
+                class="w-full pl-3.5 pr-9 py-2 text-sm font-semibold text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">원</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">식대 월 20만 원, 자가운전보조금 월 20만 원, 육아수당 등 비과세 합계</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="inputDependents" class="block text-xs font-semibold text-slate-700 mb-1.5">부양가족 수 (본인 포함)</label>
+              <select id="inputDependents" class="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="1" selected>1명 (본인)</option>
+                <option value="2">2명</option>
+                <option value="3">3명</option>
+                <option value="4">4명</option>
+                <option value="5">5명</option>
+                <option value="6">6명</option>
+                <option value="7">7명</option>
+                <option value="8">8명 이상</option>
+              </select>
+            </div>
+            <div>
+              <label for="inputChildren" class="block text-xs font-semibold text-slate-700 mb-1.5">8~20세 자녀 수</label>
+              <select id="inputChildren" class="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="0" selected>0명</option>
+                <option value="1">1명</option>
+                <option value="2">2명</option>
+                <option value="3">3명</option>
+                <option value="4">4명</option>
+                <option value="5">5명</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="rateInfoBanner" class="text-[11px] text-slate-600 bg-white border border-slate-200/80 rounded-xl px-3.5 py-2.5 leading-relaxed">
+            <!-- 동적 요율 요약 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: 실수령액 결과 & 향후 연봉 인상 예측 시뮬레이터 -->
+    <!-- ================================================================ -->
+    <div id="panel-main" class="tab-panel space-y-6">
+      <!-- KPI 4개 -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <span class="text-xs font-semibold text-slate-500">예상 월 실수령액</span>
+          <div id="kpiNetMonthly" class="text-2xl font-bold text-brand-600 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiNetAnnual" class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-500">연 실수령액: 0원</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">월 공제액 합계</span>
+            <span id="kpiDedRate" class="px-2 py-0.5 text-[11px] font-bold bg-rose-50 text-rose-600 rounded-full">0.0%</span>
+          </div>
+          <div id="kpiTotalDed" class="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiGrossMonthly" class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-500">세전 월급: 0원</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <span class="text-xs font-semibold text-slate-500">4대보험 합계 (월)</span>
+          <div id="kpiInsTotal" class="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiInsSub" class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-500">국민·건강·장기요양·고용</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <span class="text-xs font-semibold text-slate-500">소득세 합계 (월)</span>
+          <div id="kpiTaxTotal" class="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiTaxSub" class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-500">근로소득세 + 지방소득세</div>
+        </div>
+      </section>
+
+      <!-- 공제 상세 명세표 + 도넛 차트 -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">급여 구성 비중</h3>
+            <p class="text-xs text-slate-500 mt-0.5">세전 월급 대비 실수령액·4대보험·세금 비율</p>
+          </div>
+          <div class="relative h-64 my-4">
+            <canvas id="breakdownChart"></canvas>
+          </div>
+          <div id="breakdownLegend" class="grid grid-cols-3 gap-2 text-center text-xs pt-3 border-t border-slate-100"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-5 sm:px-6 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">항목별 공제 명세</h3>
+              <p class="text-xs text-slate-500 mt-0.5">월 기준 공제액 및 연간 환산 합계</p>
+            </div>
+            <span id="pensionCapBadge" class="hidden px-2.5 py-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 rounded-full">
+              국민연금 상한액 적용
+            </span>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-right border-collapse text-xs sm:text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th class="py-3 px-5 text-left">항목</th>
+                  <th class="py-3 px-4">적용 요율/기준</th>
+                  <th class="py-3 px-4">월 금액</th>
+                  <th class="py-3 px-5">연간 환산</th>
+                </tr>
+              </thead>
+              <tbody id="deductionBody" class="divide-y divide-slate-100 text-slate-700">
+                <!-- JS 동적 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 향후 연봉 인상 예측 시뮬레이터 -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-[10px] font-bold bg-brand-50 text-brand-700 rounded-full">PRO 기능</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">향후 연봉 인상 예측 시뮬레이터</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">매년 일정 비율로 연봉이 인상될 때 미래 세전 연봉, 월 실수령액, 물가 반영 실질 구매력을 예측합니다.</p>
+          </div>
+          <button id="btnDownloadForecastCsv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition self-start sm:self-auto">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            예측표 CSV 저장
+          </button>
+        </div>
+
+        <!-- 예측 컨트롤 패널 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 bg-slate-50 rounded-2xl border border-slate-200/80 p-4 sm:p-5">
+          <!-- 연평균 인상률 -->
+          <div class="lg:col-span-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputRaiseRate" class="text-xs sm:text-sm font-bold text-slate-700">연평균 예상 인상률</label>
+              <div class="flex items-center gap-1">
+                <input id="inputRaiseRate" type="number" step="0.5" min="0" max="30" value="5.0"
+                  class="w-16 px-2 py-1 text-right text-sm font-bold text-brand-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <span class="text-xs font-bold text-slate-600">%</span>
+              </div>
+            </div>
+            <input id="rangeRaiseRate" type="range" min="0" max="20" step="0.5" value="5.0" class="w-full accent-blue-600 cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-400">
+              <span>0% (동결)</span>
+              <span>3% (물가수준)</span>
+              <span>5% (평균)</span>
+              <span>10% (고속성장)</span>
+              <span>20%</span>
+            </div>
+          </div>
+
+          <!-- 예측 기간 & 물가상승률 -->
+          <div class="lg:col-span-3 grid grid-cols-2 gap-3">
+            <div>
+              <label for="selectHorizon" class="block text-xs font-bold text-slate-700 mb-1.5">예측 기간</label>
+              <select id="selectHorizon" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="3">3년 후까지</option>
+                <option value="5">5년 후까지</option>
+                <option value="10" selected>10년 후까지</option>
+                <option value="15">15년 후까지</option>
+                <option value="20">20년 후까지</option>
+              </select>
+            </div>
+            <div>
+              <label for="inputInflation" class="block text-xs font-bold text-slate-700 mb-1.5">예상 물가상승률</label>
+              <div class="relative">
+                <input id="inputInflation" type="number" step="0.1" min="0" max="15" value="2.5"
+                  class="w-full pl-3 pr-7 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 고급 옵션 체크박스 -->
+          <div class="lg:col-span-4 flex flex-col justify-center gap-2.5 text-xs text-slate-700">
+            <label class="inline-flex items-start gap-2 cursor-pointer select-none">
+              <input id="optPensionStep" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-blue-600 rounded" />
+              <span>
+                <strong class="font-semibold text-slate-800">국민연금 단계 인상 반영</strong>
+                <span class="block text-[11px] text-slate-500">2026년 4.75% → 2033년 6.5% (매년 +0.25%p)</span>
+              </span>
+            </label>
+            <label class="inline-flex items-start gap-2 cursor-pointer select-none">
+              <input id="optShowScenarios" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-blue-600 rounded" />
+              <span>
+                <strong class="font-semibold text-slate-800">보수(-2%p) · 적극(+2%p) 시나리오 비교</strong>
+                <span class="block text-[11px] text-slate-500">차트에서 인상률 변동에 따른 격차 확인</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 예측 핵심 요약 카드 3개 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+            <div id="fcCard1Title" class="text-xs font-semibold text-slate-500">10년 후 예상 세전 연봉</div>
+            <div id="fcCard1Val" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">0원</div>
+            <div id="fcCard1Sub" class="text-xs text-emerald-600 font-semibold mt-1">현재 대비 +0원</div>
+          </div>
+          <div class="rounded-2xl border border-brand-200 bg-brand-50/50 p-4">
+            <div id="fcCard2Title" class="text-xs font-semibold text-brand-700">10년 후 예상 월 실수령액</div>
+            <div id="fcCard2Val" class="text-xl sm:text-2xl font-bold text-brand-700 mt-1">0원</div>
+            <div id="fcCard2Sub" class="text-xs text-slate-600 mt-1">현재가치 실질 구매력: 0원</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+            <div id="fcCard3Title" class="text-xs font-semibold text-slate-500">10년간 누적 세후 총수령액</div>
+            <div id="fcCard3Val" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">0원</div>
+            <div id="fcCard3Sub" class="text-xs text-slate-500 mt-1">누적 세금·4대보험: 0원</div>
+          </div>
+        </div>
+
+        <!-- 예측 차트 -->
+        <div>
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <span id="forecastChartDesc" class="text-xs text-slate-500">연도별 세전 연봉과 세후 실수령 연봉 추이입니다.</span>
+            <div class="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+              <button type="button" id="fcTabAnnual" class="px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition">연봉·실수령 추이</button>
+              <button type="button" id="fcTabScenario" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">시나리오 월급 비교</button>
+            </div>
+          </div>
+          <div class="relative w-full h-72 sm:h-80">
+            <canvas id="forecastChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 연도별 예측 상세 테이블 -->
+        <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-2xl max-h-[420px]">
+          <table class="w-full text-right border-collapse whitespace-nowrap text-xs sm:text-sm">
+            <thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 text-xs font-semibold text-slate-600">
+              <tr>
+                <th class="py-3 px-4 text-center">연도 (경과)</th>
+                <th class="py-3 px-4">예상 세전 연봉</th>
+                <th class="py-3 px-4">월 실수령액</th>
+                <th class="py-3 px-4">전년 대비 월 증가</th>
+                <th class="py-3 px-4">물가반영 실질 월급</th>
+                <th class="py-3 px-4">실효 공제율</th>
+                <th class="py-3 px-4">누적 세후 수령액</th>
+              </tr>
+            </thead>
+            <tbody id="forecastTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- JS 동적 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: 목표 월급 역산기 -->
+    <!-- ================================================================ -->
+    <div id="panel-reverse" class="tab-panel hidden space-y-6">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">목표 월 실수령액 → 필요 연봉 역산기</h2>
+          <p class="text-xs text-slate-500 mt-1">매달 통장에 찍히길 원하는 목표 월 실수령액을 입력하면, 현재 공제 조건 기준으로 필요한 세전 연봉을 정확히 역산합니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="inputTargetNet" class="text-sm font-bold text-slate-700">목표 월 실수령액</label>
+              <span id="targetNetKorean" class="text-xs font-bold text-brand-600">500만 원</span>
+            </div>
+            <div class="relative">
+              <input id="inputTargetNet" type="text" inputmode="numeric" value="5,000,000"
+                class="w-full pl-4 pr-10 py-3 text-lg font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500">원</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-target-set="3000000" class="target-preset-btn px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg transition">월 300만</button>
+              <button type="button" data-target-set="4000000" class="target-preset-btn px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg transition">월 400만</button>
+              <button type="button" data-target-set="5000000" class="target-preset-btn px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg transition">월 500만</button>
+              <button type="button" data-target-set="7000000" class="target-preset-btn px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg transition">월 700만</button>
+              <button type="button" data-target-set="10000000" class="target-preset-btn px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg transition">월 1,000만</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl border border-brand-200 bg-brand-50/60 p-5">
+              <div class="text-xs font-semibold text-brand-700">필요한 세전 연봉 (약)</div>
+              <div id="revNeededAnnual" class="text-2xl sm:text-3xl font-bold text-brand-700 mt-1.5">0원</div>
+              <div id="revNeededAnnualKo" class="text-xs font-semibold text-slate-600 mt-1">0원</div>
+              <button id="btnApplyReverse" type="button" class="mt-3 px-3 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition">
+                이 연봉으로 상세 계산하기 →
+              </button>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-2 text-xs sm:text-sm">
+              <div class="flex justify-between"><span class="text-slate-500">세전 월급</span><span id="revGrossM" class="font-bold text-slate-800">0원</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">예상 월 4대보험</span><span id="revInsM" class="font-semibold text-slate-700">0원</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">예상 월 소득세+지방세</span><span id="revTaxM" class="font-semibold text-slate-700">0원</span></div>
+              <div class="flex justify-between pt-2 border-t border-slate-200"><span class="text-slate-600 font-semibold">실효 공제율</span><span id="revDedRate" class="font-bold text-rose-600">0%</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: 이직 · 연봉 협상 비교기 -->
+    <!-- ================================================================ -->
+    <div id="panel-compare" class="tab-panel hidden space-y-6">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">이직 · 연봉 협상 실수령 체감 비교</h2>
+          <p class="text-xs text-slate-500 mt-1">세전 연봉이 오를 때 누진세율과 4대보험 증가로 인해 실제 월 통장에 얼마나 더 들어오는지 비교합니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputCompCurrent" class="text-xs font-bold text-slate-600">현재 연봉 (A)</label>
+              <span id="compCurrentKo" class="text-xs font-semibold text-slate-500">6,000만 원</span>
+            </div>
+            <div class="relative">
+              <input id="inputCompCurrent" type="text" inputmode="numeric" value="60,000,000"
+                class="w-full pl-3.5 pr-9 py-2.5 text-base font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">원</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-brand-50/50 border border-brand-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputCompOffer" class="text-xs font-bold text-brand-700">제안 / 목표 연봉 (B)</label>
+              <span id="compOfferKo" class="text-xs font-semibold text-brand-600">7,000만 원</span>
+            </div>
+            <div class="relative">
+              <input id="inputCompOffer" type="text" inputmode="numeric" value="70,000,000"
+                class="w-full pl-3.5 pr-9 py-2.5 text-base font-bold bg-white border border-brand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">원</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" data-offer-pct="5" class="offer-pct-btn px-2.5 py-1 text-[11px] font-semibold bg-white border border-brand-200 text-brand-700 hover:bg-brand-100 rounded-lg transition">+5%</button>
+              <button type="button" data-offer-pct="10" class="offer-pct-btn px-2.5 py-1 text-[11px] font-semibold bg-white border border-brand-200 text-brand-700 hover:bg-brand-100 rounded-lg transition">+10%</button>
+              <button type="button" data-offer-pct="15" class="offer-pct-btn px-2.5 py-1 text-[11px] font-semibold bg-white border border-brand-200 text-brand-700 hover:bg-brand-100 rounded-lg transition">+15%</button>
+              <button type="button" data-offer-pct="20" class="offer-pct-btn px-2.5 py-1 text-[11px] font-semibold bg-white border border-brand-200 text-brand-700 hover:bg-brand-100 rounded-lg transition">+20%</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 비교 핵심 결과 카드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+            <div class="text-xs font-semibold text-slate-500">세전 연봉 증가 (명목 인상률)</div>
+            <div id="compGrossDiff" class="text-xl font-bold text-slate-900 mt-1">+0원</div>
+            <div id="compGrossPct" class="text-xs font-semibold text-slate-500 mt-1">+0.0%</div>
+          </div>
+          <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50">
+            <div class="text-xs font-semibold text-emerald-700">월 실수령액 실제 증가 (체감 인상률)</div>
+            <div id="compNetMonthDiff" class="text-xl font-bold text-emerald-700 mt-1">+0원 / 월</div>
+            <div id="compNetPct" class="text-xs font-semibold text-emerald-600 mt-1">+0.0% (연 +0원)</div>
+          </div>
+          <div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/40">
+            <div class="text-xs font-semibold text-rose-700">인상분 중 세금·보험료 추가 공제</div>
+            <div id="compMarginalTax" class="text-xl font-bold text-rose-600 mt-1">0.0%</div>
+            <div id="compDedDiff" class="text-xs text-slate-600 mt-1">월 공제 증가액: +0원</div>
+          </div>
+        </div>
+
+        <!-- 상세 비교표 -->
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+              <tr>
+                <th class="py-3 px-4 text-left">비교 항목</th>
+                <th class="py-3 px-4">현재 연봉 (A)</th>
+                <th class="py-3 px-4">제안 연봉 (B)</th>
+                <th class="py-3 px-4">증감 (B - A)</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- JS 동적 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: 연봉 구간별 실수령액 표 -->
+    <!-- ================================================================ -->
+    <div id="panel-table" class="tab-panel hidden space-y-6">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">연봉 구간별 실수령액 표 (3,000만 ~ 1억 5,000만 원)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">현재 설정한 기준 연도·부양가족·비과세 조건이 실시간 반영됩니다. 행을 클릭하면 메인 계산기에 즉시 적용됩니다.</p>
+          </div>
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-semibold self-start sm:self-auto">
+            <button type="button" data-step="5000000" class="table-step-btn px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition">500만 단위</button>
+            <button type="button" data-step="10000000" class="table-step-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">1,000만 단위</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar max-h-[560px]">
+          <table class="w-full text-right border-collapse whitespace-nowrap text-xs sm:text-sm">
+            <thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 text-xs font-semibold text-slate-600">
+              <tr>
+                <th class="py-3 px-4 text-center">연봉</th>
+                <th class="py-3 px-4">예상 월 실수령액</th>
+                <th class="py-3 px-4">월 공제액 합계</th>
+                <th class="py-3 px-4">국민연금</th>
+                <th class="py-3 px-4">건강+장기요양</th>
+                <th class="py-3 px-4">고용보험</th>
+                <th class="py-3 px-4">소득세+지방세</th>
+                <th class="py-3 px-4">실효 공제율</th>
+              </tr>
+            </thead>
+            <tbody id="bracketTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- JS 동적 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 개발자 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">이 개발자의 블로그에서 다른 금융·IT 실무 도구 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">엑셀·파워쉘 자동화, SAP 실무, AI 활용 및 생활 밀착형 무료 도구를 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>이 개발자의 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 space-y-1">
+    <p>* 본 계산기는 2026·2027년 4대보험 요율 및 국세청 근로소득 간이세액표 산출 공식을 기반으로 한 참고용 도구입니다. 실제 급여는 회사별 상여금 지급 주기, 보수월액 산정 기준, 연말정산 항목에 따라 소액 차이가 발생할 수 있습니다.</p>
+    <p>* 입력하신 연봉 및 조건은 외부 서버로 전송되지 않으며 브라우저 내에서만 계산됩니다.</p>
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    // =========================================================
+    // [배포 설정] 개발자 네이버 블로그 주소 (필요 시 게시글 URL로 변경)
+    // =========================================================
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+
+    // 상태 변수
+    const state = {
+      activeTab: 'main',
+      year: 2026,
+      inputMode: 'annual', // 'annual' | 'monthly'
+      annualSalary: 60000000,
+      severanceIncluded: false,
+      taxRatio: 1.0,
+      nonTaxMonthly: 200000,
+      dependents: 1,
+      children: 0,
+      // 예측 설정
+      raiseRate: 5.0,
+      horizon: 10,
+      inflation: 2.5,
+      pensionStep: true,
+      showScenarios: true,
+      forecastChartMode: 'annual', // 'annual' | 'scenario'
+      // 역산 / 비교 / 구간표
+      targetNetMonthly: 5000000,
+      compCurrent: 60000000,
+      compOffer: 70000000,
+      bracketStep: 5000000,
+    };
+
+    let breakdownChart = null;
+    let forecastChart = null;
+    let lastForecastRows = [];
+    let lastReversedAnnual = 0;
+    let toastTimer = null;
+
+    // 4대보험 요율 정의 (근로자 부담분)
+    const RATES = {
+      2026: {
+        pension: 0.0475,       // 전체 9.5% 중 50%
+        pensionMin: 410000,
+        pensionMax: 6590000,   // 2026.7~2027.6 기준소득월액 상한
+        health: 0.03595,       // 전체 7.19% 중 50%
+        healthMax: 4591740,
+        ltcOfHealth: 0.1314,   // 건강보험료의 13.14%
+        emp: 0.009,            // 실업급여 1.8% 중 50%
+      },
+      2027: {
+        pension: 0.0500,       // 전체 10.0% 중 50% (연금개혁 매년 +0.25%p)
+        pensionMin: 410000,
+        pensionMax: 6590000,
+        health: 0.03595,       // 7.19% 동결
+        healthMax: 4591740,
+        ltcOfHealth: 0.1390,   // 건강보험료의 13.90%
+        emp: 0.009,            // 현행 0.9% 기준
+      },
+    };
+
+    // 유틸리티
+    function parseNum(str) {
+      if (typeof str === 'number') return isNaN(str) ? 0 : str;
+      const cleaned = String(str || '').replace(/[^0-9]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function fmt(num) {
+      return Math.round(num || 0).toLocaleString('ko-KR');
+    }
+
+    function fmtKorean(num) {
+      const n = Math.floor(Math.abs(num || 0));
+      if (n === 0) return '0원';
+      const eok = Math.floor(n / 100000000);
+      const man = Math.floor((n % 100000000) / 10000);
+      const rest = n % 10000;
+      const parts = [];
+      if (eok > 0) parts.push(`${eok.toLocaleString('ko-KR')}억`);
+      if (man > 0) parts.push(`${man.toLocaleString('ko-KR')}만`);
+      if (rest > 0 && eok === 0) parts.push(`${rest.toLocaleString('ko-KR')}`);
+      return `${parts.join(' ')} 원`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-20', 'opacity-0');
+      }, 2300);
+    }
+
+    /**
+     * 핵심 급여 공제 계산 함수
+     * - 4대보험(국민연금 상·하한액, 건강보험 상한액 포함)
+     * - 국세청 근로소득 간이세액표 산출 공식 기반 근로소득세 + 지방소득세
+     */
+    function calculateSalary(annualSalary, opts = {}) {
+      const year = opts.year ?? state.year;
+      const severanceIncluded = opts.severanceIncluded ?? state.severanceIncluded;
+      const nonTaxMonthly = opts.nonTaxMonthly ?? state.nonTaxMonthly;
+      const dependents = opts.dependents ?? state.dependents;
+      const children = opts.children ?? state.children;
+      const taxRatio = opts.taxRatio ?? state.taxRatio;
+
+      const baseRateObj = RATES[year] || RATES[2026];
+      const pensionRate = opts.pensionRateOverride ?? baseRateObj.pension;
+
+      const divisor = severanceIncluded ? 13 : 12;
+      const monthlyGross = annualSalary > 0 ? annualSalary / divisor : 0;
+      const taxableMonthly = Math.max(0, monthlyGross - nonTaxMonthly);
+
+      // 1. 국민연금 (천원 미만 절사 후 상·하한 적용)
+      let pension = 0;
+      let pensionCapped = false;
+      if (taxableMonthly > 0) {
+        const floored = Math.floor(taxableMonthly / 1000) * 1000;
+        if (floored >= baseRateObj.pensionMax) pensionCapped = true;
+        const pensionBase = Math.min(baseRateObj.pensionMax, Math.max(baseRateObj.pensionMin, floored));
+        pension = Math.floor((pensionBase * pensionRate) / 10) * 10;
+      }
+
+      // 2. 건강보험 & 장기요양보험
+      const health = Math.min(
+        baseRateObj.healthMax,
+        Math.floor((taxableMonthly * baseRateObj.health) / 10) * 10
+      );
+      const ltc = Math.floor((health * baseRateObj.ltcOfHealth) / 10) * 10;
+
+      // 3. 고용보험
+      const emp = Math.floor((taxableMonthly * baseRateObj.emp) / 10) * 10;
+
+      // 4. 근로소득세 (간이세액표 공식)
+      const annualTaxable = taxableMonthly * 12;
+
+      // 근로소득공제
+      let earnedDed = 0;
+      if (annualTaxable <= 5000000) {
+        earnedDed = annualTaxable * 0.7;
+      } else if (annualTaxable <= 15000000) {
+        earnedDed = 3500000 + (annualTaxable - 5000000) * 0.4;
+      } else if (annualTaxable <= 45000000) {
+        earnedDed = 7500000 + (annualTaxable - 15000000) * 0.15;
+      } else if (annualTaxable <= 100000000) {
+        earnedDed = 12000000 + (annualTaxable - 45000000) * 0.05;
+      } else {
+        earnedDed = Math.min(20000000, 14750000 + (annualTaxable - 100000000) * 0.02);
+      }
+      const earnedIncome = Math.max(0, annualTaxable - earnedDed);
+
+      // 인적공제 & 연금보험료 공제
+      const personalDed = dependents * 1500000;
+      const pensionDed = pension * 12;
+
+      // 특별소득공제 (간이세액표 표준 근사)
+      let specialDed = 0;
+      if (annualTaxable <= 30000000) {
+        specialDed = dependents === 1 ? 3100000 + annualTaxable * 0.04
+          : dependents === 2 ? 3600000 + annualTaxable * 0.04
+          : 5000000 + annualTaxable * 0.07;
+      } else if (annualTaxable <= 45000000) {
+        const ex = annualTaxable - 30000000;
+        specialDed = dependents === 1 ? 3100000 + annualTaxable * 0.04 - ex * 0.05
+          : dependents === 2 ? 3600000 + annualTaxable * 0.04 - ex * 0.05
+          : 5000000 + annualTaxable * 0.07 - ex * 0.05;
+      } else if (annualTaxable <= 70000000) {
+        specialDed = dependents === 1 ? 3100000 + annualTaxable * 0.015
+          : dependents === 2 ? 3600000 + annualTaxable * 0.02
+          : 5000000 + annualTaxable * 0.05;
+      } else if (annualTaxable <= 120000000) {
+        specialDed = dependents === 1 ? 3100000 + annualTaxable * 0.005
+          : dependents === 2 ? 3600000 + annualTaxable * 0.01
+          : 5000000 + annualTaxable * 0.03;
+      } else {
+        specialDed = dependents === 1 ? 3100000 : dependents === 2 ? 3600000 : 5000000;
+      }
+
+      const taxBase = Math.max(0, earnedIncome - personalDed - pensionDed - specialDed);
+
+      // 종합소득세 누진세율표
+      let calcTax = 0;
+      if (taxBase <= 14000000) {
+        calcTax = taxBase * 0.06;
+      } else if (taxBase <= 50000000) {
+        calcTax = 840000 + (taxBase - 14000000) * 0.15;
+      } else if (taxBase <= 88000000) {
+        calcTax = 6240000 + (taxBase - 50000000) * 0.24;
+      } else if (taxBase <= 150000000) {
+        calcTax = 15360000 + (taxBase - 88000000) * 0.35;
+      } else if (taxBase <= 300000000) {
+        calcTax = 37060000 + (taxBase - 150000000) * 0.38;
+      } else if (taxBase <= 500000000) {
+        calcTax = 94060000 + (taxBase - 300000000) * 0.40;
+      } else if (taxBase <= 1000000000) {
+        calcTax = 174060000 + (taxBase - 500000000) * 0.42;
+      } else {
+        calcTax = 384060000 + (taxBase - 1000000000) * 0.45;
+      }
+
+      // 근로소득세액공제 및 한도
+      let taxCredit = calcTax <= 1300000
+        ? calcTax * 0.55
+        : 715000 + (calcTax - 1300000) * 0.30;
+
+      let creditLimit = 740000;
+      if (annualTaxable <= 33000000) {
+        creditLimit = 740000;
+      } else if (annualTaxable <= 70000000) {
+        creditLimit = Math.max(660000, 740000 - (annualTaxable - 33000000) * 0.008);
+      } else if (annualTaxable <= 120000000) {
+        creditLimit = Math.max(500000, 660000 - (annualTaxable - 70000000) * 0.5);
+      } else {
+        creditLimit = Math.max(200000, 500000 - (annualTaxable - 120000000) * 0.5);
+      }
+      taxCredit = Math.min(taxCredit, creditLimit);
+
+      const annualIncomeTax = Math.max(0, calcTax - taxCredit);
+      let incomeTax = Math.floor(((annualIncomeTax / 12) * taxRatio) / 10) * 10;
+
+      // 자녀세액공제 (월 차감)
+      let childCreditM = 0;
+      if (children === 1) childCreditM = 12500;
+      else if (children === 2) childCreditM = 29160;
+      else if (children >= 3) childCreditM = 29160 + (children - 2) * 25000;
+
+      incomeTax = Math.max(0, Math.floor((incomeTax - childCreditM) / 10) * 10);
+      const localTax = Math.floor((incomeTax * 0.1) / 10) * 10;
+
+      const insTotal = pension + health + ltc + emp;
+      const taxTotal = incomeTax + localTax;
+      const totalDed = insTotal + taxTotal;
+      const netMonthly = Math.max(0, Math.round(monthlyGross - totalDed));
+      const dedRate = monthlyGross > 0 ? (totalDed / monthlyGross) * 100 : 0;
+
+      return {
+        annualSalary,
+        monthlyGross: Math.round(monthlyGross),
+        taxableMonthly: Math.round(taxableMonthly),
+        pension,
+        pensionRate,
+        pensionCapped,
+        health,
+        ltc,
+        emp,
+        insTotal,
+        incomeTax,
+        localTax,
+        taxTotal,
+        totalDed,
+        netMonthly,
+        netAnnual: netMonthly * 12,
+        dedRate,
+      };
+    }
+
+    // 연도별 국민연금 단계 인상 요율 계산 (2026: 4.75% -> 2033: 6.50%, 매년 +0.25%p)
+    function getProjectedPensionRate(calendarYear) {
+      if (!state.pensionStep) {
+        return RATES[state.year].pension;
+      }
+      const steps = Math.max(0, Math.min(7, calendarYear - 2026));
+      return 0.0475 + steps * 0.0025;
+    }
+
+    // 1. 메인 실수령액 렌더링
+    function renderMainSummary() {
+      const res = calculateSalary(state.annualSalary);
+      const rObj = RATES[state.year];
+
+      document.getElementById('rateInfoBanner').innerHTML = `
+        <strong>${state.year}년 근로자 부담 요율:</strong>
+        국민연금 ${(rObj.pension * 100).toFixed(2)}% (상한 월 659만) ·
+        건강보험 ${(rObj.health * 100).toFixed(3)}% ·
+        장기요양 건보의 ${(rObj.ltcOfHealth * 100).toFixed(2)}% ·
+        고용보험 ${(rObj.emp * 100).toFixed(1)}%
+      `;
+
+      document.getElementById('kpiNetMonthly').textContent = `${fmt(res.netMonthly)}원`;
+      document.getElementById('kpiNetAnnual').textContent = `연 실수령액: ${fmt(res.netAnnual)}원 (${fmtKorean(res.netAnnual)})`;
+      document.getElementById('kpiTotalDed').textContent = `${fmt(res.totalDed)}원`;
+      document.getElementById('kpiDedRate').textContent = `공제율 ${res.dedRate.toFixed(1)}%`;
+      document.getElementById('kpiGrossMonthly').textContent = `세전 월급: ${fmt(res.monthlyGross)}원`;
+      document.getElementById('kpiInsTotal').textContent = `${fmt(res.insTotal)}원`;
+      document.getElementById('kpiInsSub').textContent = `연간 ${fmt(res.insTotal * 12)}원`;
+      document.getElementById('kpiTaxTotal').textContent = `${fmt(res.taxTotal)}원`;
+      document.getElementById('kpiTaxSub').textContent = `연간 ${fmt(res.taxTotal * 12)}원 (원천징수 ${Math.round(state.taxRatio * 100)}%)`;
+
+      document.getElementById('pensionCapBadge').classList.toggle('hidden', !res.pensionCapped);
+
+      // 공제 명세표
+      const rows = [
+        { name: '국민연금', desc: `${(res.pensionRate * 100).toFixed(2)}%${res.pensionCapped ? ' (상한적용)' : ''}`, m: res.pension, color: 'text-slate-700' },
+        { name: '건강보험', desc: `${(rObj.health * 100).toFixed(3)}%`, m: res.health, color: 'text-slate-700' },
+        { name: '장기요양보험', desc: `건강보험료의 ${(rObj.ltcOfHealth * 100).toFixed(2)}%`, m: res.ltc, color: 'text-slate-700' },
+        { name: '고용보험', desc: `${(rObj.emp * 100).toFixed(1)}%`, m: res.emp, color: 'text-slate-700' },
+        { name: '근로소득세', desc: `간이세액표 (${Math.round(state.taxRatio * 100)}%)`, m: res.incomeTax, color: 'text-amber-700' },
+        { name: '지방소득세', desc: '근로소득세의 10%', m: res.localTax, color: 'text-amber-700' },
+      ];
+
+      document.getElementById('deductionBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-2.5 px-5 text-left font-semibold text-slate-800">${r.name}</td>
+          <td class="py-2.5 px-4 text-slate-500 text-xs">${r.desc}</td>
+          <td class="py-2.5 px-4 font-semibold ${r.color}">${fmt(r.m)}원</td>
+          <td class="py-2.5 px-5 text-slate-500">${fmt(r.m * 12)}원</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-slate-50 font-bold">
+          <td class="py-3 px-5 text-left text-slate-900">공제액 합계</td>
+          <td class="py-3 px-4 text-rose-600">세전 대비 ${res.dedRate.toFixed(1)}%</td>
+          <td class="py-3 px-4 text-rose-600">${fmt(res.totalDed)}원</td>
+          <td class="py-3 px-5 text-slate-700">${fmt(res.totalDed * 12)}원</td>
+        </tr>
+        <tr class="bg-brand-50/60 font-bold">
+          <td class="py-3 px-5 text-left text-brand-700">예상 실수령액</td>
+          <td class="py-3 px-4 text-brand-600">세전 대비 ${(100 - res.dedRate).toFixed(1)}%</td>
+          <td class="py-3 px-4 text-brand-700">${fmt(res.netMonthly)}원</td>
+          <td class="py-3 px-5 text-brand-700">${fmt(res.netAnnual)}원</td>
+        </tr>
+      `;
+
+      // 도넛 차트
+      const ctx = document.getElementById('breakdownChart').getContext('2d');
+      if (breakdownChart) breakdownChart.destroy();
+      const netPct = res.monthlyGross > 0 ? ((res.netMonthly / res.monthlyGross) * 100).toFixed(1) : '0.0';
+      const insPct = res.monthlyGross > 0 ? ((res.insTotal / res.monthlyGross) * 100).toFixed(1) : '0.0';
+      const taxPct = res.monthlyGross > 0 ? ((res.taxTotal / res.monthlyGross) * 100).toFixed(1) : '0.0';
+
+      breakdownChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['월 실수령액', '4대보험', '소득세+지방세'],
+          datasets: [{
+            data: [res.netMonthly, res.insTotal, res.taxTotal],
+            backgroundColor: ['#2563eb', '#10b981', '#f59e0b'],
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.label}: ${fmt(c.parsed)}원`,
+              },
+            },
+          },
+        },
+      });
+
+      document.getElementById('breakdownLegend').innerHTML = `
+        <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600 mr-1"></span><span class="text-slate-500">실수령</span><div class="font-bold text-slate-800 mt-0.5">${netPct}%</div></div>
+        <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1"></span><span class="text-slate-500">4대보험</span><div class="font-bold text-slate-800 mt-0.5">${insPct}%</div></div>
+        <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1"></span><span class="text-slate-500">소득세</span><div class="font-bold text-slate-800 mt-0.5">${taxPct}%</div></div>
+      `;
+    }
+
+    // 2. 향후 연봉 인상 예측 계산 및 렌더링
+    function buildForecastSeries(ratePct) {
+      const rows = [];
+      let cumNet = 0;
+      let cumDed = 0;
+      const startYear = state.year;
+
+      for (let i = 0; i <= state.horizon; i++) {
+        const calYear = startYear + i;
+        const projSalary = Math.round(state.annualSalary * Math.pow(1 + ratePct / 100, i));
+        const rateYearKey = calYear >= 2027 ? 2027 : 2026;
+        const pRate = getProjectedPensionRate(calYear);
+
+        const calc = calculateSalary(projSalary, {
+          year: rateYearKey,
+          pensionRateOverride: pRate,
+        });
+
+        const realNetMonthly = Math.round(calc.netMonthly / Math.pow(1 + state.inflation / 100, i));
+        const prevNet = i > 0 ? rows[i - 1].netMonthly : calc.netMonthly;
+        const diffNetMonthly = i > 0 ? calc.netMonthly - prevNet : 0;
+
+        if (i > 0) {
+          cumNet += calc.netAnnual;
+          cumDed += calc.totalDed * 12;
+        }
+
+        rows.push({
+          step: i,
+          calYear,
+          annualSalary: projSalary,
+          netMonthly: calc.netMonthly,
+          netAnnual: calc.netAnnual,
+          realNetMonthly,
+          diffNetMonthly,
+          dedRate: calc.dedRate,
+          cumNet,
+          cumDed,
+        });
+      }
+      return rows;
+    }
+
+    function renderForecast() {
+      const baseRows = buildForecastSeries(state.raiseRate);
+      lastForecastRows = baseRows;
+      const first = baseRows[0];
+      const last = baseRows[baseRows.length - 1];
+
+      document.getElementById('fcCard1Title').textContent = `${state.horizon}년 후 (${last.calYear}년) 예상 세전 연봉`;
+      document.getElementById('fcCard1Val').textContent = `${fmt(last.annualSalary)}원`;
+      const grossGain = last.annualSalary - first.annualSalary;
+      document.getElementById('fcCard1Sub').textContent = `현재 대비 +${fmt(grossGain)}원 (${fmtKorean(last.annualSalary)})`;
+
+      document.getElementById('fcCard2Title').textContent = `${state.horizon}년 후 예상 월 실수령액`;
+      document.getElementById('fcCard2Val').textContent = `${fmt(last.netMonthly)}원`;
+      const netGainM = last.netMonthly - first.netMonthly;
+      document.getElementById('fcCard2Sub').textContent = `현재 대비 +${fmt(netGainM)}원 · 물가반영 실질 ${fmt(last.realNetMonthly)}원`;
+
+      document.getElementById('fcCard3Title').textContent = `향후 ${state.horizon}년간 누적 세후 총수령액`;
+      document.getElementById('fcCard3Val').textContent = `${fmtKorean(last.cumNet)}`;
+      document.getElementById('fcCard3Sub').textContent = `누적 세금·4대보험: ${fmtKorean(last.cumDed)}`;
+
+      // 테이블 렌더링
+      document.getElementById('forecastTableBody').innerHTML = baseRows.map((r) => `
+        <tr class="${r.step === 0 ? 'bg-slate-50/80 font-semibold' : 'hover:bg-slate-50/70'}">
+          <td class="py-2.5 px-4 text-center font-semibold text-slate-800">${r.calYear}년 <span class="text-[11px] font-normal text-slate-400">(${r.step === 0 ? '현재' : `+${r.step}년`})</span></td>
+          <td class="py-2.5 px-4 font-semibold text-slate-900">${fmt(r.annualSalary)}원</td>
+          <td class="py-2.5 px-4 font-bold text-brand-600">${fmt(r.netMonthly)}원</td>
+          <td class="py-2.5 px-4 ${r.diffNetMonthly > 0 ? 'text-emerald-600 font-medium' : 'text-slate-400'}">${r.step === 0 ? '-' : `+${fmt(r.diffNetMonthly)}원`}</td>
+          <td class="py-2.5 px-4 text-slate-600">${fmt(r.realNetMonthly)}원</td>
+          <td class="py-2.5 px-4 text-slate-500">${r.dedRate.toFixed(1)}%</td>
+          <td class="py-2.5 px-4 text-slate-700">${r.step === 0 ? '-' : `${fmt(r.cumNet)}원`}</td>
+        </tr>
+      `).join('');
+
+      // 차트 렌더링
+      const ctx = document.getElementById('forecastChart').getContext('2d');
+      if (forecastChart) forecastChart.destroy();
+      const labels = baseRows.map(r => `${r.calYear}년`);
+
+      if (state.forecastChartMode === 'annual') {
+        document.getElementById('forecastChartDesc').textContent = `연평균 ${state.raiseRate}% 인상 적용 시 세전 연봉과 세후 실수령 연봉 추이입니다.`;
+        forecastChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '예상 세전 연봉',
+                data: baseRows.map(r => r.annualSalary),
+                borderColor: '#94a3b8',
+                borderDash: [5, 5],
+                borderWidth: 2,
+                tension: 0.25,
+                pointRadius: 3,
+              },
+              {
+                label: '예상 세후 연 실수령액',
+                data: baseRows.map(r => r.netAnnual),
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.25,
+                pointRadius: 3.5,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter, Noto Sans KR', size: 12 } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.parsed.y)}원` } },
+            },
+            scales: {
+              y: {
+                beginAtZero: false,
+                grid: { color: '#f1f5f9' },
+                ticks: { callback: (v) => v >= 100000000 ? `${(v / 100000000).toFixed(1)}억` : `${Math.round(v / 10000).toLocaleString()}만`, font: { size: 11 } },
+              },
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            },
+          },
+        });
+      } else {
+        const lowRate = Math.max(0, state.raiseRate - 2);
+        const highRate = state.raiseRate + 2;
+        const lowRows = buildForecastSeries(lowRate);
+        const highRows = buildForecastSeries(highRate);
+
+        const datasets = [
+          {
+            label: `기본 (${state.raiseRate}%) 월 실수령`,
+            data: baseRows.map(r => r.netMonthly),
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+            borderWidth: 2.5,
+            fill: false,
+            tension: 0.25,
+            pointRadius: 3.5,
+          },
+          {
+            label: `물가반영 실질 월급 (${state.inflation}%)`,
+            data: baseRows.map(r => r.realNetMonthly),
+            borderColor: '#f59e0b',
+            borderDash: [4, 4],
+            borderWidth: 2,
+            tension: 0.25,
+            pointRadius: 2.5,
+          },
+        ];
+
+        if (state.showScenarios) {
+          datasets.unshift({
+            label: `적극 (+2%p → ${highRate}%)`,
+            data: highRows.map(r => r.netMonthly),
+            borderColor: '#10b981',
+            borderWidth: 2,
+            tension: 0.25,
+            pointRadius: 2.5,
+          });
+          datasets.push({
+            label: `보수 (-2%p → ${lowRate}%)`,
+            data: lowRows.map(r => r.netMonthly),
+            borderColor: '#94a3b8',
+            borderWidth: 1.8,
+            tension: 0.25,
+            pointRadius: 2,
+          });
+        }
+
+        document.getElementById('forecastChartDesc').textContent = '인상률 시나리오별 월 실수령액 변화와 물가상승률 반영 실질 구매력을 비교합니다.';
+        forecastChart = new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter, Noto Sans KR', size: 12 } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.parsed.y)}원` } },
+            },
+            scales: {
+              y: {
+                beginAtZero: false,
+                grid: { color: '#f1f5f9' },
+                ticks: { callback: (v) => `${Math.round(v / 10000).toLocaleString()}만`, font: { size: 11 } },
+              },
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            },
+          },
+        });
+      }
+    }
+
+    // 3. 목표 월급 역산기 (이진 탐색)
+    function renderReverse() {
+      const target = state.targetNetMonthly;
+      document.getElementById('targetNetKorean').textContent = fmtKorean(target);
+
+      if (target <= 0) {
+        lastReversedAnnual = 0;
+        document.getElementById('revNeededAnnual').textContent = '0원';
+        document.getElementById('revNeededAnnualKo').textContent = '0원';
+        return;
+      }
+
+      let lo = target * 12;
+      let hi = Math.max(target * 26, 2000000000);
+      for (let i = 0; i < 45; i++) {
+        const mid = (lo + hi) / 2;
+        const res = calculateSalary(mid);
+        if (res.netMonthly < target) lo = mid;
+        else hi = mid;
+      }
+
+      const neededAnnual = Math.ceil(hi / 10000) * 10000;
+      lastReversedAnnual = neededAnnual;
+      const calc = calculateSalary(neededAnnual);
+
+      document.getElementById('revNeededAnnual').textContent = `${fmt(neededAnnual)}원`;
+      document.getElementById('revNeededAnnualKo').textContent = `약 ${fmtKorean(neededAnnual)} (월 실수령 ${fmt(calc.netMonthly)}원)`;
+      document.getElementById('revGrossM').textContent = `${fmt(calc.monthlyGross)}원`;
+      document.getElementById('revInsM').textContent = `${fmt(calc.insTotal)}원`;
+      document.getElementById('revTaxM').textContent = `${fmt(calc.taxTotal)}원`;
+      document.getElementById('revDedRate').textContent = `${calc.dedRate.toFixed(1)}%`;
+    }
+
+    // 4. 이직·연봉 협상 비교기
+    function renderCompare() {
+      document.getElementById('compCurrentKo').textContent = fmtKorean(state.compCurrent);
+      document.getElementById('compOfferKo').textContent = fmtKorean(state.compOffer);
+
+      const a = calculateSalary(state.compCurrent);
+      const b = calculateSalary(state.compOffer);
+
+      const grossDiff = b.annualSalary - a.annualSalary;
+      const grossPct = a.annualSalary > 0 ? (grossDiff / a.annualSalary) * 100 : 0;
+
+      const netMonthDiff = b.netMonthly - a.netMonthly;
+      const netAnnualDiff = b.netAnnual - a.netAnnual;
+      const netPct = a.netMonthly > 0 ? (netMonthDiff / a.netMonthly) * 100 : 0;
+
+      const dedMonthDiff = b.totalDed - a.totalDed;
+      const grossMonthDiff = b.monthlyGross - a.monthlyGross;
+      const marginalRate = grossMonthDiff > 0 ? (dedMonthDiff / grossMonthDiff) * 100 : 0;
+
+      const sign = (n) => (n >= 0 ? `+${fmt(n)}` : fmt(n));
+      const signPct = (n) => (n >= 0 ? `+${n.toFixed(1)}%` : `${n.toFixed(1)}%`);
+
+      document.getElementById('compGrossDiff').textContent = `${sign(grossDiff)}원`;
+      document.getElementById('compGrossPct').textContent = `명목 인상률 ${signPct(grossPct)}`;
+
+      document.getElementById('compNetMonthDiff').textContent = `${sign(netMonthDiff)}원 / 월`;
+      document.getElementById('compNetPct').textContent = `체감 인상률 ${signPct(netPct)} (연 ${sign(netAnnualDiff)}원)`;
+
+      document.getElementById('compMarginalTax').textContent = grossMonthDiff > 0 ? `${marginalRate.toFixed(1)}%` : '-';
+      document.getElementById('compDedDiff').textContent = `월 공제 변화: ${sign(dedMonthDiff)}원`;
+
+      const rows = [
+        { label: '세전 연봉', va: `${fmt(a.annualSalary)}원`, vb: `${fmt(b.annualSalary)}원`, vd: `${sign(grossDiff)}원`, bold: false },
+        { label: '세전 월급', va: `${fmt(a.monthlyGross)}원`, vb: `${fmt(b.monthlyGross)}원`, vd: `${sign(grossMonthDiff)}원`, bold: false },
+        { label: '4대보험 합계 (월)', va: `${fmt(a.insTotal)}원`, vb: `${fmt(b.insTotal)}원`, vd: `${sign(b.insTotal - a.insTotal)}원`, bold: false },
+        { label: '소득세+지방세 (월)', va: `${fmt(a.taxTotal)}원`, vb: `${fmt(b.taxTotal)}원`, vd: `${sign(b.taxTotal - a.taxTotal)}원`, bold: false },
+        { label: '실효 공제율', va: `${a.dedRate.toFixed(1)}%`, vb: `${b.dedRate.toFixed(1)}%`, vd: `${(b.dedRate - a.dedRate >= 0 ? '+' : '')}${(b.dedRate - a.dedRate).toFixed(1)}%p`, bold: false },
+        { label: '예상 월 실수령액', va: `${fmt(a.netMonthly)}원`, vb: `${fmt(b.netMonthly)}원`, vd: `${sign(netMonthDiff)}원`, bold: true },
+        { label: '예상 연 실수령액', va: `${fmt(a.netAnnual)}원`, vb: `${fmt(b.netAnnual)}원`, vd: `${sign(netAnnualDiff)}원`, bold: true },
+      ];
+
+      document.getElementById('compareTableBody').innerHTML = rows.map(r => `
+        <tr class="${r.bold ? 'bg-brand-50/50 font-bold text-slate-900' : 'hover:bg-slate-50/70'}">
+          <td class="py-2.5 px-4 text-left ${r.bold ? 'text-brand-700' : 'font-medium text-slate-700'}">${r.label}</td>
+          <td class="py-2.5 px-4">${r.va}</td>
+          <td class="py-2.5 px-4">${r.vb}</td>
+          <td class="py-2.5 px-4 ${r.bold ? 'text-emerald-600' : 'text-slate-600'}">${r.vd}</td>
+        </tr>
+      `).join('');
+    }
+
+    // 5. 연봉 구간별 실수령표
+    function renderBracketTable() {
+      const rows = [];
+      for (let sal = 30000000; sal <= 150000000; sal += state.bracketStep) {
+        rows.push(calculateSalary(sal));
+      }
+
+      // 가장 가까운 연봉 행 찾기
+      let closestSal = rows[0].annualSalary;
+      let minDiff = Infinity;
+      for (const r of rows) {
+        const d = Math.abs(r.annualSalary - state.annualSalary);
+        if (d < minDiff) { minDiff = d; closestSal = r.annualSalary; }
+      }
+
+      document.getElementById('bracketTableBody').innerHTML = rows.map(r => {
+        const isCurrent = r.annualSalary === closestSal;
+        return `
+          <tr data-apply-sal="${r.annualSalary}" class="cursor-pointer transition ${isCurrent ? 'bg-brand-50 font-bold' : 'hover:bg-slate-50'}">
+            <td class="py-2.5 px-4 text-center font-semibold ${isCurrent ? 'text-brand-700' : 'text-slate-800'}">
+              ${fmtKorean(r.annualSalary)} ${isCurrent ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] bg-brand-600 text-white rounded">현재</span>' : ''}
+            </td>
+            <td class="py-2.5 px-4 font-bold text-brand-600">${fmt(r.netMonthly)}원</td>
+            <td class="py-2.5 px-4 text-rose-600">${fmt(r.totalDed)}원</td>
+            <td class="py-2.5 px-4">${fmt(r.pension)}원</td>
+            <td class="py-2.5 px-4">${fmt(r.health + r.ltc)}원</td>
+            <td class="py-2.5 px-4">${fmt(r.emp)}원</td>
+            <td class="py-2.5 px-4 text-amber-700">${fmt(r.taxTotal)}원</td>
+            <td class="py-2.5 px-4 text-slate-500">${r.dedRate.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('#bracketTableBody tr').forEach(tr => {
+        tr.addEventListener('click', () => {
+          const sal = parseInt(tr.getAttribute('data-apply-sal'), 10);
+          state.annualSalary = sal;
+          state.compCurrent = sal;
+          syncSalaryInputDisplay();
+          document.getElementById('inputCompCurrent').value = fmt(sal);
+          switchMainTab('main');
+          updateAll();
+          showToast(`${fmtKorean(sal)} 기준으로 적용되었습니다.`);
+        });
+      });
+    }
+
+    // 예측표 CSV 다운로드
+    function downloadForecastCsv() {
+      if (!lastForecastRows.length) return;
+      const headers = ['연도', '경과년수', '예상세전연봉(원)', '월실수령액(원)', '전년대비월증가(원)', '물가반영실질월급(원)', '실효공제율(%)', '누적세후수령액(원)'];
+      const lines = [headers.join(',')];
+      for (const r of lastForecastRows) {
+        lines.push([
+          r.calYear,
+          r.step,
+          r.annualSalary,
+          r.netMonthly,
+          r.diffNetMonthly,
+          r.realNetMonthly,
+          r.dedRate.toFixed(1),
+          r.cumNet,
+        ].join(','));
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `연봉인상예측_${state.horizon}년_연${state.raiseRate}퍼센트.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('연봉 예측 CSV 파일이 저장되었습니다.');
+    }
+
+    function syncSalaryInputDisplay() {
+      const displayVal = state.inputMode === 'annual'
+        ? state.annualSalary
+        : Math.round(state.annualSalary / (state.severanceIncluded ? 13 : 12));
+      document.getElementById('inputSalary').value = fmt(displayVal);
+      document.getElementById('salaryKorean').textContent = state.inputMode === 'annual'
+        ? fmtKorean(state.annualSalary)
+        : `월 ${fmtKorean(displayVal)} (연 ${fmtKorean(state.annualSalary)})`;
+    }
+
+    function switchMainTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-main-tab') === tabId;
+        btn.className = active
+          ? 'main-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm'
+          : 'main-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+      updateAll();
+    }
+
+    function updateAll() {
+      document.getElementById('nonTaxKorean').textContent = fmtKorean(state.nonTaxMonthly);
+      if (state.activeTab === 'main') {
+        renderMainSummary();
+        renderForecast();
+      } else if (state.activeTab === 'reverse') {
+        renderReverse();
+      } else if (state.activeTab === 'compare') {
+        renderCompare();
+      } else if (state.activeTab === 'table') {
+        renderBracketTable();
+      }
+    }
+
+    function initEvents() {
+      // 메인 탭
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-main-tab')));
+      });
+
+      // 기준 연도
+      document.querySelectorAll('.year-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.year = parseInt(btn.getAttribute('data-year'), 10);
+          document.querySelectorAll('.year-btn').forEach(b => {
+            const active = parseInt(b.getAttribute('data-year'), 10) === state.year;
+            b.className = active
+              ? 'year-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition'
+              : 'year-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+          });
+          updateAll();
+        });
+      });
+
+      // 연봉/월급 입력 모드
+      document.querySelectorAll('.input-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.inputMode = btn.getAttribute('data-input-mode');
+          document.querySelectorAll('.input-mode-btn').forEach(b => {
+            const active = b.getAttribute('data-input-mode') === state.inputMode;
+            b.className = active
+              ? 'input-mode-btn px-3 py-1 rounded-md bg-white text-brand-600 shadow-sm transition'
+              : 'input-mode-btn px-3 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+          });
+          syncSalaryInputDisplay();
+        });
+      });
+
+      // 금액 입력
+      const inputSalary = document.getElementById('inputSalary');
+      inputSalary.addEventListener('input', () => {
+        const val = parseNum(inputSalary.value);
+        inputSalary.value = val === 0 ? '0' : fmt(val);
+        const div = state.severanceIncluded ? 13 : 12;
+        state.annualSalary = state.inputMode === 'annual' ? val : val * div;
+        state.compCurrent = state.annualSalary;
+        document.getElementById('inputCompCurrent').value = fmt(state.compCurrent);
+        document.getElementById('salaryKorean').textContent = state.inputMode === 'annual'
+          ? fmtKorean(state.annualSalary)
+          : `월 ${fmtKorean(val)} (연 ${fmtKorean(state.annualSalary)})`;
+        updateAll();
+      });
+
+      // 빠른 증감
+      document.querySelectorAll('.quick-sal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const delta = parseInt(btn.getAttribute('data-delta'), 10);
+          const adj = state.inputMode === 'annual' ? delta : Math.round(delta / 10);
+          state.annualSalary = Math.max(0, state.annualSalary + (state.inputMode === 'annual' ? delta : adj * (state.severanceIncluded ? 13 : 12)));
+          state.compCurrent = state.annualSalary;
+          document.getElementById('inputCompCurrent').value = fmt(state.compCurrent);
+          syncSalaryInputDisplay();
+          updateAll();
+        });
+      });
+
+      // 퇴직금 & 원천징수
+      document.querySelectorAll('input[name="severanceMode"]').forEach(r => {
+        r.addEventListener('change', () => {
+          state.severanceIncluded = r.value === 'included';
+          syncSalaryInputDisplay();
+          updateAll();
+        });
+      });
+      document.querySelectorAll('input[name="taxRatio"]').forEach(r => {
+        r.addEventListener('change', () => {
+          state.taxRatio = parseFloat(r.value);
+          updateAll();
+        });
+      });
+
+      // 비과세 / 부양가족 / 자녀
+      const inputNonTax = document.getElementById('inputNonTax');
+      inputNonTax.addEventListener('input', () => {
+        const val = parseNum(inputNonTax.value);
+        inputNonTax.value = val === 0 ? '0' : fmt(val);
+        state.nonTaxMonthly = val;
+        updateAll();
+      });
+      document.getElementById('inputDependents').addEventListener('change', (e) => {
+        state.dependents = parseInt(e.target.value, 10);
+        updateAll();
+      });
+      document.getElementById('inputChildren').addEventListener('change', (e) => {
+        state.children = parseInt(e.target.value, 10);
+        updateAll();
+      });
+
+      // 향후 예측 컨트롤
+      const inputRaise = document.getElementById('inputRaiseRate');
+      const rangeRaise = document.getElementById('rangeRaiseRate');
+      inputRaise.addEventListener('input', () => {
+        const v = Math.max(0, Math.min(30, parseFloat(inputRaise.value) || 0));
+        state.raiseRate = v;
+        rangeRaise.value = Math.min(20, v);
+        renderForecast();
+      });
+      rangeRaise.addEventListener('input', () => {
+        const v = parseFloat(rangeRaise.value);
+        state.raiseRate = v;
+        inputRaise.value = v.toFixed(1);
+        renderForecast();
+      });
+
+      document.getElementById('selectHorizon').addEventListener('change', (e) => {
+        state.horizon = parseInt(e.target.value, 10);
+        renderForecast();
+      });
+      document.getElementById('inputInflation').addEventListener('input', (e) => {
+        state.inflation = Math.max(0, Math.min(15, parseFloat(e.target.value) || 0));
+        renderForecast();
+      });
+      document.getElementById('optPensionStep').addEventListener('change', (e) => {
+        state.pensionStep = e.target.checked;
+        renderForecast();
+      });
+      document.getElementById('optShowScenarios').addEventListener('change', (e) => {
+        state.showScenarios = e.target.checked;
+        renderForecast();
+      });
+
+      document.getElementById('fcTabAnnual').addEventListener('click', () => {
+        state.forecastChartMode = 'annual';
+        document.getElementById('fcTabAnnual').className = 'px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition';
+        document.getElementById('fcTabScenario').className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        renderForecast();
+      });
+      document.getElementById('fcTabScenario').addEventListener('click', () => {
+        state.forecastChartMode = 'scenario';
+        document.getElementById('fcTabScenario').className = 'px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition';
+        document.getElementById('fcTabAnnual').className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        renderForecast();
+      });
+      document.getElementById('btnDownloadForecastCsv').addEventListener('click', downloadForecastCsv);
+
+      // 역산기
+      const inputTargetNet = document.getElementById('inputTargetNet');
+      inputTargetNet.addEventListener('input', () => {
+        const val = parseNum(inputTargetNet.value);
+        inputTargetNet.value = val === 0 ? '0' : fmt(val);
+        state.targetNetMonthly = val;
+        renderReverse();
+      });
+      document.querySelectorAll('.target-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = parseInt(btn.getAttribute('data-target-set'), 10);
+          state.targetNetMonthly = val;
+          inputTargetNet.value = fmt(val);
+          renderReverse();
+        });
+      });
+      document.getElementById('btnApplyReverse').addEventListener('click', () => {
+        if (lastReversedAnnual <= 0) return;
+        state.annualSalary = lastReversedAnnual;
+        state.inputMode = 'annual';
+        syncSalaryInputDisplay();
+        switchMainTab('main');
+        showToast(`역산된 연봉 ${fmtKorean(lastReversedAnnual)}을 메인 계산기에 적용했습니다.`);
+      });
+
+      // 이직 비교기
+      const compCur = document.getElementById('inputCompCurrent');
+      const compOff = document.getElementById('inputCompOffer');
+      compCur.addEventListener('input', () => {
+        const val = parseNum(compCur.value);
+        compCur.value = val === 0 ? '0' : fmt(val);
+        state.compCurrent = val;
+        renderCompare();
+      });
+      compOff.addEventListener('input', () => {
+        const val = parseNum(compOff.value);
+        compOff.value = val === 0 ? '0' : fmt(val);
+        state.compOffer = val;
+        renderCompare();
+      });
+      document.querySelectorAll('.offer-pct-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pct = parseFloat(btn.getAttribute('data-offer-pct'));
+          const next = Math.round((state.compCurrent * (1 + pct / 100)) / 10000) * 10000;
+          state.compOffer = next;
+          compOff.value = fmt(next);
+          renderCompare();
+        });
+      });
+
+      // 구간표 단위
+      document.querySelectorAll('.table-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bracketStep = parseInt(btn.getAttribute('data-step'), 10);
+          document.querySelectorAll('.table-step-btn').forEach(b => {
+            const active = parseInt(b.getAttribute('data-step'), 10) === state.bracketStep;
+            b.className = active
+              ? 'table-step-btn px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition'
+              : 'table-step-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+          });
+          renderBracketTable();
+        });
+      });
+
+      // 초기화
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state.year = 2026;
+        state.inputMode = 'annual';
+        state.annualSalary = 60000000;
+        state.severanceIncluded = false;
+        state.taxRatio = 1.0;
+        state.nonTaxMonthly = 200000;
+        state.dependents = 1;
+        state.children = 0;
+        state.raiseRate = 5.0;
+        state.horizon = 10;
+        state.inflation = 2.5;
+        state.pensionStep = true;
+        state.showScenarios = true;
+        state.targetNetMonthly = 5000000;
+        state.compCurrent = 60000000;
+        state.compOffer = 70000000;
+
+        document.getElementById('inputNonTax').value = '200,000';
+        document.getElementById('inputDependents').value = '1';
+        document.getElementById('inputChildren').value = '0';
+        document.querySelector('input[name="severanceMode"][value="separate"]').checked = true;
+        document.querySelector('input[name="taxRatio"][value="1.0"]').checked = true;
+        document.getElementById('inputRaiseRate').value = '5.0';
+        document.getElementById('rangeRaiseRate').value = '5.0';
+        document.getElementById('selectHorizon').value = '10';
+        document.getElementById('inputInflation').value = '2.5';
+        document.getElementById('optPensionStep').checked = true;
+        document.getElementById('optShowScenarios').checked = true;
+        document.getElementById('inputTargetNet').value = '5,000,000';
+        document.getElementById('inputCompCurrent').value = '60,000,000';
+        document.getElementById('inputCompOffer').value = '70,000,000';
+
+        document.querySelectorAll('.year-btn').forEach(b => {
+          const active = parseInt(b.getAttribute('data-year'), 10) === 2026;
+          b.className = active
+            ? 'year-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition'
+            : 'year-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        });
+        document.querySelectorAll('.input-mode-btn').forEach(b => {
+          const active = b.getAttribute('data-input-mode') === 'annual';
+          b.className = active
+            ? 'input-mode-btn px-3 py-1 rounded-md bg-white text-brand-600 shadow-sm transition'
+            : 'input-mode-btn px-3 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+        });
+
+        syncSalaryInputDisplay();
+        updateAll();
+        showToast('모든 조건이 기본값으로 초기화되었습니다.');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) {
+        blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+      }
+      initEvents();
+      syncSalaryInputDisplay();
+      updateAll();
+    });
+  </script>
+</body>
+</html>
