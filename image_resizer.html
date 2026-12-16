@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>증명사진 · 이미지 규격 변환기 (국내 기관 제출용)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .checkerboard {
+      background-color: #f1f5f9;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    canvas#editorCanvas {
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas#editorCanvas:active {
+      cursor: grabbing;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">증명사진 · 이미지 규격 변환기</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">여권·운전면허·주민등록증·큐넷·공무원 규격 원클릭 맞춤 · 300 DPI · 목표 용량 자동 압축</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+        <button id="btnResetAll" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- 상단 모드 전환 탭 -->
+    <nav class="bg-white rounded-2xl border border-slate-200 shadow-sm p-1.5 grid grid-cols-2 gap-1.5 max-w-xl" aria-label="작업 모드 선택">
+      <button type="button" data-work-mode="single" class="work-mode-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm">
+        증명사진 · 정밀 규격 편집 (1장)
+      </button>
+      <button type="button" data-work-mode="batch" class="work-mode-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        다중 이미지 일괄 리사이즈
+      </button>
+    </nav>
+
+    <!-- ================================================================ -->
+    <!-- MODE 1: 증명사진 · 정밀 규격 편집 (1장) -->
+    <!-- ================================================================ -->
+    <div id="panel-single" class="space-y-6">
+
+      <!-- 1. 국내 기관 제출용 규격 선택 패널 -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">1. 제출 기관 · 용도별 규격 선택</h2>
+            <p class="text-xs text-slate-500 mt-0.5">기관을 선택하면 권장 픽셀, 용량 제한(KB), 파일 형식, 300 DPI 설정이 자동 적용됩니다.</p>
+          </div>
+          <!-- 프리셋 카테고리 필터 -->
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-semibold self-start sm:self-auto" id="presetCatTabs">
+            <button type="button" data-pcat="gov" class="pcat-btn px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition">공공기관·신분증</button>
+            <button type="button" data-pcat="exam" class="pcat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">시험·자격·채용</button>
+            <button type="button" data-pcat="web" class="pcat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">블로그·직접입력</button>
+          </div>
+        </div>
+
+        <!-- 프리셋 카드 그리드 -->
+        <div id="presetGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <!-- 선택된 기관 규정 안내 바 -->
+        <div id="presetNoticeBox" class="rounded-xl bg-brand-50/70 border border-brand-100 px-4 py-3 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div id="presetNoticeText" class="leading-relaxed"></div>
+          <span id="presetSpecBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-brand-200 text-brand-700 font-bold text-[11px] shrink-0 self-start sm:self-auto"></span>
+        </div>
+      </section>
+
+      <!-- 2. 편집 캔버스(좌) + 세부 조절 및 출력 설정(우) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 좌측: 사진 업로드 & 대화형 크롭 캔버스 (7컬럼) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">2. 사진 업로드 및 위치·비율 맞춤</h2>
+              <p class="text-xs text-slate-500 mt-0.5">사진을 드래그해 위치를 맞추고, 마우스 휠 또는 슬라이더로 확대·축소하세요.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="fileInputSingle" class="cursor-pointer px-3.5 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition">
+                사진 불러오기
+              </label>
+              <input id="fileInputSingle" type="file" accept="image/*" class="hidden" />
+            </div>
+          </div>
+
+          <!-- 업로드 전 드롭존 -->
+          <div id="dropZoneSingle" class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/70 hover:bg-brand-50/30 rounded-2xl p-10 text-center cursor-pointer transition">
+            <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm mx-auto flex items-center justify-center text-brand-600 mb-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <p class="text-sm font-bold text-slate-800">여기에 사진을 끌어다 놓거나 클릭하여 선택하세요</p>
+            <p class="text-xs text-slate-500 mt-1">JPG, PNG, WebP, BMP 지원 · <strong class="text-slate-700">Ctrl+V 붙여넣기</strong> 가능 · 외부 서버 전송 없음</p>
+          </div>
+
+          <!-- 편집 캔버스 영역 -->
+          <div id="editorWrapper" class="hidden space-y-4">
+            <div class="checkerboard rounded-2xl border border-slate-200 p-4 flex items-center justify-center overflow-hidden min-h-[340px] sm:min-h-[420px]">
+              <canvas id="editorCanvas" class="max-w-full max-h-[420px] shadow-md rounded-sm bg-white"></canvas>
+            </div>
+
+            <!-- 캔버스 하단 빠른 조절 바 -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- 확대/축소 -->
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700">확대 / 축소</span>
+                    <span id="zoomLabel" class="font-bold text-brand-600">100%</span>
+                  </div>
+                  <input id="rangeZoom" type="range" min="0.2" max="3.0" step="0.01" value="1" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+                <!-- 미세 기울기 -->
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700">수평 미세 회전</span>
+                    <span id="tiltLabel" class="font-bold text-slate-700">0°</span>
+                  </div>
+                  <input id="rangeTilt" type="range" min="-15" max="15" step="0.5" value="0" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+              </div>
+
+              <!-- 빠른 조작 버튼 -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                <div class="flex flex-wrap gap-1.5">
+                  <button id="btnFitCover" type="button" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">꽉 채우기</button>
+                  <button id="btnFitContain" type="button" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">전체 맞춤(여백)</button>
+                  <button id="btnRotate90" type="button" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">90° 회전</button>
+                  <button id="btnFlipH" type="button" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">좌우 반전</button>
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                  <input id="optShowGuide" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+                  <span>여권·얼굴 가이드라인 표시</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 원본 사진 정보 -->
+            <div id="origFileMeta" class="text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 px-1"></div>
+          </div>
+        </div>
+
+        <!-- 우측: 세부 규격·용량 제어 및 다운로드 (5컬럼) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">3. 출력 규격 · 용량 최적화 설정</h2>
+            <p class="text-xs text-slate-500 mt-0.5">선택한 프리셋 값을 그대로 쓰거나 필요에 맞게 직접 수정할 수 있습니다.</p>
+          </div>
+
+          <!-- 픽셀 크기 -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="inputWidth" class="block text-xs font-semibold text-slate-600 mb-1">가로 (px)</label>
+              <input id="inputWidth" type="number" min="50" max="6000" value="413"
+                class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="inputHeight" class="block text-xs font-semibold text-slate-600 mb-1">세로 (px)</label>
+              <input id="inputHeight" type="number" min="50" max="6000" value="531"
+                class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <!-- 파일 형식 & 여백 배경색 -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="selectFormat" class="block text-xs font-semibold text-slate-600 mb-1">파일 형식</label>
+              <select id="selectFormat" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="image/jpeg" selected>JPG / JPEG (기관 표준)</option>
+                <option value="image/png">PNG (무손실)</option>
+                <option value="image/webp">WebP (웹 최적화)</option>
+              </select>
+            </div>
+            <div>
+              <label for="selectBgColor" class="block text-xs font-semibold text-slate-600 mb-1">빈 여백 채움색</label>
+              <select id="selectBgColor" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="#FFFFFF" selected>흰색 (#FFFFFF)</option>
+                <option value="#F8FAFC">옅은 미색</option>
+                <option value="#E0F2FE">옅은 하늘색</option>
+                <option value="transparent">투명 (PNG/WebP)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 목표 용량 자동 맞춤 (핵심 기능) -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800 cursor-pointer select-none">
+                <input id="optAutoLimit" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+                <span>목표 용량(KB) 이하 자동 압축</span>
+              </label>
+              <span class="text-[11px] font-semibold text-brand-600">화질 우선 최적화</span>
+            </div>
+
+            <div id="autoLimitBox" class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-7 relative">
+                <input id="inputMaxKB" type="number" min="20" max="10000" value="500"
+                  class="w-full pl-3 pr-10 py-2 text-sm font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">KB</span>
+              </div>
+              <div class="col-span-5 flex gap-1">
+                <button type="button" data-kb="200" class="kb-btn flex-1 py-2 text-[11px] font-semibold bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">200</button>
+                <button type="button" data-kb="350" class="kb-btn flex-1 py-2 text-[11px] font-semibold bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">350</button>
+                <button type="button" data-kb="500" class="kb-btn flex-1 py-2 text-[11px] font-semibold bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">500</button>
+              </div>
+            </div>
+
+            <div id="manualQualityBox" class="hidden space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold text-slate-600">수동 압축 품질</span>
+                <span id="qualityLabel" class="font-bold text-slate-800">92%</span>
+              </div>
+              <input id="rangeQuality" type="range" min="0.2" max="1.0" step="0.02" value="0.92" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none pt-1">
+              <input id="optInjectDpi" type="checkbox" checked class="w-3.5 h-3.5 accent-indigo-600 rounded" />
+              <span>JPG 저장 시 <strong>300 DPI</strong> 메타데이터(JFIF) 자동 삽입</span>
+            </label>
+          </div>
+
+          <!-- 예상 결과 점검 카드 -->
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2.5 bg-white">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600">변환 결과 실시간 검증</span>
+              <span id="statusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">사진 대기 중</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center pt-1">
+              <div class="bg-slate-50 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">출력 픽셀</div>
+                <div id="resDim" class="text-xs font-bold text-slate-800 mt-0.5">413 × 531</div>
+              </div>
+              <div class="bg-slate-50 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">예상 용량</div>
+                <div id="resSize" class="text-xs font-bold text-slate-800 mt-0.5">-</div>
+              </div>
+              <div class="bg-slate-50 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">적용 품질</div>
+                <div id="resQuality" class="text-xs font-bold text-slate-800 mt-0.5">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 다운로드 버튼 -->
+          <button id="btnDownloadSingle" type="button" disabled
+            class="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>규격 맞춤 이미지 다운로드</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MODE 2: 다중 이미지 일괄 리사이즈 -->
+    <!-- ================================================================ -->
+    <div id="panel-batch" class="hidden space-y-6">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">다중 이미지 일괄 리사이즈 · 포맷 변환</h2>
+            <p class="text-xs text-slate-500 mt-0.5">블로그·보고서·웹 업로드용 사진 여러 장의 해상도와 용량을 한 번에 줄입니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="fileInputBatch" class="cursor-pointer px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition">
+              이미지 여러 장 선택
+            </label>
+            <input id="fileInputBatch" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+        </div>
+
+        <!-- 일괄 옵션 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+          <div>
+            <label for="batchResizeMode" class="block text-xs font-semibold text-slate-600 mb-1">크기 조정 기준</label>
+            <select id="batchResizeMode" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="maxWidth" selected>최대 가로폭 제한 (비율 유지)</option>
+              <option value="maxSide">긴 변 최대 길이 (비율 유지)</option>
+              <option value="percent">비율 축소 (%)</option>
+              <option value="exact">고정 픽셀 (중앙 크롭)</option>
+            </select>
+          </div>
+          <div>
+            <label id="batchValLabel" for="batchValue1" class="block text-xs font-semibold text-slate-600 mb-1">가로 최대 픽셀 (px)</label>
+            <div class="flex gap-2">
+              <input id="batchValue1" type="number" min="10" max="6000" value="1200"
+                class="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <input id="batchValue2" type="number" min="10" max="6000" value="900" placeholder="세로"
+                class="hidden w-full px-3 py-2 text-sm font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+          <div>
+            <label for="batchFormat" class="block text-xs font-semibold text-slate-600 mb-1">출력 형식</label>
+            <select id="batchFormat" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="image/jpeg" selected>JPG (호환성 우수)</option>
+              <option value="image/webp">WebP (고압축·웹용)</option>
+              <option value="image/png">PNG (무손실)</option>
+            </select>
+          </div>
+          <div>
+            <label for="batchQuality" class="block text-xs font-semibold text-slate-600 mb-1">압축 품질 (<span id="batchQualityText">85%</span>)</label>
+            <input id="batchQuality" type="range" min="0.3" max="1.0" step="0.05" value="0.85" class="w-full mt-2 accent-indigo-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- 일괄 드롭존 -->
+        <div id="dropZoneBatch" class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/60 rounded-2xl p-8 text-center cursor-pointer transition">
+          <p class="text-sm font-bold text-slate-700">여러 장의 이미지를 이곳에 끌어다 놓으세요</p>
+          <p class="text-xs text-slate-400 mt-1">모든 처리는 브라우저에서 즉시 수행되며 외부로 전송되지 않습니다.</p>
+        </div>
+
+        <!-- 일괄 처리 리스트 -->
+        <div id="batchListWrap" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="batchCountText" class="text-xs font-bold text-slate-700">총 0개 이미지</span>
+            <div class="flex gap-2">
+              <button id="btnBatchClear" type="button" class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">목록 비우기</button>
+              <button id="btnBatchRun" type="button" class="px-4 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm transition">전체 변환 및 순차 저장</button>
+            </div>
+          </div>
+          <div id="batchList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl max-h-[380px] overflow-y-auto custom-scrollbar">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 개발자 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">이 개발자의 블로그에서 다른 IT 실무·생활 무료 도구 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">엑셀·파워쉘 자동화, SAP 실무 트러블슈팅, AI 활용 및 실용 웹 도구를 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>이 개발자의 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 space-y-1">
+    <p>* 모든 사진 편집과 용량 압축은 외부 서버 업로드 없이 사용자 기기의 브라우저 메모리에서만 100% 로컬 처리됩니다.</p>
+    <p>* 외교부·도로교통공단 등 공공기관은 픽셀·용량 외에도 배경색(흰색), 6개월 이내 촬영, AI·과도한 보정 금지 규정을 별도 심사하므로 제출 전 기관 안내를 함께 확인하세요.</p>
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    // =========================================================
+    // [배포 설정] 개발자 네이버 블로그 주소 (필요 시 게시글 URL로 변경)
+    // =========================================================
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+
+    // 국내 기관 제출용 및 범용 프리셋 정의
+    const PRESETS = [
+      // 공공기관 · 신분증
+      {
+        id: 'passport',
+        cat: 'gov',
+        name: '온라인 여권 (외교부·정부24)',
+        sub: '3.5×4.5cm · 300DPI',
+        w: 413,
+        h: 531,
+        maxKB: 500,
+        format: 'image/jpeg',
+        guide: true,
+        notice: '외교부 권장 규격(413×531px, 500KB 이하 JPG, 300DPI). 정수리~턱 길이 3.2~3.6cm(가이드라인 점선 사이), 균일한 흰색 배경, 6개월 이내 촬영, 인위적 배경 제거·과도한 보정 불가.',
+      },
+      {
+        id: 'driver',
+        cat: 'gov',
+        name: '운전면허증 (안전운전 통합민원)',
+        sub: '3.5×4.5cm · 온라인 갱신',
+        w: 350,
+        h: 450,
+        maxKB: 250,
+        format: 'image/jpeg',
+        guide: true,
+        notice: '도로교통공단 안전운전 통합민원 온라인 적성검사·갱신 적정 규격(350×450px, 250KB 이하 JPG, 여권 규격 413×531도 호환). 눈썹 윤곽 노출 및 6개월 이내 촬영 권장.',
+      },
+      {
+        id: 'idcard',
+        cat: 'gov',
+        name: '주민등록증 재발급 (정부24)',
+        sub: '3.5×4.5cm · 여권 호환',
+        w: 413,
+        h: 531,
+        maxKB: 500,
+        format: 'image/jpeg',
+        guide: true,
+        notice: '행정안전부·정부24 온라인 재발급용(여권 규격 3.5×4.5cm 호환). 흰색 또는 옅은 단색 배경, 모자 미착용 정면 상반신 사진, 6개월 이내 촬영.',
+      },
+      {
+        id: 'gongmuwon',
+        cat: 'gov',
+        name: '공무원 원서접수 (사이버국가고시)',
+        sub: '3.5×4.5cm · 350KB 미만',
+        w: 413,
+        h: 531,
+        maxKB: 340,
+        format: 'image/jpeg',
+        guide: true,
+        notice: '국가공무원 채용시스템 기준(3.5×4.5cm 비율, 350KB 미만 JPG/PNG, 지방직 100DPI 이상). 300DPI·340KB 이하로 여유 있게 맞춰 안전하게 업로드할 수 있습니다.',
+      },
+
+      // 시험 · 자격 · 채용
+      {
+        id: 'qnet',
+        cat: 'exam',
+        name: '큐넷 (Q-net 국가자격증)',
+        sub: '3×4cm 반명함 · 200KB 이하',
+        w: 300,
+        h: 400,
+        maxKB: 195,
+        format: 'image/jpeg',
+        guide: true,
+        notice: '한국산업인력공단 큐넷 원서접수 기준(300×400px 이상, 200KB 이하 JPG). 여백이 없도록 꽉 채워 저장하세요.',
+      },
+      {
+        id: 'korcham',
+        cat: 'exam',
+        name: '대한상공회의소 (컴활 등)',
+        sub: '4:5 비율 · 400×500px',
+        w: 400,
+        h: 500,
+        maxKB: 195,
+        format: 'image/jpeg',
+        guide: true,
+        notice: '대한상공회의소 자격평가사업단(컴퓨터활용능력·워드 등) 권장 규격(400×500px, 200KB 이하 JPG).',
+      },
+      {
+        id: 'toeic',
+        cat: 'exam',
+        name: '토익(TOEIC) · 어학시험',
+        sub: '3×4cm 비율 · 200KB 이하',
+        w: 300,
+        h: 400,
+        maxKB: 195,
+        format: 'image/jpeg',
+        guide: true,
+        notice: 'YBM 토익·토스·오픽 등 어학시험 성적표 등록용 반명함 비율(300×400px, 200KB 이하 JPG).',
+      },
+      {
+        id: 'resume',
+        cat: 'exam',
+        name: '이력서 · 채용포털 (사람인·잡코리아)',
+        sub: '3×4cm 반명함 · 고화질',
+        w: 354,
+        h: 472,
+        maxKB: 250,
+        format: 'image/jpeg',
+        guide: true,
+        notice: '채용 사이트 및 사내 이력서 첨부용 반명함(3×4cm, 300DPI 기준 354×472px, 250KB 이하 JPG).',
+      },
+
+      // 블로그 · SNS · 직접입력
+      {
+        id: 'naver_thumb',
+        cat: 'web',
+        name: '네이버 블로그 대표 썸네일',
+        sub: '1:1 정사각형 · 800×800',
+        w: 800,
+        h: 800,
+        maxKB: 500,
+        format: 'image/jpeg',
+        guide: false,
+        notice: '네이버 블로그 목록 및 모바일 검색 썸네일에 잘림 없이 선명하게 표시되는 1:1 정사각형 규격입니다.',
+      },
+      {
+        id: 'naver_wide',
+        cat: 'web',
+        name: '블로그 본문 · 유튜브 썸네일',
+        sub: '16:9 와이드 · 1280×720',
+        w: 1280,
+        h: 720,
+        maxKB: 800,
+        format: 'image/jpeg',
+        guide: false,
+        notice: '블로그 본문 가로 이미지 및 유튜브 썸네일 표준 16:9 HD 해상도입니다.',
+      },
+      {
+        id: 'khs',
+        cat: 'web',
+        name: '한국사능력검정시험',
+        sub: '3:4 비율 · 120×160px',
+        w: 120,
+        h: 160,
+        maxKB: 95,
+        format: 'image/jpeg',
+        guide: true,
+        notice: '국사편찬위원회 한국사능력검정시험 원서접수용 소형 증명 규격(120×160px, 100KB 이하 JPG).',
+      },
+      {
+        id: 'custom',
+        cat: 'web',
+        name: '사용자 직접 입력 (자유 규격)',
+        sub: '원하는 픽셀·포맷 지정',
+        w: 600,
+        h: 600,
+        maxKB: 500,
+        format: 'image/jpeg',
+        guide: false,
+        notice: '우측 패널에서 원하는 가로·세로 픽셀, 출력 형식(JPG/PNG/WebP), 목표 용량을 자유롭게 입력해 변환합니다.',
+      },
+    ];
+
+    // 상태
+    const state = {
+      workMode: 'single',
+      presetCat: 'gov',
+      presetId: 'passport',
+      targetW: 413,
+      targetH: 531,
+      format: 'image/jpeg',
+      bgColor: '#FFFFFF',
+      autoLimit: true,
+      maxKB: 500,
+      manualQuality: 0.92,
+      injectDpi: true,
+      showGuide: true,
+      // 이미지 변환 상태
+      img: null,
+      origName: '',
+      origSize: 0,
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      rot90: 0,
+      tilt: 0,
+      flipH: false,
+      // 드래그
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragOrigX: 0,
+      dragOrigY: 0,
+      // 출력 캐시
+      lastBlob: null,
+      lastQuality: 0.92,
+      // 배치 파일
+      batchFiles: [],
+    };
+
+    let renderTimer = null;
+    let toastTimer = null;
+
+    const canvas = document.getElementById('editorCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    /**
+     * JPEG JFIF APP0 헤더에 300 DPI 메타데이터 삽입
+     * (일부 국내 공공기관 업로드 검증기에서 300 DPI 헤더 확인 대응)
+     */
+    async function injectJpegDpi300(blob) {
+      const buf = await blob.arrayBuffer();
+      const arr = new Uint8Array(buf);
+      if (arr.length < 20 || arr[0] !== 0xFF || arr[1] !== 0xD8) return blob;
+
+      // 기존 JFIF APP0 헤더(FF E0 ... 'JFIF\0')가 있으면 직접 패치
+      if (arr[2] === 0xFF && arr[3] === 0xE0 && arr[6] === 0x4A && arr[7] === 0x46 && arr[8] === 0x49 && arr[9] === 0x46 && arr[10] === 0x00) {
+        const patched = new Uint8Array(arr);
+        patched[13] = 1;           // units = dots per inch
+        patched[14] = (300 >> 8);  // Xdensity high
+        patched[15] = (300 & 0xFF);// Xdensity low
+        patched[16] = (300 >> 8);  // Ydensity high
+        patched[17] = (300 & 0xFF);// Ydensity low
+        return new Blob([patched], { type: 'image/jpeg' });
+      }
+
+      // APP0가 없으면 SOI(FF D8) 직후에 표준 JFIF 300DPI 세그먼트 삽입
+      const jfifHeader = new Uint8Array([
+        0xFF, 0xE0, 0x00, 0x10,
+        0x4A, 0x46, 0x49, 0x46, 0x00,
+        0x01, 0x01,
+        0x01,
+        0x01, 0x2C, // 300
+        0x01, 0x2C, // 300
+        0x00, 0x00
+      ]);
+      const combined = new Uint8Array(arr.length + jfifHeader.length);
+      combined.set(arr.subarray(0, 2), 0);
+      combined.set(jfifHeader, 2);
+      combined.set(arr.subarray(2), 2 + jfifHeader.length);
+      return new Blob([combined], { type: 'image/jpeg' });
+    }
+
+    // 프리셋 카드 렌더링
+    function renderPresets() {
+      const list = PRESETS.filter(p => p.cat === state.presetCat);
+      document.getElementById('presetGrid').innerHTML = list.map(p => {
+        const active = p.id === state.presetId;
+        return `
+          <button type="button" data-preset-id="${p.id}"
+            class="preset-card text-left p-3.5 rounded-xl border transition flex flex-col justify-between ${
+              active
+                ? 'bg-brand-50/80 border-brand-500 ring-1 ring-brand-500 shadow-sm'
+                : 'bg-slate-50/70 border-slate-200 hover:bg-white hover:border-slate-300'
+            }">
+            <div class="flex items-start justify-between gap-1.5">
+              <span class="text-xs sm:text-sm font-bold ${active ? 'text-brand-700' : 'text-slate-800'} leading-snug">${p.name}</span>
+              ${active ? '<span class="w-2 h-2 rounded-full bg-brand-600 mt-1 shrink-0"></span>' : ''}
+            </div>
+            <div class="mt-2 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">${p.sub}</span>
+              <span class="font-semibold ${active ? 'text-brand-600' : 'text-slate-600'}">${p.w}×${p.h}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.preset-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.getAttribute('data-preset-id'));
+        });
+      });
+
+      const cur = PRESETS.find(p => p.id === state.presetId) || PRESETS[0];
+      document.getElementById('presetNoticeText').innerHTML = `<strong class="text-brand-700">[${cur.name}]</strong> ${cur.notice}`;
+      document.getElementById('presetSpecBadge').textContent = `${cur.w}×${cur.h}px · ${cur.maxKB}KB 이하 · ${cur.format === 'image/jpeg' ? 'JPG' : 'PNG'}`;
+    }
+
+    function applyPreset(id) {
+      const p = PRESETS.find(x => x.id === id);
+      if (!p) return;
+      state.presetId = p.id;
+      state.targetW = p.w;
+      state.targetH = p.h;
+      state.maxKB = p.maxKB;
+      state.format = p.format;
+      state.showGuide = p.guide;
+
+      document.getElementById('inputWidth').value = p.w;
+      document.getElementById('inputHeight').value = p.h;
+      document.getElementById('inputMaxKB').value = p.maxKB;
+      document.getElementById('selectFormat').value = p.format;
+      document.getElementById('optShowGuide').checked = p.guide;
+
+      renderPresets();
+      if (state.img) {
+        fitImage('cover');
+      } else {
+        document.getElementById('resDim').textContent = `${state.targetW} × ${state.targetH}`;
+      }
+    }
+
+    // 이미지 캔버스 맞춤 계산
+    function fitImage(mode = 'cover') {
+      if (!state.img) return;
+      const isSwapped = Math.abs(state.rot90 % 180) === 90;
+      const iw = isSwapped ? state.img.naturalHeight : state.img.naturalWidth;
+      const ih = isSwapped ? state.img.naturalWidth : state.img.naturalHeight;
+
+      const ratioW = state.targetW / iw;
+      const ratioH = state.targetH / ih;
+      state.scale = mode === 'cover' ? Math.max(ratioW, ratioH) : Math.min(ratioW, ratioH);
+      state.offsetX = 0;
+      state.offsetY = 0;
+      state.tilt = 0;
+
+      const zoomSlider = document.getElementById('rangeZoom');
+      const minZ = Math.max(0.05, Math.min(0.2, state.scale * 0.4));
+      const maxZ = Math.max(3.0, state.scale * 3.5);
+      zoomSlider.min = minZ.toFixed(2);
+      zoomSlider.max = maxZ.toFixed(2);
+      zoomSlider.value = state.scale.toFixed(3);
+
+      document.getElementById('rangeTilt').value = 0;
+      document.getElementById('tiltLabel').textContent = '0°';
+      document.getElementById('zoomLabel').textContent = `${Math.round((state.scale / Math.max(ratioW, ratioH)) * 100)}%`;
+
+      drawEditor();
+      scheduleExportCalculation();
+    }
+
+    // 순수 출력용 캔버스 렌더링 (가이드라인 제외)
+    function drawImageToContext(targetCtx, w, h) {
+      targetCtx.save();
+      targetCtx.clearRect(0, 0, w, h);
+
+      if (state.bgColor !== 'transparent' || state.format === 'image/jpeg') {
+        targetCtx.fillStyle = state.bgColor === 'transparent' ? '#FFFFFF' : state.bgColor;
+        targetCtx.fillRect(0, 0, w, h);
+      }
+
+      if (state.img) {
+        targetCtx.translate(w / 2 + state.offsetX, h / 2 + state.offsetY);
+        const totalRad = ((state.rot90 + state.tilt) * Math.PI) / 180;
+        targetCtx.rotate(totalRad);
+        targetCtx.scale(state.flipH ? -state.scale : state.scale, state.scale);
+        targetCtx.imageSmoothingEnabled = true;
+        targetCtx.imageSmoothingQuality = 'high';
+        targetCtx.drawImage(state.img, -state.img.naturalWidth / 2, -state.img.naturalHeight / 2);
+      }
+      targetCtx.restore();
+    }
+
+    // 여권/증명사진 가이드라인 오버레이 (화면 표시 전용)
+    function drawGuideOverlay(targetCtx, w, h) {
+      targetCtx.save();
+      const lw = Math.max(1, Math.round(w / 260));
+
+      // 중앙 수직선
+      targetCtx.strokeStyle = 'rgba(79, 70, 229, 0.45)';
+      targetCtx.lineWidth = lw;
+      targetCtx.setLineDash([lw * 4, lw * 4]);
+      targetCtx.beginPath();
+      targetCtx.moveTo(w / 2, 0);
+      targetCtx.lineTo(w / 2, h);
+      targetCtx.stroke();
+
+      // 여권 기준(3.5x4.5cm): 정수리 여백 약 8~10%, 턱선 약 82~86% (머리 길이 3.2~3.6cm ≈ 71~80%)
+      const topY = h * 0.095;
+      const chinY = h * 0.84;
+      const eyeY = h * 0.48;
+
+      // 정수리선 (초록)
+      targetCtx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+      targetCtx.setLineDash([lw * 5, lw * 3]);
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.12, topY);
+      targetCtx.lineTo(w * 0.88, topY);
+      targetCtx.stroke();
+
+      // 턱선 (초록)
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.12, chinY);
+      targetCtx.lineTo(w * 0.88, chinY);
+      targetCtx.stroke();
+
+      // 눈높이 보조선 (파랑)
+      targetCtx.strokeStyle = 'rgba(59, 130, 246, 0.55)';
+      targetCtx.setLineDash([lw * 3, lw * 3]);
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.2, eyeY);
+      targetCtx.lineTo(w * 0.8, eyeY);
+      targetCtx.stroke();
+
+      // 얼굴 타원 가이드
+      targetCtx.strokeStyle = 'rgba(79, 70, 229, 0.6)';
+      targetCtx.setLineDash([]);
+      targetCtx.lineWidth = lw * 1.2;
+      targetCtx.beginPath();
+      targetCtx.ellipse(w / 2, (topY + chinY) / 2, w * 0.28, (chinY - topY) / 2, 0, 0, Math.PI * 2);
+      targetCtx.stroke();
+
+      // 라벨 텍스트
+      const fontSize = Math.max(10, Math.round(w / 32));
+      targetCtx.font = `bold ${fontSize}px "Noto Sans KR", sans-serif`;
+      targetCtx.fillStyle = 'rgba(16, 185, 129, 0.95)';
+      targetCtx.fillText('정수리', w * 0.13, topY - lw * 3);
+      targetCtx.fillText('턱 끝', w * 0.13, chinY + fontSize + lw * 2);
+
+      targetCtx.restore();
+    }
+
+    function drawEditor() {
+      canvas.width = state.targetW;
+      canvas.height = state.targetH;
+      drawImageToContext(ctx, state.targetW, state.targetH);
+      if (state.showGuide) {
+        drawGuideOverlay(ctx, state.targetW, state.targetH);
+      }
+      document.getElementById('resDim').textContent = `${state.targetW} × ${state.targetH}`;
+    }
+
+    function canvasToBlobAsync(offCanvas, mime, quality) {
+      return new Promise((resolve) => {
+        offCanvas.toBlob((b) => resolve(b), mime, quality);
+      });
+    }
+
+    // 목표 용량 이하로 자동 압축 (이진 탐색)
+    async function buildOutputBlob() {
+      if (!state.img) return;
+
+      const off = document.createElement('canvas');
+      off.width = state.targetW;
+      off.height = state.targetH;
+      const offCtx = off.getContext('2d');
+      drawImageToContext(offCtx, state.targetW, state.targetH);
+
+      const mime = state.format;
+      const maxBytes = state.maxKB * 1024;
+      let finalBlob = null;
+      let usedQuality = state.manualQuality;
+
+      if (mime === 'image/png') {
+        finalBlob = await canvasToBlobAsync(off, mime);
+        usedQuality = 1.0;
+      } else if (!state.autoLimit) {
+        finalBlob = await canvasToBlobAsync(off, mime, state.manualQuality);
+        usedQuality = state.manualQuality;
+      } else {
+        // 먼저 최고 화질(0.96) 시도
+        let highBlob = await canvasToBlobAsync(off, mime, 0.96);
+        if (highBlob.size <= maxBytes) {
+          finalBlob = highBlob;
+          usedQuality = 0.96;
+        } else {
+          // 이진 탐색으로 maxBytes 이하 최고 화질 탐색
+          let lo = 0.15;
+          let hi = 0.95;
+          let bestBlob = await canvasToBlobAsync(off, mime, lo);
+          let bestQ = lo;
+          for (let i = 0; i < 8; i++) {
+            const mid = (lo + hi) / 2;
+            const b = await canvasToBlobAsync(off, mime, mid);
+            if (b.size <= maxBytes) {
+              bestBlob = b;
+              bestQ = mid;
+              lo = mid;
+            } else {
+              hi = mid;
+            }
+          }
+          finalBlob = bestBlob;
+          usedQuality = bestQ;
+        }
+      }
+
+      if (mime === 'image/jpeg' && state.injectDpi && finalBlob) {
+        finalBlob = await injectJpegDpi300(finalBlob);
+      }
+
+      state.lastBlob = finalBlob;
+      state.lastQuality = usedQuality;
+
+      // UI 검증 배지 업데이트
+      const resSizeEl = document.getElementById('resSize');
+      const resQualEl = document.getElementById('resQuality');
+      const badgeEl = document.getElementById('statusBadge');
+      const dlBtn = document.getElementById('btnDownloadSingle');
+
+      resSizeEl.textContent = formatBytes(finalBlob.size);
+      resQualEl.textContent = mime === 'image/png' ? '무손실' : `${Math.round(usedQuality * 100)}%`;
+      dlBtn.disabled = false;
+
+      if (state.autoLimit && finalBlob.size > maxBytes) {
+        badgeEl.textContent = `용량 초과 (${state.maxKB}KB)`;
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+      } else {
+        badgeEl.textContent = '규격 통과 ✓';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+      }
+    }
+
+    function scheduleExportCalculation() {
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(buildOutputBlob, 140);
+    }
+
+    // 파일 로드 (1장)
+    function loadSingleFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('이미지 파일만 불러올 수 있습니다.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const image = new Image();
+        image.onload = () => {
+          state.img = image;
+          state.origName = file.name.replace(/\.[^.]+$/, '');
+          state.origSize = file.size;
+          state.rot90 = 0;
+          state.flipH = false;
+
+          document.getElementById('dropZoneSingle').classList.add('hidden');
+          document.getElementById('editorWrapper').classList.remove('hidden');
+          document.getElementById('origFileMeta').innerHTML = `
+            <span>원본: <strong class="text-slate-700">${file.name}</strong> (${image.naturalWidth}×${image.naturalHeight}px · ${formatBytes(file.size)})</span>
+            <span class="text-brand-600 font-semibold">드래그로 얼굴 위치 조정 가능</span>
+          `;
+          fitImage('cover');
+          showToast('사진을 불러왔습니다. 가이드라인에 맞춰 위치를 조정하세요.');
+        };
+        image.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 캔버스 포인터 드래그 & 휠 줌
+    function initCanvasInteraction() {
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!state.img) return;
+        state.isDragging = true;
+        canvas.setPointerCapture(e.pointerId);
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.dragOrigX = state.offsetX;
+        state.dragOrigY = state.offsetY;
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.isDragging || !state.img) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = state.targetW / rect.width;
+        const scaleY = state.targetH / rect.height;
+        state.offsetX = state.dragOrigX + (e.clientX - state.dragStartX) * scaleX;
+        state.offsetY = state.dragOrigY + (e.clientY - state.dragStartY) * scaleY;
+        drawEditor();
+      });
+
+      const endDrag = () => {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        scheduleExportCalculation();
+      };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      canvas.addEventListener('wheel', (e) => {
+        if (!state.img) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.05 : 0.95;
+        const slider = document.getElementById('rangeZoom');
+        const next = Math.max(parseFloat(slider.min), Math.min(parseFloat(slider.max), state.scale * factor));
+        state.scale = next;
+        slider.value = next.toFixed(3);
+        updateZoomLabel();
+        drawEditor();
+        scheduleExportCalculation();
+      }, { passive: false });
+    }
+
+    function updateZoomLabel() {
+      if (!state.img) return;
+      const isSwapped = Math.abs(state.rot90 % 180) === 90;
+      const iw = isSwapped ? state.img.naturalHeight : state.img.naturalWidth;
+      const ih = isSwapped ? state.img.naturalWidth : state.img.naturalHeight;
+      const base = Math.max(state.targetW / iw, state.targetH / ih);
+      document.getElementById('zoomLabel').textContent = `${Math.round((state.scale / base) * 100)}%`;
+    }
+
+    // ==================== 배치(다중) 리사이즈 ====================
+    function addBatchFiles(fileList) {
+      const valid = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!valid.length) {
+        showToast('추가할 이미지 파일이 없습니다.');
+        return;
+      }
+      for (const f of valid) {
+        state.batchFiles.push({ file: f, status: '대기', outSize: null });
+      }
+      renderBatchList();
+      showToast(`${valid.length}장의 이미지가 추가되었습니다.`);
+    }
+
+    function renderBatchList() {
+      const wrap = document.getElementById('batchListWrap');
+      const listEl = document.getElementById('batchList');
+      if (state.batchFiles.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      document.getElementById('batchCountText').textContent = `총 ${state.batchFiles.length}개 이미지`;
+      listEl.innerHTML = state.batchFiles.map((item, idx) => `
+        <div class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm bg-white">
+          <div class="truncate">
+            <span class="font-semibold text-slate-800">${item.file.name}</span>
+            <span class="text-xs text-slate-400 ml-2">${formatBytes(item.file.size)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+              item.status === '완료' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'
+            }">${item.status}${item.outSize ? ` (${formatBytes(item.outSize)})` : ''}</span>
+            <button type="button" data-rm-batch="${idx}" class="text-slate-400 hover:text-rose-600 text-base leading-none px-1">&times;</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-rm-batch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-rm-batch'), 10);
+          state.batchFiles.splice(i, 1);
+          renderBatchList();
+        });
+      });
+    }
+
+    async function runBatchConvert() {
+      if (!state.batchFiles.length) return;
+      const mode = document.getElementById('batchResizeMode').value;
+      const v1 = Math.max(10, parseInt(document.getElementById('batchValue1').value, 10) || 1200);
+      const v2 = Math.max(10, parseInt(document.getElementById('batchValue2').value, 10) || 900);
+      const mime = document.getElementById('batchFormat').value;
+      const qual = parseFloat(document.getElementById('batchQuality').value) || 0.85;
+      const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+
+      for (let i = 0; i < state.batchFiles.length; i++) {
+        const entry = state.batchFiles[i];
+        const img = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const im = new Image();
+            im.onload = () => resolve(im);
+            im.src = ev.target.result;
+          };
+          reader.readAsDataURL(entry.file);
+        });
+
+        let tw = img.naturalWidth;
+        let th = img.naturalHeight;
+        if (mode === 'maxWidth' && tw > v1) {
+          th = Math.round(th * (v1 / tw));
+          tw = v1;
+        } else if (mode === 'maxSide') {
+          const maxCur = Math.max(tw, th);
+          if (maxCur > v1) {
+            const r = v1 / maxCur;
+            tw = Math.round(tw * r);
+            th = Math.round(th * r);
+          }
+        } else if (mode === 'percent') {
+          const r = Math.min(200, Math.max(5, v1)) / 100;
+          tw = Math.max(1, Math.round(tw * r));
+          th = Math.max(1, Math.round(th * r));
+        } else if (mode === 'exact') {
+          tw = v1;
+          th = v2;
+        }
+
+        const c = document.createElement('canvas');
+        c.width = tw;
+        c.height = th;
+        const cctx = c.getContext('2d');
+        if (mime === 'image/jpeg') {
+          cctx.fillStyle = '#FFFFFF';
+          cctx.fillRect(0, 0, tw, th);
+        }
+        cctx.imageSmoothingEnabled = true;
+        cctx.imageSmoothingQuality = 'high';
+
+        if (mode === 'exact') {
+          const sc = Math.max(tw / img.naturalWidth, th / img.naturalHeight);
+          const dw = img.naturalWidth * sc;
+          const dh = img.naturalHeight * sc;
+          cctx.drawImage(img, (tw - dw) / 2, (th - dh) / 2, dw, dh);
+        } else {
+          cctx.drawImage(img, 0, 0, tw, th);
+        }
+
+        const blob = await canvasToBlobAsync(c, mime, mime === 'image/png' ? undefined : qual);
+        entry.status = '완료';
+        entry.outSize = blob.size;
+        renderBatchList();
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const baseName = entry.file.name.replace(/\.[^.]+$/, '');
+        a.href = url;
+        a.download = `${baseName}_${tw}x${th}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        await new Promise(r => setTimeout(r, 180));
+      }
+      showToast('모든 이미지 변환 및 저장이 완료되었습니다.');
+    }
+
+    // 이벤트 바인딩
+    function initEvents() {
+      // 작업 모드 전환
+      document.querySelectorAll('.work-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.workMode = btn.getAttribute('data-work-mode');
+          document.querySelectorAll('.work-mode-btn').forEach(b => {
+            const active = b.getAttribute('data-work-mode') === state.workMode;
+            b.className = active
+              ? 'work-mode-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm'
+              : 'work-mode-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+          });
+          document.getElementById('panel-single').classList.toggle('hidden', state.workMode !== 'single');
+          document.getElementById('panel-batch').classList.toggle('hidden', state.workMode !== 'batch');
+        });
+      });
+
+      // 프리셋 카테고리 탭
+      document.querySelectorAll('.pcat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.presetCat = btn.getAttribute('data-pcat');
+          document.querySelectorAll('.pcat-btn').forEach(b => {
+            const active = b.getAttribute('data-pcat') === state.presetCat;
+            b.className = active
+              ? 'pcat-btn px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition'
+              : 'pcat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+          });
+          renderPresets();
+        });
+      });
+
+      // 드롭존 & 파일 선택 (1장)
+      const dropSingle = document.getElementById('dropZoneSingle');
+      const inputSingle = document.getElementById('fileInputSingle');
+      dropSingle.addEventListener('click', () => inputSingle.click());
+      inputSingle.addEventListener('change', (e) => {
+        if (e.target.files[0]) loadSingleFile(e.target.files[0]);
+      });
+      ['dragenter', 'dragover'].forEach(ev => {
+        dropSingle.addEventListener(ev, (e) => { e.preventDefault(); dropSingle.classList.add('border-brand-500', 'bg-brand-50/40'); });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dropSingle.addEventListener(ev, (e) => { e.preventDefault(); dropSingle.classList.remove('border-brand-500', 'bg-brand-50/40'); });
+      });
+      dropSingle.addEventListener('drop', (e) => {
+        if (e.dataTransfer.files[0]) loadSingleFile(e.dataTransfer.files[0]);
+      });
+
+      // Ctrl+V 클립보드 붙여넣기
+      window.addEventListener('paste', (e) => {
+        if (state.workMode !== 'single') return;
+        const items = e.clipboardData?.items || [];
+        for (const it of items) {
+          if (it.type.startsWith('image/')) {
+            const f = it.getAsFile();
+            if (f) loadSingleFile(f);
+            break;
+          }
+        }
+      });
+
+      // 캔버스 컨트롤
+      document.getElementById('rangeZoom').addEventListener('input', (e) => {
+        state.scale = parseFloat(e.target.value);
+        updateZoomLabel();
+        drawEditor();
+        scheduleExportCalculation();
+      });
+      document.getElementById('rangeTilt').addEventListener('input', (e) => {
+        state.tilt = parseFloat(e.target.value);
+        document.getElementById('tiltLabel').textContent = `${state.tilt}°`;
+        drawEditor();
+        scheduleExportCalculation();
+      });
+      document.getElementById('btnFitCover').addEventListener('click', () => fitImage('cover'));
+      document.getElementById('btnFitContain').addEventListener('click', () => fitImage('contain'));
+      document.getElementById('btnRotate90').addEventListener('click', () => {
+        state.rot90 = (state.rot90 + 90) % 360;
+        fitImage('cover');
+      });
+      document.getElementById('btnFlipH').addEventListener('click', () => {
+        state.flipH = !state.flipH;
+        drawEditor();
+        scheduleExportCalculation();
+      });
+      document.getElementById('optShowGuide').addEventListener('change', (e) => {
+        state.showGuide = e.target.checked;
+        drawEditor();
+      });
+
+      // 우측 세부 출력 설정
+      const updateDim = () => {
+        state.targetW = Math.max(50, Math.min(6000, parseInt(document.getElementById('inputWidth').value, 10) || 413));
+        state.targetH = Math.max(50, Math.min(6000, parseInt(document.getElementById('inputHeight').value, 10) || 531));
+        if (state.img) {
+          drawEditor();
+          scheduleExportCalculation();
+        } else {
+          document.getElementById('resDim').textContent = `${state.targetW} × ${state.targetH}`;
+        }
+      };
+      document.getElementById('inputWidth').addEventListener('change', updateDim);
+      document.getElementById('inputHeight').addEventListener('change', updateDim);
+
+      document.getElementById('selectFormat').addEventListener('change', (e) => {
+        state.format = e.target.value;
+        if (state.img) { drawEditor(); scheduleExportCalculation(); }
+      });
+      document.getElementById('selectBgColor').addEventListener('change', (e) => {
+        state.bgColor = e.target.value;
+        if (state.img) { drawEditor(); scheduleExportCalculation(); }
+      });
+
+      document.getElementById('optAutoLimit').addEventListener('change', (e) => {
+        state.autoLimit = e.target.checked;
+        document.getElementById('autoLimitBox').classList.toggle('hidden', !state.autoLimit);
+        document.getElementById('manualQualityBox').classList.toggle('hidden', state.autoLimit);
+        if (state.img) scheduleExportCalculation();
+      });
+
+      document.getElementById('inputMaxKB').addEventListener('input', (e) => {
+        state.maxKB = Math.max(20, parseInt(e.target.value, 10) || 500);
+        if (state.img) scheduleExportCalculation();
+      });
+      document.querySelectorAll('.kb-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const kb = parseInt(btn.getAttribute('data-kb'), 10);
+          state.maxKB = kb;
+          document.getElementById('inputMaxKB').value = kb;
+          if (state.img) scheduleExportCalculation();
+        });
+      });
+
+      document.getElementById('rangeQuality').addEventListener('input', (e) => {
+        state.manualQuality = parseFloat(e.target.value);
+        document.getElementById('qualityLabel').textContent = `${Math.round(state.manualQuality * 100)}%`;
+        if (state.img) scheduleExportCalculation();
+      });
+      document.getElementById('optInjectDpi').addEventListener('change', (e) => {
+        state.injectDpi = e.target.checked;
+        if (state.img) scheduleExportCalculation();
+      });
+
+      // 다운로드 (1장)
+      document.getElementById('btnDownloadSingle').addEventListener('click', async () => {
+        if (!state.img) return;
+        await buildOutputBlob();
+        if (!state.lastBlob) return;
+        const ext = state.format === 'image/png' ? 'png' : state.format === 'image/webp' ? 'webp' : 'jpg';
+        const url = URL.createObjectURL(state.lastBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${state.origName || 'photo'}_${state.presetId}_${state.targetW}x${state.targetH}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`규격 맞춤 이미지(${formatBytes(state.lastBlob.size)})가 저장되었습니다.`);
+      });
+
+      // 배치 모드 이벤트
+      const dropBatch = document.getElementById('dropZoneBatch');
+      const inputBatch = document.getElementById('fileInputBatch');
+      dropBatch.addEventListener('click', () => inputBatch.click());
+      inputBatch.addEventListener('change', (e) => {
+        if (e.target.files.length) addBatchFiles(e.target.files);
+        inputBatch.value = '';
+      });
+      ['dragenter', 'dragover'].forEach(ev => {
+        dropBatch.addEventListener(ev, (e) => { e.preventDefault(); dropBatch.classList.add('border-brand-500', 'bg-brand-50/40'); });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dropBatch.addEventListener(ev, (e) => { e.preventDefault(); dropBatch.classList.remove('border-brand-500', 'bg-brand-50/40'); });
+      });
+      dropBatch.addEventListener('drop', (e) => {
+        if (e.dataTransfer.files.length) addBatchFiles(e.dataTransfer.files);
+      });
+
+      document.getElementById('batchResizeMode').addEventListener('change', (e) => {
+        const m = e.target.value;
+        const lbl = document.getElementById('batchValLabel');
+        const v1 = document.getElementById('batchValue1');
+        const v2 = document.getElementById('batchValue2');
+        v2.classList.toggle('hidden', m !== 'exact');
+        if (m === 'maxWidth') { lbl.textContent = '가로 최대 픽셀 (px)'; v1.value = 1200; }
+        else if (m === 'maxSide') { lbl.textContent = '긴 변 최대 픽셀 (px)'; v1.value = 1200; }
+        else if (m === 'percent') { lbl.textContent = '축소 비율 (%)'; v1.value = 50; }
+        else { lbl.textContent = '고정 가로 × 세로 (px)'; v1.value = 800; v2.value = 600; }
+      });
+
+      document.getElementById('batchQuality').addEventListener('input', (e) => {
+        document.getElementById('batchQualityText').textContent = `${Math.round(parseFloat(e.target.value) * 100)}%`;
+      });
+      document.getElementById('btnBatchClear').addEventListener('click', () => {
+        state.batchFiles = [];
+        renderBatchList();
+      });
+      document.getElementById('btnBatchRun').addEventListener('click', runBatchConvert);
+
+      // 전체 초기화
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        state.img = null;
+        state.lastBlob = null;
+        state.batchFiles = [];
+        document.getElementById('fileInputSingle').value = '';
+        document.getElementById('dropZoneSingle').classList.remove('hidden');
+        document.getElementById('editorWrapper').classList.add('hidden');
+        document.getElementById('btnDownloadSingle').disabled = true;
+        document.getElementById('resSize').textContent = '-';
+        document.getElementById('resQuality').textContent = '-';
+        document.getElementById('statusBadge').textContent = '사진 대기 중';
+        document.getElementById('statusBadge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500';
+        renderBatchList();
+        applyPreset('passport');
+        showToast('초기화되었습니다.');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) {
+        blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+      }
+      initCanvasInteraction();
+      initEvents();
+      applyPreset('passport');
+    });
+  </script>
+</body>
+</html>
