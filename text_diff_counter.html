@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>소스코드·텍스트 비교(Diff) & 글자수·바이트 계산기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Noto Sans KR', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .code-font {
+      font-family: 'JetBrains Mono', 'Noto Sans KR', monospace;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Diff 하이라이트 스타일 */
+    .diff-row-del { background-color: #fef2f2; }
+    .diff-row-add { background-color: #f0fdf4; }
+    .diff-row-empty {
+      background-color: #f8fafc;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 6px,
+        rgba(226, 232, 240, 0.55) 6px,
+        rgba(226, 232, 240, 0.55) 12px
+      );
+    }
+    .diff-num-del { background-color: #fee2e2; color: #b91c1c; }
+    .diff-num-add { background-color: #dcfce7; color: #15803d; }
+    .diff-tok-del { background-color: #fecaca; color: #7f1d1d; border-radius: 2px; padding: 0 1px; }
+    .diff-tok-add { background-color: #bbf7d0; color: #14532d; border-radius: 2px; padding: 0 1px; }
+    .diff-hunk-focus { outline: 2px solid #4f46e5; outline-offset: -2px; }
+    .diff-code-cell {
+      white-space: pre;
+      tab-size: 4;
+    }
+    .diff-wrap .diff-code-cell {
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">소스코드 비교(Diff) · 글자수/바이트</h1>
+            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              100% 로컬 처리 · 코드 외부 전송 없음
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">수정 전/후 소스코드 정밀 비교 · 줄 내부 단어 하이라이트 · 변경점 바로 이동 · UTF-8/EUC-KR 바이트</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+        <button id="btnResetAll" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 flex-1">
+
+    <!-- 상단 메인 탭 -->
+    <nav class="bg-white rounded-2xl border border-slate-200 shadow-sm p-1.5 grid grid-cols-2 gap-1.5 max-w-lg" aria-label="기능 선택">
+      <button type="button" data-main-tab="diff" class="main-tab-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm">
+        소스코드 · 텍스트 비교 (Diff)
+      </button>
+      <button type="button" data-main-tab="counter" class="main-tab-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        글자수 · 바이트 정밀 세기
+      </button>
+    </nav>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: 소스코드 · 텍스트 비교 (Diff) -->
+    <!-- ================================================================ -->
+    <div id="panel-diff" class="space-y-5">
+
+      <!-- 1. 입력 패널 (좌: 수정 전 / 우: 수정 후) -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">1. 비교할 코드 입력</h2>
+            <button id="btnToggleInputs" type="button" class="px-2.5 py-1 text-[11px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+              입력창 접기 ▲
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnSampleCode" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/70 rounded-lg transition">
+              예시 코드 넣기
+            </button>
+            <button id="btnSwap" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+              ⇄ 좌우 바꾸기
+            </button>
+            <button id="btnRunDiff" type="button" class="px-4 py-1.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm transition">
+              비교 실행
+            </button>
+          </div>
+        </div>
+
+        <div id="inputBoxesWrap" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- 원본 (수정 전) -->
+          <div class="flex flex-col border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40">
+            <div class="px-3.5 py-2 border-b border-slate-200 bg-rose-50/60 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                <span class="text-xs font-bold text-slate-800 truncate" id="labelLeft">수정 전 (원본 코드)</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <label for="fileLeft" class="cursor-pointer px-2 py-1 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-md transition">
+                  파일 열기
+                </label>
+                <input id="fileLeft" type="file" class="hidden" />
+                <button id="btnClearLeft" type="button" class="px-2 py-1 text-[11px] font-medium text-slate-500 hover:text-rose-600">비우기</button>
+              </div>
+            </div>
+            <textarea id="inputLeft" rows="11" spellcheck="false"
+              placeholder="수정 전(AS-IS) 소스코드나 텍스트를 붙여넣거나 파일을 끌어다 놓으세요."
+              class="code-font custom-scrollbar w-full p-3 text-xs leading-relaxed text-slate-800 bg-white focus:outline-none resize-y"></textarea>
+            <div id="metaLeft" class="px-3 py-1.5 border-t border-slate-100 bg-slate-50 text-[11px] text-slate-500 flex justify-between">
+              <span>0줄 · 0자</span>
+              <span>UTF-8: 0 B</span>
+            </div>
+          </div>
+
+          <!-- 변경본 (수정 후) -->
+          <div class="flex flex-col border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40">
+            <div class="px-3.5 py-2 border-b border-slate-200 bg-emerald-50/60 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <span class="text-xs font-bold text-slate-800 truncate" id="labelRight">수정 후 (변경 코드)</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <label for="fileRight" class="cursor-pointer px-2 py-1 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-md transition">
+                  파일 열기
+                </label>
+                <input id="fileRight" type="file" class="hidden" />
+                <button id="btnClearRight" type="button" class="px-2 py-1 text-[11px] font-medium text-slate-500 hover:text-rose-600">비우기</button>
+              </div>
+            </div>
+            <textarea id="inputRight" rows="11" spellcheck="false"
+              placeholder="수정 후(TO-BE) 소스코드나 텍스트를 붙여넣거나 파일을 끌어다 놓으세요."
+              class="code-font custom-scrollbar w-full p-3 text-xs leading-relaxed text-slate-800 bg-white focus:outline-none resize-y"></textarea>
+            <div id="metaRight" class="px-3 py-1.5 border-t border-slate-100 bg-slate-50 text-[11px] text-slate-500 flex justify-between">
+              <span>0줄 · 0자</span>
+              <span>UTF-8: 0 B</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 비교 옵션 바 -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-slate-700">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="optIgnoreWs" type="checkbox" class="w-3.5 h-3.5 accent-indigo-600 rounded" />
+              <span>공백·들여쓰기 무시</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="optIgnoreCase" type="checkbox" class="w-3.5 h-3.5 accent-indigo-600 rounded" />
+              <span>대소문자 무시 <span class="text-slate-400">(SQL·ABAP용)</span></span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="optIgnoreBlank" type="checkbox" class="w-3.5 h-3.5 accent-indigo-600 rounded" />
+              <span>빈 줄 무시</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="optWrapLines" type="checkbox" checked class="w-3.5 h-3.5 accent-indigo-600 rounded" />
+              <span>긴 줄 자동 줄바꿈</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-1 rounded-lg">
+              <input id="optOnlyChanges" type="checkbox" class="w-3.5 h-3.5 accent-indigo-600 rounded" />
+              <span>변경된 부분만 보기 (±3줄)</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 비교 결과 요약 및 뷰어 -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- 결과 툴바 -->
+        <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <!-- 통계 배지 -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-bold text-slate-900 mr-1">비교 결과</span>
+            <span id="statStatus" class="px-2.5 py-1 rounded-full font-bold bg-slate-200/80 text-slate-600">대기 중</span>
+            <span id="statAdd" class="px-2 py-0.5 rounded-md font-bold bg-emerald-100 text-emerald-700">+0 추가</span>
+            <span id="statDel" class="px-2 py-0.5 rounded-md font-bold bg-rose-100 text-rose-700">-0 삭제</span>
+            <span id="statMod" class="px-2 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800">~0 수정</span>
+            <span id="statSim" class="text-slate-500 font-medium ml-1">유사도 -</span>
+          </div>
+
+          <!-- 뷰 모드 · 변경점 네비게이션 · 내보내기 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 변경점 점프 -->
+            <div class="inline-flex items-center bg-white border border-slate-200 rounded-lg overflow-hidden text-xs">
+              <button id="btnPrevHunk" type="button" title="이전 변경 위치로 이동" class="px-2.5 py-1.5 hover:bg-slate-100 text-slate-700 font-semibold disabled:opacity-40" disabled>▲ 이전</button>
+              <span id="hunkNavInfo" class="px-2.5 py-1.5 border-x border-slate-200 font-mono text-[11px] font-bold text-brand-700 bg-slate-50">0 / 0</span>
+              <button id="btnNextHunk" type="button" title="다음 변경 위치로 이동" class="px-2.5 py-1.5 hover:bg-slate-100 text-slate-700 font-semibold disabled:opacity-40" disabled>▼ 다음</button>
+            </div>
+
+            <!-- 좌우 분할 / 통합 보기 -->
+            <div class="inline-flex p-0.5 bg-slate-200/70 rounded-lg text-xs font-semibold">
+              <button type="button" data-view-mode="split" class="view-mode-btn px-2.5 py-1 rounded-md bg-white text-brand-600 shadow-sm transition">좌우 분할</button>
+              <button type="button" data-view-mode="unified" class="view-mode-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">통합 보기</button>
+            </div>
+
+            <!-- 리포트 복사/저장 -->
+            <button id="btnCopyDiff" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">
+              Diff 복사
+            </button>
+            <button id="btnDownloadDiff" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">
+              .diff 저장
+            </button>
+          </div>
+        </div>
+
+        <!-- 실제 Diff 렌더링 영역 -->
+        <div id="diffViewport" class="diff-wrap overflow-x-auto custom-scrollbar max-h-[680px] overflow-y-auto bg-white">
+          <div class="py-16 text-center text-xs sm:text-sm text-slate-400">
+            위 입력창에 수정 전/후 소스코드나 텍스트를 입력하면 변경된 줄과 단어만 정밀하게 표시됩니다.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: 글자수 · 바이트 정밀 세기 -->
+    <!-- ================================================================ -->
+    <div id="panel-counter" class="hidden space-y-5">
+      <!-- KPI 카드 4개 -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <span class="text-xs font-semibold text-slate-500">공백 포함 글자수</span>
+          <div id="cntCharWithSpace" class="text-2xl sm:text-3xl font-bold text-brand-600 mt-1">0자</div>
+          <div id="cntLines" class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">0줄 · 0단어</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <span class="text-xs font-semibold text-slate-500">공백 제외 글자수</span>
+          <div id="cntCharNoSpace" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0자</div>
+          <div id="cntParagraphs" class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">0문단</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">UTF-8 바이트</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-blue-50 text-blue-700 rounded">한글 3B</span>
+          </div>
+          <div id="cntUtf8" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0 B</div>
+          <div class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">웹·최신 DB(Oracle AL32UTF8)</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">EUC-KR / CP949</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-50 text-amber-700 rounded">한글 2B</span>
+          </div>
+          <div id="cntEuckr" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0 B</div>
+          <div class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">SAP·레거시 DB·SMS 길이 기준</div>
+        </div>
+      </section>
+
+      <!-- 텍스트 입력 및 제한 체크 -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">텍스트 입력 및 실시간 분석</h2>
+            <p class="text-xs text-slate-500 mt-0.5">DB 컬럼 길이 제한(VARCHAR2), 자소서·보고서 글자수, 알림톡 바이트 점검에 활용할 수 있습니다.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnCopyCounter" type="button" class="px-3 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition">텍스트 복사</button>
+            <button id="btnTrimSpaces" type="button" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">중복 공백·빈줄 정리</button>
+            <button id="btnClearCounter" type="button" class="px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">비우기</button>
+          </div>
+        </div>
+
+        <textarea id="counterInput" rows="12"
+          placeholder="글자수와 바이트를 확인할 텍스트나 코드를 입력하세요."
+          class="code-font custom-scrollbar w-full p-4 text-sm text-slate-800 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 leading-relaxed"></textarea>
+
+        <!-- 목표 한도 체크 + 문자 구성 분석 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-slate-100 items-center">
+          <div class="lg:col-span-6 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">목표 한도 체크</span>
+              <div class="flex items-center gap-1.5">
+                <input id="inputLimitVal" type="number" min="1" max="1000000" value="1000"
+                  class="w-24 px-2 py-1 text-right font-bold bg-slate-50 border border-slate-200 rounded-lg" />
+                <select id="selectLimitUnit" class="px-2 py-1 font-semibold bg-slate-50 border border-slate-200 rounded-lg">
+                  <option value="char">자 (공백포함)</option>
+                  <option value="charNoSpace">자 (공백제외)</option>
+                  <option value="utf8">UTF-8 바이트</option>
+                  <option value="euckr">EUC-KR 바이트</option>
+                </select>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="limitBar" class="h-full bg-brand-600 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <div id="limitStatusText" class="text-[11px] font-semibold text-slate-500">0 / 1,000 (0.0%)</div>
+          </div>
+
+          <div class="lg:col-span-6 grid grid-cols-4 gap-2 text-center text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-[10px] text-slate-400">한글</div>
+              <div id="cntHangul" class="font-bold text-slate-800 mt-0.5">0</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-[10px] text-slate-400">영문</div>
+              <div id="cntEnglish" class="font-bold text-slate-800 mt-0.5">0</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-[10px] text-slate-400">숫자</div>
+              <div id="cntNumber" class="font-bold text-slate-800 mt-0.5">0</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-[10px] text-slate-400">공백·기호</div>
+              <div id="cntSymbol" class="font-bold text-slate-800 mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 개발자 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">이 개발자의 블로그에서 다른 IT 실무·개발 무료 도구 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">SAP ABAP 실무, SQL 변환기, 엑셀·파워쉘 자동화 및 AI 활용 노하우를 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>이 개발자의 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-400">
+    입력한 소스코드와 텍스트는 외부 서버로 전송되거나 저장되지 않으며 브라우저 메모리에서만 즉시 비교·계산됩니다.
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    // =========================================================
+    // [배포 설정] 개발자 네이버 블로그 주소 (필요 시 게시글 URL로 변경)
+    // =========================================================
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+
+    const state = {
+      activeTab: 'diff',
+      viewMode: 'split', // 'split' | 'unified'
+      inputsCollapsed: false,
+      lastRows: [],      // aligned rows: { type: 'eq'|'del'|'add'|'mod', leftNum, rightNum, leftText, rightText, hunkId }
+      hunkIds: [],
+      currentHunkIdx: -1,
+    };
+
+    let diffDebounce = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getUtf8Bytes(str) {
+      return new TextEncoder().encode(str || '').length;
+    }
+
+    function getEucKrBytes(str) {
+      let bytes = 0;
+      for (const ch of (str || '')) {
+        const code = ch.charCodeAt(0);
+        bytes += code <= 0x7f ? 1 : 2;
+      }
+      return bytes;
+    }
+
+    // ==================== 핵심 Diff 엔진 (Pure JS, 서버 의존 없음) ====================
+
+    function normalizeLine(line, ignoreWs, ignoreCase) {
+      let s = line;
+      if (ignoreWs) s = s.replace(/\s+/g, ' ').trim();
+      if (ignoreCase) s = s.toLowerCase();
+      return s;
+    }
+
+    /**
+     * 배열 A, B에 대한 LCS 기반 Diff (접두사·접미사 트리밍으로 대용량 코드 고속 처리)
+     * 반환: [{ op: 'eq'|'del'|'add', aIdx, bIdx }]
+     */
+    function computeSequenceDiff(aNorm, bNorm) {
+      const m = aNorm.length;
+      const n = bNorm.length;
+
+      // 1. 공통 접두사 / 접미사 제거 (대형 파일에서 연산량 대폭 절감)
+      let start = 0;
+      while (start < m && start < n && aNorm[start] === bNorm[start]) start++;
+
+      let endA = m - 1;
+      let endB = n - 1;
+      while (endA >= start && endB >= start && aNorm[endA] === bNorm[endB]) {
+        endA--;
+        endB--;
+      }
+
+      const ops = [];
+      for (let i = 0; i < start; i++) ops.push({ op: 'eq', aIdx: i, bIdx: i });
+
+      const subM = endA - start + 1;
+      const subN = endB - start + 1;
+
+      if (subM <= 0) {
+        for (let j = start; j <= endB; j++) ops.push({ op: 'add', aIdx: -1, bIdx: j });
+      } else if (subN <= 0) {
+        for (let i = start; i <= endA; i++) ops.push({ op: 'del', aIdx: i, bIdx: -1 });
+      } else if (subM * subN <= 4000000) {
+        // 정밀 LCS DP (TypedArray 사용으로 메모리·속도 최적화)
+        const cols = subN + 1;
+        const dp = new Int32Array((subM + 1) * cols);
+
+        for (let i = subM - 1; i >= 0; i--) {
+          const rowOff = i * cols;
+          const nextRowOff = (i + 1) * cols;
+          const ai = aNorm[start + i];
+          for (let j = subN - 1; j >= 0; j--) {
+            if (ai === bNorm[start + j]) {
+              dp[rowOff + j] = dp[nextRowOff + j + 1] + 1;
+            } else {
+              const down = dp[nextRowOff + j];
+              const right = dp[rowOff + j + 1];
+              dp[rowOff + j] = down >= right ? down : right;
+            }
+          }
+        }
+
+        let i = 0, j = 0;
+        while (i < subM && j < subN) {
+          if (aNorm[start + i] === bNorm[start + j]) {
+            ops.push({ op: 'eq', aIdx: start + i, bIdx: start + j });
+            i++; j++;
+          } else if (dp[(i + 1) * cols + j] >= dp[i * cols + (j + 1)]) {
+            ops.push({ op: 'del', aIdx: start + i, bIdx: -1 });
+            i++;
+          } else {
+            ops.push({ op: 'add', aIdx: -1, bIdx: start + j });
+            j++;
+          }
+        }
+        while (i < subM) { ops.push({ op: 'del', aIdx: start + i, bIdx: -1 }); i++; }
+        while (j < subN) { ops.push({ op: 'add', aIdx: -1, bIdx: start + j }); j++; }
+      } else {
+        // 초대용량(2,000줄 x 2,000줄 초과 변경) 안전 폴백: 해시 매칭
+        const bPosMap = new Map();
+        for (let j = start; j <= endB; j++) {
+          if (!bPosMap.has(bNorm[j])) bPosMap.set(bNorm[j], []);
+          bPosMap.get(bNorm[j]).push(j);
+        }
+        let curB = start;
+        for (let i = start; i <= endA; i++) {
+          const list = bPosMap.get(aNorm[i]);
+          const found = list ? list.find(pos => pos >= curB) : undefined;
+          if (found !== undefined) {
+            while (curB < found) { ops.push({ op: 'add', aIdx: -1, bIdx: curB++ }); }
+            ops.push({ op: 'eq', aIdx: i, bIdx: curB++ });
+          } else {
+            ops.push({ op: 'del', aIdx: i, bIdx: -1 });
+          }
+        }
+        while (curB <= endB) ops.push({ op: 'add', aIdx: -1, bIdx: curB++ });
+      }
+
+      for (let i = endA + 1, j = endB + 1; i < m; i++, j++) {
+        ops.push({ op: 'eq', aIdx: i, bIdx: j });
+      }
+      return ops;
+    }
+
+    /**
+     * 줄 내부 단어/토큰 단위 Diff 하이라이트 (수정된 줄에서 정확히 바뀐 단어만 강조)
+     */
+    function highlightInlineDiff(oldStr, newStr) {
+      // 너무 긴 한 줄(예: 미니파이 JS)은 성능 보호
+      if (oldStr.length + newStr.length > 1500) {
+        return {
+          leftHtml: `<span class="diff-tok-del">${escapeHtml(oldStr)}</span>`,
+          rightHtml: `<span class="diff-tok-add">${escapeHtml(newStr)}</span>`,
+        };
+      }
+
+      // 영문/숫자/한글 단어, 공백, 기호 단위로 토큰 분리
+      const tokenize = (s) => s.match(/[A-Za-z0-9_가-힣]+|\s+|[^\sA-Za-z0-9_가-힣]/g) || [];
+      const aTok = tokenize(oldStr);
+      const bTok = tokenize(newStr);
+      const ops = computeSequenceDiff(aTok, bTok);
+
+      let leftHtml = '';
+      let rightHtml = '';
+      for (const item of ops) {
+        if (item.op === 'eq') {
+          const esc = escapeHtml(aTok[item.aIdx]);
+          leftHtml += esc;
+          rightHtml += esc;
+        } else if (item.op === 'del') {
+          leftHtml += `<span class="diff-tok-del">${escapeHtml(aTok[item.aIdx])}</span>`;
+        } else {
+          rightHtml += `<span class="diff-tok-add">${escapeHtml(bTok[item.bIdx])}</span>`;
+        }
+      }
+      return { leftHtml, rightHtml };
+    }
+
+    function runDiff() {
+      const rawLeft = document.getElementById('inputLeft').value;
+      const rawRight = document.getElementById('inputRight').value;
+
+      updateInputMeta(rawLeft, 'metaLeft');
+      updateInputMeta(rawRight, 'metaRight');
+
+      const viewport = document.getElementById('diffViewport');
+      if (!rawLeft && !rawRight) {
+        state.lastRows = [];
+        state.hunkIds = [];
+        state.currentHunkIdx = -1;
+        updateStats(0, 0, 0, 0, 0);
+        viewport.innerHTML = `<div class="py-16 text-center text-xs sm:text-sm text-slate-400">위 입력창에 수정 전/후 소스코드나 텍스트를 입력하면 변경된 줄과 단어만 정밀하게 표시됩니다.</div>`;
+        return;
+      }
+
+      const ignoreWs = document.getElementById('optIgnoreWs').checked;
+      const ignoreCase = document.getElementById('optIgnoreCase').checked;
+      const ignoreBlank = document.getElementById('optIgnoreBlank').checked;
+
+      let leftLines = rawLeft.replace(/\r\n/g, '\n').split('\n');
+      let rightLines = rawRight.replace(/\r\n/g, '\n').split('\n');
+
+      // 원본 줄 번호를 유지하면서 빈 줄 무시 옵션 처리
+      const leftObjs = [];
+      leftLines.forEach((txt, idx) => {
+        if (ignoreBlank && txt.trim() === '') return;
+        leftObjs.push({ num: idx + 1, text: txt, norm: normalizeLine(txt, ignoreWs, ignoreCase) });
+      });
+
+      const rightObjs = [];
+      rightLines.forEach((txt, idx) => {
+        if (ignoreBlank && txt.trim() === '') return;
+        rightObjs.push({ num: idx + 1, text: txt, norm: normalizeLine(txt, ignoreWs, ignoreCase) });
+      });
+
+      const ops = computeSequenceDiff(
+        leftObjs.map(o => o.norm),
+        rightObjs.map(o => o.norm)
+      );
+
+      // 연속된 del + add 블록을 나란히 페어링(mod)해 Side-by-Side 가독성 극대화
+      const rows = [];
+      const hunkIds = [];
+      let hunkCounter = 0;
+      let addCnt = 0, delCnt = 0, modCnt = 0, eqCnt = 0;
+
+      let idx = 0;
+      while (idx < ops.length) {
+        if (ops[idx].op === 'eq') {
+          const lo = leftObjs[ops[idx].aIdx];
+          const ro = rightObjs[ops[idx].bIdx];
+          rows.push({
+            type: 'eq',
+            leftNum: lo.num,
+            rightNum: ro.num,
+            leftText: lo.text,
+            rightText: ro.text,
+            hunkId: null,
+          });
+          eqCnt++;
+          idx++;
+        } else {
+          // 변경 블록 수집
+          const delGroup = [];
+          const addGroup = [];
+          while (idx < ops.length && ops[idx].op !== 'eq') {
+            if (ops[idx].op === 'del') delGroup.push(leftObjs[ops[idx].aIdx]);
+            else addGroup.push(rightObjs[ops[idx].bIdx]);
+            idx++;
+          }
+
+          const hunkId = `hunk_${++hunkCounter}`;
+          hunkIds.push(hunkId);
+
+          const maxLen = Math.max(delGroup.length, addGroup.length);
+          for (let k = 0; k < maxLen; k++) {
+            const d = delGroup[k] || null;
+            const a = addGroup[k] || null;
+            if (d && a) {
+              rows.push({
+                type: 'mod',
+                leftNum: d.num,
+                rightNum: a.num,
+                leftText: d.text,
+                rightText: a.text,
+                hunkId: k === 0 ? hunkId : null,
+                inHunk: hunkId,
+              });
+              modCnt++;
+            } else if (d) {
+              rows.push({
+                type: 'del',
+                leftNum: d.num,
+                rightNum: null,
+                leftText: d.text,
+                rightText: '',
+                hunkId: k === 0 ? hunkId : null,
+                inHunk: hunkId,
+              });
+              delCnt++;
+            } else {
+              rows.push({
+                type: 'add',
+                leftNum: null,
+                rightNum: a.num,
+                leftText: '',
+                rightText: a.text,
+                hunkId: k === 0 ? hunkId : null,
+                inHunk: hunkId,
+              });
+              addCnt++;
+            }
+          }
+        }
+      }
+
+      state.lastRows = rows;
+      state.hunkIds = hunkIds;
+      state.currentHunkIdx = hunkIds.length > 0 ? 0 : -1;
+
+      updateStats(addCnt, delCnt, modCnt, eqCnt, hunkIds.length);
+      renderDiffView();
+    }
+
+    function updateInputMeta(text, elId) {
+      const lines = text ? text.replace(/\r\n/g, '\n').split('\n').length : 0;
+      const chars = text.length;
+      const bytes = getUtf8Bytes(text);
+      document.getElementById(elId).innerHTML = `
+        <span>${lines.toLocaleString()}줄 · ${chars.toLocaleString()}자</span>
+        <span>UTF-8: ${bytes.toLocaleString()} B</span>
+      `;
+    }
+
+    function updateStats(addCnt, delCnt, modCnt, eqCnt, hunkCount) {
+      const totalChanges = addCnt + delCnt + modCnt;
+      const total = eqCnt + totalChanges;
+      const sim = total > 0 ? ((eqCnt / total) * 100).toFixed(1) : '100.0';
+
+      const st = document.getElementById('statStatus');
+      if (total === 0) {
+        st.textContent = '대기 중';
+        st.className = 'px-2.5 py-1 rounded-full font-bold bg-slate-200/80 text-slate-600';
+      } else if (totalChanges === 0) {
+        st.textContent = '완전 일치 ✓';
+        st.className = 'px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-700';
+      } else {
+        st.textContent = `${hunkCount}개 구간 변경됨`;
+        st.className = 'px-2.5 py-1 rounded-full font-bold bg-brand-100 text-brand-700';
+      }
+
+      document.getElementById('statAdd').textContent = `+${addCnt} 추가`;
+      document.getElementById('statDel').textContent = `-${delCnt} 삭제`;
+      document.getElementById('statMod').textContent = `~${modCnt} 수정`;
+      document.getElementById('statSim').textContent = total > 0 ? `일치율 ${sim}%` : '유사도 -';
+
+      updateHunkNavUI();
+    }
+
+    function updateHunkNavUI() {
+      const total = state.hunkIds.length;
+      const cur = total > 0 ? state.currentHunkIdx + 1 : 0;
+      document.getElementById('hunkNavInfo').textContent = `${cur} / ${total}`;
+      document.getElementById('btnPrevHunk').disabled = total === 0;
+      document.getElementById('btnNextHunk').disabled = total === 0;
+    }
+
+    function filterRowsWithContext(rows) {
+      const onlyChanges = document.getElementById('optOnlyChanges').checked;
+      if (!onlyChanges) return rows.map((r, i) => ({ kind: 'row', row: r, idx: i }));
+
+      const CONTEXT = 3;
+      const keep = new Uint8Array(rows.length);
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i].type !== 'eq') {
+          const from = Math.max(0, i - CONTEXT);
+          const to = Math.min(rows.length - 1, i + CONTEXT);
+          for (let k = from; k <= to; k++) keep[k] = 1;
+        }
+      }
+
+      const out = [];
+      let skipped = 0;
+      for (let i = 0; i < rows.length; i++) {
+        if (keep[i]) {
+          if (skipped > 0) {
+            out.push({ kind: 'skip', count: skipped });
+            skipped = 0;
+          }
+          out.push({ kind: 'row', row: rows[i], idx: i });
+        } else {
+          skipped++;
+        }
+      }
+      if (skipped > 0) out.push({ kind: 'skip', count: skipped });
+      return out;
+    }
+
+    function renderDiffView() {
+      const viewport = document.getElementById('diffViewport');
+      const wrapLines = document.getElementById('optWrapLines').checked;
+      viewport.classList.toggle('diff-wrap', wrapLines);
+
+      if (!state.lastRows.length) return;
+
+      const items = filterRowsWithContext(state.lastRows);
+      if (items.length === 1 && items[0].kind === 'skip') {
+        viewport.innerHTML = `<div class="py-14 text-center text-sm font-semibold text-emerald-600">두 코드가 완전히 동일합니다. (변경된 줄 없음)</div>`;
+        return;
+      }
+
+      if (state.viewMode === 'split') {
+        const htmlRows = items.map(it => {
+          if (it.kind === 'skip') {
+            return `
+              <tr class="bg-slate-100/90 border-y border-slate-200 text-[11px] text-slate-500">
+                <td colspan="4" class="py-1.5 px-4 text-center font-medium">⋯ 동일한 ${it.count}줄 생략됨 ⋯</td>
+              </tr>
+            `;
+          }
+          const r = it.row;
+          const anchorAttr = r.hunkId ? `id="${r.hunkId}"` : '';
+
+          if (r.type === 'eq') {
+            const esc = escapeHtml(r.leftText);
+            return `
+              <tr class="border-b border-slate-100/80 hover:bg-slate-50/60">
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] text-slate-400 bg-slate-50/70 border-r border-slate-200/70 select-none">${r.leftNum}</td>
+                <td class="w-1/2 px-3 py-0.5 diff-code-cell text-slate-700 border-r border-slate-200">${esc || ' '}</td>
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] text-slate-400 bg-slate-50/70 border-r border-slate-200/70 select-none">${r.rightNum}</td>
+                <td class="w-1/2 px-3 py-0.5 diff-code-cell text-slate-700">${escapeHtml(r.rightText) || ' '}</td>
+              </tr>
+            `;
+          }
+
+          if (r.type === 'mod') {
+            const { leftHtml, rightHtml } = highlightInlineDiff(r.leftText, r.rightText);
+            return `
+              <tr ${anchorAttr} class="border-b border-slate-200/60">
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-del border-r border-rose-200/70 select-none">${r.leftNum}</td>
+                <td class="w-1/2 px-3 py-0.5 diff-code-cell diff-row-del text-slate-900 border-r border-slate-300"><span class="text-rose-500 font-bold select-none mr-1">-</span>${leftHtml}</td>
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-add border-r border-emerald-200/70 select-none">${r.rightNum}</td>
+                <td class="w-1/2 px-3 py-0.5 diff-code-cell diff-row-add text-slate-900"><span class="text-emerald-600 font-bold select-none mr-1">+</span>${rightHtml}</td>
+              </tr>
+            `;
+          }
+
+          if (r.type === 'del') {
+            return `
+              <tr ${anchorAttr} class="border-b border-slate-200/60">
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-del border-r border-rose-200/70 select-none">${r.leftNum}</td>
+                <td class="w-1/2 px-3 py-0.5 diff-code-cell diff-row-del text-rose-950 border-r border-slate-300"><span class="text-rose-500 font-bold select-none mr-1">-</span>${escapeHtml(r.leftText)}</td>
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] text-slate-300 diff-row-empty border-r border-slate-200/70 select-none"></td>
+                <td class="w-1/2 px-3 py-0.5 diff-code-cell diff-row-empty"></td>
+              </tr>
+            `;
+          }
+
+          // add
+          return `
+            <tr ${anchorAttr} class="border-b border-slate-200/60">
+              <td class="w-11 px-2 py-0.5 text-right text-[11px] text-slate-300 diff-row-empty border-r border-slate-200/70 select-none"></td>
+              <td class="w-1/2 px-3 py-0.5 diff-code-cell diff-row-empty border-r border-slate-300"></td>
+              <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-add border-r border-emerald-200/70 select-none">${r.rightNum}</td>
+              <td class="w-1/2 px-3 py-0.5 diff-code-cell diff-row-add text-emerald-950"><span class="text-emerald-600 font-bold select-none mr-1">+</span>${escapeHtml(r.rightText)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        viewport.innerHTML = `
+          <table class="w-full code-font text-xs leading-5 border-collapse table-fixed min-w-[720px]">
+            <thead class="bg-slate-100 border-b border-slate-200 text-[11px] text-slate-600 sticky top-0 z-10">
+              <tr>
+                <th class="w-11 py-1.5 px-2 text-right font-semibold border-r border-slate-200">줄</th>
+                <th class="w-1/2 py-1.5 px-3 text-left font-bold border-r border-slate-300">수정 전 (AS-IS)</th>
+                <th class="w-11 py-1.5 px-2 text-right font-semibold border-r border-slate-200">줄</th>
+                <th class="w-1/2 py-1.5 px-3 text-left font-bold">수정 후 (TO-BE)</th>
+              </tr>
+            </thead>
+            <tbody>${htmlRows}</tbody>
+          </table>
+        `;
+      } else {
+        // Unified 통합 보기
+        const htmlRows = items.map(it => {
+          if (it.kind === 'skip') {
+            return `
+              <tr class="bg-slate-100/90 border-y border-slate-200 text-[11px] text-slate-500">
+                <td colspan="3" class="py-1.5 px-4 text-center font-medium">⋯ 동일한 ${it.count}줄 생략됨 ⋯</td>
+              </tr>
+            `;
+          }
+          const r = it.row;
+          const anchorAttr = r.hunkId ? `id="${r.hunkId}"` : '';
+
+          if (r.type === 'eq') {
+            return `
+              <tr class="border-b border-slate-100/80">
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] text-slate-400 bg-slate-50 border-r border-slate-200/70 select-none">${r.leftNum}</td>
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] text-slate-400 bg-slate-50 border-r border-slate-200/70 select-none">${r.rightNum}</td>
+                <td class="px-3 py-0.5 diff-code-cell text-slate-700"><span class="text-slate-300 select-none mr-2"> </span>${escapeHtml(r.leftText) || ' '}</td>
+              </tr>
+            `;
+          }
+          if (r.type === 'mod') {
+            const { leftHtml, rightHtml } = highlightInlineDiff(r.leftText, r.rightText);
+            return `
+              <tr ${anchorAttr} class="border-b border-rose-100">
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-del border-r border-rose-200/70 select-none">${r.leftNum}</td>
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-del border-r border-rose-200/70 select-none"></td>
+                <td class="px-3 py-0.5 diff-code-cell diff-row-del text-slate-900"><span class="text-rose-600 font-bold select-none mr-2">-</span>${leftHtml}</td>
+              </tr>
+              <tr class="border-b border-emerald-100">
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-add border-r border-emerald-200/70 select-none"></td>
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-add border-r border-emerald-200/70 select-none">${r.rightNum}</td>
+                <td class="px-3 py-0.5 diff-code-cell diff-row-add text-slate-900"><span class="text-emerald-600 font-bold select-none mr-2">+</span>${rightHtml}</td>
+              </tr>
+            `;
+          }
+          if (r.type === 'del') {
+            return `
+              <tr ${anchorAttr} class="border-b border-rose-100">
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-del border-r border-rose-200/70 select-none">${r.leftNum}</td>
+                <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-del border-r border-rose-200/70 select-none"></td>
+                <td class="px-3 py-0.5 diff-code-cell diff-row-del text-rose-950"><span class="text-rose-600 font-bold select-none mr-2">-</span>${escapeHtml(r.leftText)}</td>
+              </tr>
+            `;
+          }
+          return `
+            <tr ${anchorAttr} class="border-b border-emerald-100">
+              <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-add border-r border-emerald-200/70 select-none"></td>
+              <td class="w-11 px-2 py-0.5 text-right text-[11px] diff-num-add border-r border-emerald-200/70 select-none">${r.rightNum}</td>
+              <td class="px-3 py-0.5 diff-code-cell diff-row-add text-emerald-950"><span class="text-emerald-600 font-bold select-none mr-2">+</span>${escapeHtml(r.rightText)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        viewport.innerHTML = `
+          <table class="w-full code-font text-xs leading-5 border-collapse">
+            <thead class="bg-slate-100 border-b border-slate-200 text-[11px] text-slate-600 sticky top-0 z-10">
+              <tr>
+                <th class="w-11 py-1.5 px-2 text-right font-semibold border-r border-slate-200">전</th>
+                <th class="w-11 py-1.5 px-2 text-right font-semibold border-r border-slate-200">후</th>
+                <th class="py-1.5 px-3 text-left font-bold">통합 변경 내역 (Unified Diff)</th>
+              </tr>
+            </thead>
+            <tbody>${htmlRows}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    function jumpToHunk(delta) {
+      const total = state.hunkIds.length;
+      if (!total) return;
+      state.currentHunkIdx = (state.currentHunkIdx + delta + total) % total;
+      updateHunkNavUI();
+
+      const targetId = state.hunkIds[state.currentHunkIdx];
+      document.querySelectorAll('.diff-hunk-focus').forEach(el => el.classList.remove('diff-hunk-focus'));
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.classList.add('diff-hunk-focus');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function buildUnifiedPatchText() {
+      const lines = ['--- 수정 전 (AS-IS)', '+++ 수정 후 (TO-BE)'];
+      for (const r of state.lastRows) {
+        if (r.type === 'eq') lines.push(`  ${r.leftText}`);
+        else if (r.type === 'del') lines.push(`- ${r.leftText}`);
+        else if (r.type === 'add') lines.push(`+ ${r.rightText}`);
+        else {
+          lines.push(`- ${r.leftText}`);
+          lines.push(`+ ${r.rightText}`);
+        }
+      }
+      return lines.join('\n');
+    }
+
+    // ==================== TAB 2: 글자수 · 바이트 계산기 ====================
+    function updateCounter() {
+      const text = document.getElementById('counterInput').value;
+      const withSpace = text.length;
+      const noSpace = text.replace(/\s/g, '').length;
+      const utf8 = getUtf8Bytes(text);
+      const euckr = getEucKrBytes(text);
+      const lines = text ? text.replace(/\r\n/g, '\n').split('\n').length : 0;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const paragraphs = text.trim() ? text.trim().split(/\n\s*\n/).length : 0;
+
+      const hangul = (text.match(/[가-힣ㄱ-ㅎㅏ-ㅣ]/g) || []).length;
+      const english = (text.match(/[A-Za-z]/g) || []).length;
+      const number = (text.match(/[0-9]/g) || []).length;
+      const symbol = Math.max(0, withSpace - hangul - english - number);
+
+      document.getElementById('cntCharWithSpace').textContent = `${withSpace.toLocaleString()}자`;
+      document.getElementById('cntCharNoSpace').textContent = `${noSpace.toLocaleString()}자`;
+      document.getElementById('cntUtf8').textContent = `${utf8.toLocaleString()} B`;
+      document.getElementById('cntEuckr').textContent = `${euckr.toLocaleString()} B`;
+      document.getElementById('cntLines').textContent = `${lines.toLocaleString()}줄 · ${words.toLocaleString()}단어`;
+      document.getElementById('cntParagraphs').textContent = `${paragraphs.toLocaleString()}문단`;
+
+      document.getElementById('cntHangul').textContent = hangul.toLocaleString();
+      document.getElementById('cntEnglish').textContent = english.toLocaleString();
+      document.getElementById('cntNumber').textContent = number.toLocaleString();
+      document.getElementById('cntSymbol').textContent = symbol.toLocaleString();
+
+      // 목표 한도 바
+      const limitVal = Math.max(1, parseInt(document.getElementById('inputLimitVal').value, 10) || 1000);
+      const unit = document.getElementById('selectLimitUnit').value;
+      const curVal = unit === 'char' ? withSpace : unit === 'charNoSpace' ? noSpace : unit === 'utf8' ? utf8 : euckr;
+      const pct = (curVal / limitVal) * 100;
+      const bar = document.getElementById('limitBar');
+      bar.style.width = `${Math.min(100, pct)}%`;
+      bar.className = `h-full transition-all duration-150 ${pct > 100 ? 'bg-rose-600' : pct >= 85 ? 'bg-amber-500' : 'bg-brand-600'}`;
+
+      const statusEl = document.getElementById('limitStatusText');
+      statusEl.textContent = `${curVal.toLocaleString()} / ${limitVal.toLocaleString()} (${pct.toFixed(1)}%)${pct > 100 ? ` — ${(curVal - limitVal).toLocaleString()} 초과` : ''}`;
+      statusEl.className = `text-[11px] font-semibold ${pct > 100 ? 'text-rose-600' : 'text-slate-500'}`;
+    }
+
+    function readFileIntoTextarea(file, textareaId, labelId) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById(textareaId).value = e.target.result;
+        document.getElementById(labelId).textContent = file.name;
+        runDiff();
+        showToast(`'${file.name}' 파일을 불러왔습니다.`);
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function scheduleDiff() {
+      clearTimeout(diffDebounce);
+      diffDebounce = setTimeout(runDiff, 220);
+    }
+
+    function initEvents() {
+      // 메인 탭 전환
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.getAttribute('data-main-tab');
+          document.querySelectorAll('.main-tab-btn').forEach(b => {
+            const act = b.getAttribute('data-main-tab') === state.activeTab;
+            b.className = act
+              ? 'main-tab-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm'
+              : 'main-tab-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+          });
+          document.getElementById('panel-diff').classList.toggle('hidden', state.activeTab !== 'diff');
+          document.getElementById('panel-counter').classList.toggle('hidden', state.activeTab !== 'counter');
+        });
+      });
+
+      // 입력창 접기/펼치기 (긴 코드 비교 시 결과창 넓게 보기)
+      document.getElementById('btnToggleInputs').addEventListener('click', () => {
+        state.inputsCollapsed = !state.inputsCollapsed;
+        document.getElementById('inputBoxesWrap').classList.toggle('hidden', state.inputsCollapsed);
+        document.getElementById('btnToggleInputs').textContent = state.inputsCollapsed ? '입력창 펼치기 ▼' : '입력창 접기 ▲';
+      });
+
+      // 실시간 비교 트리거
+      const inputLeft = document.getElementById('inputLeft');
+      const inputRight = document.getElementById('inputRight');
+      inputLeft.addEventListener('input', scheduleDiff);
+      inputRight.addEventListener('input', scheduleDiff);
+      document.getElementById('btnRunDiff').addEventListener('click', runDiff);
+
+      // 드래그 앤 드롭 파일 로드 (좌/우 입력창)
+      [
+        { el: inputLeft, id: 'inputLeft', lbl: 'labelLeft' },
+        { el: inputRight, id: 'inputRight', lbl: 'labelRight' },
+      ].forEach(({ el, id, lbl }) => {
+        el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('bg-brand-50/40'); });
+        el.addEventListener('dragleave', () => el.classList.remove('bg-brand-50/40'));
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.classList.remove('bg-brand-50/40');
+          if (e.dataTransfer.files[0]) readFileIntoTextarea(e.dataTransfer.files[0], id, lbl);
+        });
+      });
+
+      document.getElementById('fileLeft').addEventListener('change', (e) => {
+        if (e.target.files[0]) readFileIntoTextarea(e.target.files[0], 'inputLeft', 'labelLeft');
+        e.target.value = '';
+      });
+      document.getElementById('fileRight').addEventListener('change', (e) => {
+        if (e.target.files[0]) readFileIntoTextarea(e.target.files[0], 'inputRight', 'labelRight');
+        e.target.value = '';
+      });
+
+      document.getElementById('btnClearLeft').addEventListener('click', () => {
+        inputLeft.value = '';
+        document.getElementById('labelLeft').textContent = '수정 전 (원본 코드)';
+        runDiff();
+      });
+      document.getElementById('btnClearRight').addEventListener('click', () => {
+        inputRight.value = '';
+        document.getElementById('labelRight').textContent = '수정 후 (변경 코드)';
+        runDiff();
+      });
+
+      // 좌우 바꾸기
+      document.getElementById('btnSwap').addEventListener('click', () => {
+        const tmp = inputLeft.value;
+        inputLeft.value = inputRight.value;
+        inputRight.value = tmp;
+        runDiff();
+        showToast('수정 전/후 코드 위치를 바꿨습니다.');
+      });
+
+      // 예시 코드 넣기 (ABAP 실무 스타일 예시)
+      document.getElementById('btnSampleCode').addEventListener('click', () => {
+        inputLeft.value = [
+          '*& Report ZMMR0400 - 보류재고 이전전기 (수정 전)',
+          'FORM execute_transfer.',
+          '  LOOP AT gt_alv INTO gs_alv WHERE chk = \'X\'.',
+          '    IF gs_alv-mblnr IS NOT INITIAL.',
+          '      gs_alv-msg = \'이미 이전전기 완료된 항목입니다.\'.',
+          '      MODIFY gt_alv FROM gs_alv.',
+          '      CONTINUE.',
+          '    ENDIF.',
+          '',
+          '    CALL FUNCTION \'BAPI_GOODSMVT_CREATE\'',
+          '      EXPORTING',
+          '        goodsmvt_header  = ls_header',
+          '        goodsmvt_code    = ls_code',
+          '      IMPORTING',
+          '        goodsmvt_headret = ls_headret',
+          '      TABLES',
+          '        goodsmvt_item    = lt_item',
+          '        return           = lt_ret.',
+          '  ENDLOOP.',
+          'ENDFORM.',
+        ].join('\n');
+
+        inputRight.value = [
+          '*& Report ZMMR0400 - 보류/품질검사 재고 이전전기 (수정 후)',
+          'FORM execute_transfer.',
+          '  LOOP AT gt_alv INTO gs_alv WHERE chk = \'X\'.',
+          '    IF gs_alv-qty <= 0.',
+          '      gs_alv-msg = \'잔여 대상재고가 없습니다.\'.',
+          '      MODIFY gt_alv FROM gs_alv.',
+          '      CONTINUE.',
+          '    ENDIF.',
+          '',
+          '    CALL FUNCTION \'BAPI_GOODSMVT_CREATE\'',
+          '      EXPORTING',
+          '        goodsmvt_header  = ls_header',
+          '        goodsmvt_code    = ls_code',
+          '        testrun          = p_test',
+          '      IMPORTING',
+          '        goodsmvt_headret = ls_headret',
+          '      TABLES',
+          '        goodsmvt_item    = lt_item',
+          '        return           = lt_ret.',
+          '    CLEAR gs_alv-chk.',
+          '  ENDLOOP.',
+          'ENDFORM.',
+        ].join('\n');
+
+        runDiff();
+        showToast('예시 소스코드가 입력되었습니다.');
+      });
+
+      // 비교 옵션 변경
+      ['optIgnoreWs', 'optIgnoreCase', 'optIgnoreBlank'].forEach(id => {
+        document.getElementById(id).addEventListener('change', runDiff);
+      });
+      ['optWrapLines', 'optOnlyChanges'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderDiffView);
+      });
+
+      // 뷰 모드 전환
+      document.querySelectorAll('.view-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.getAttribute('data-view-mode');
+          document.querySelectorAll('.view-mode-btn').forEach(b => {
+            const act = b.getAttribute('data-view-mode') === state.viewMode;
+            b.className = act
+              ? 'view-mode-btn px-2.5 py-1 rounded-md bg-white text-brand-600 shadow-sm transition'
+              : 'view-mode-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+          });
+          renderDiffView();
+        });
+      });
+
+      // 변경점 점프
+      document.getElementById('btnPrevHunk').addEventListener('click', () => jumpToHunk(-1));
+      document.getElementById('btnNextHunk').addEventListener('click', () => jumpToHunk(1));
+
+      // Diff 복사 / 저장
+      document.getElementById('btnCopyDiff').addEventListener('click', async () => {
+        if (!state.lastRows.length) { showToast('복사할 비교 결과가 없습니다.'); return; }
+        const text = buildUnifiedPatchText();
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Unified Diff 텍스트가 클립보드에 복사되었습니다.');
+        } catch {
+          showToast('클립보드 복사에 실패했습니다.');
+        }
+      });
+
+      document.getElementById('btnDownloadDiff').addEventListener('click', () => {
+        if (!state.lastRows.length) { showToast('저장할 비교 결과가 없습니다.'); return; }
+        const text = buildUnifiedPatchText();
+        const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'code_compare_result.diff';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('code_compare_result.diff 파일이 저장되었습니다.');
+      });
+
+      // 글자수·바이트 탭 이벤트
+      const counterInput = document.getElementById('counterInput');
+      counterInput.addEventListener('input', updateCounter);
+      document.getElementById('inputLimitVal').addEventListener('input', updateCounter);
+      document.getElementById('selectLimitUnit').addEventListener('change', updateCounter);
+
+      document.getElementById('btnCopyCounter').addEventListener('click', async () => {
+        if (!counterInput.value) return;
+        await navigator.clipboard.writeText(counterInput.value);
+        showToast('텍스트가 복사되었습니다.');
+      });
+      document.getElementById('btnTrimSpaces').addEventListener('click', () => {
+        counterInput.value = counterInput.value
+          .replace(/[ \t]+/g, ' ')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        updateCounter();
+        showToast('중복 공백과 불필요한 빈 줄을 정리했습니다.');
+      });
+      document.getElementById('btnClearCounter').addEventListener('click', () => {
+        counterInput.value = '';
+        updateCounter();
+        counterInput.focus();
+      });
+
+      // 전체 초기화
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        inputLeft.value = '';
+        inputRight.value = '';
+        counterInput.value = '';
+        document.getElementById('labelLeft').textContent = '수정 전 (원본 코드)';
+        document.getElementById('labelRight').textContent = '수정 후 (변경 코드)';
+        document.getElementById('optIgnoreWs').checked = false;
+        document.getElementById('optIgnoreCase').checked = false;
+        document.getElementById('optIgnoreBlank').checked = false;
+        document.getElementById('optOnlyChanges').checked = false;
+        document.getElementById('optWrapLines').checked = true;
+        runDiff();
+        updateCounter();
+        showToast('모든 입력과 옵션이 초기화되었습니다.');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) {
+        blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+      }
+      initEvents();
+      updateCounter();
+    });
+  </script>
+</body>
+</html>
