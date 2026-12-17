@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>간편 월간 가계부 · 월별 비교 분석기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">간편 월간 가계부</h1>
+            <span id="autoSaveBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              브라우저 자동 저장
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">월별 고정·변동비 관리 · 전월 내역 복사 · 카드별 소계 · 월간 비교 분석</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <a href="./" class="px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+        <button id="btnOpenBackup" type="button" class="px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/70 rounded-lg transition">
+          백업 · 복원
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 flex-1">
+
+    <!-- 상단 월 선택 & 메인 탭 바 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      <!-- 월 이동 컨트롤 -->
+      <div class="flex items-center justify-between sm:justify-start gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="btnPrevMonth" type="button" title="이전 달" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center transition">
+            ‹
+          </button>
+          <input id="monthPicker" type="month" class="px-3 py-2 text-sm sm:text-base font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <button id="btnNextMonth" type="button" title="다음 달" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center transition">
+            ›
+          </button>
+        </div>
+
+        <button id="btnCopyPrevMonth" type="button" title="전월의 고정 항목(1회성 제외)을 이번 달로 복사"
+          class="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition whitespace-nowrap">
+          전월 고정내역 복사
+        </button>
+      </div>
+
+      <!-- 기능 탭 -->
+      <div class="inline-flex p-1 bg-slate-100 rounded-xl self-stretch sm:self-auto" role="tablist">
+        <button type="button" data-tab="ledger" class="main-tab flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition">
+          월별 가계부 기록
+        </button>
+        <button type="button" data-tab="compare" class="main-tab flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+          월간 비교 · 추이 분석
+        </button>
+      </div>
+    </section>
+
+    <!-- 저장된 월 빠른 이동 칩 -->
+    <div id="savedMonthsBar" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1 text-xs">
+      <!-- JS 동적 렌더링 -->
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: 월별 가계부 기록 -->
+    <!-- ================================================================ -->
+    <div id="panel-ledger" class="space-y-5">
+
+      <!-- 1. 상단 핵심 요약 KPI (엑셀 상단 요약표 + 카드/저축 소계) -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">총수입</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-blue-50 text-blue-700 rounded-full">수입</span>
+          </div>
+          <div id="kpiIncome" class="text-2xl font-bold text-blue-600 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiIncomeSub" class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-500">0건 기록됨</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">총지출 (저축 포함)</span>
+            <span id="kpiSpendRatio" class="px-2 py-0.5 text-[10px] font-bold bg-rose-50 text-rose-600 rounded-full">0%</span>
+          </div>
+          <div id="kpiTotalOut" class="text-2xl font-bold text-rose-600 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiPureSpendSub" class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-500">순소비(저축 제외): 0원</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">순잔액 (수입 - 총지출)</span>
+            <span id="kpiBalanceBadge" class="px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 rounded-full">흑자</span>
+          </div>
+          <div id="kpiBalance" class="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiBalanceSub" class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-500">여유 자금</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">저축·투자 & 카드 합계</span>
+            <span id="kpiSavingsRate" class="px-2 py-0.5 text-[10px] font-bold bg-indigo-50 text-indigo-700 rounded-full">저축률 0%</span>
+          </div>
+          <div id="kpiSavings" class="text-xl font-bold text-indigo-700 mt-1.5 tracking-tight">저축 0원</div>
+          <div id="kpiCardSummary" class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-600 truncate">카드 합계: 0원</div>
+        </div>
+      </section>
+
+      <!-- 카드 / 결제수단 태그별 세부 소계 바 (있을 때만 표시) -->
+      <section id="tagBreakdownBar" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-3.5">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+          <span class="font-bold text-slate-700 shrink-0">결제수단·소유자별 카드/지출 소계</span>
+          <div id="tagBreakdownList" class="flex flex-wrap gap-2"></div>
+        </div>
+      </section>
+
+      <!-- 2. 항목 빠른 입력 폼 -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="formTitle" class="text-sm font-bold text-slate-900">내역 추가</h2>
+          <button id="btnCancelEdit" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">수정 취소</button>
+        </div>
+
+        <form id="entryForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+          <div class="lg:col-span-2">
+            <label for="fType" class="block text-[11px] font-semibold text-slate-500 mb-1">구분</label>
+            <select id="fType" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="expense">지출</option>
+              <option value="income">수입</option>
+              <option value="saving">저축·투자</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="fCategory" class="block text-[11px] font-semibold text-slate-500 mb-1">대분류</label>
+            <input id="fCategory" type="text" list="categorySuggestions" placeholder="예: 카드, 급여, 보험료" required
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <datalist id="categorySuggestions">
+              <option value="급여"></option>
+              <option value="임대수입"></option>
+              <option value="배당·이자"></option>
+              <option value="카드"></option>
+              <option value="주거·월세"></option>
+              <option value="저축·투자"></option>
+              <option value="대출상환"></option>
+              <option value="보험료"></option>
+              <option value="통신비"></option>
+              <option value="교통비"></option>
+              <option value="식비·생활비"></option>
+              <option value="교육·학원비"></option>
+              <option value="지역화폐·충전"></option>
+              <option value="기타"></option>
+            </datalist>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label for="fDesc" class="block text-[11px] font-semibold text-slate-500 mb-1">내역</label>
+            <input id="fDesc" type="text" placeholder="예: 삼성카드 생활비, 정기 급여" required
+              class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="fAmount" class="block text-[11px] font-semibold text-slate-500 mb-1">금액 (원)</label>
+            <input id="fAmount" type="text" inputmode="numeric" placeholder="0" required
+              class="w-full px-3 py-2 text-right text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="fTag" class="block text-[11px] font-semibold text-slate-500 mb-1">카드·소유자 태그 (선택)</label>
+            <input id="fTag" type="text" list="tagSuggestions" placeholder="예: 본인카드, 배우자카드"
+              class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <datalist id="tagSuggestions">
+              <option value="본인카드"></option>
+              <option value="배우자카드"></option>
+              <option value="계좌이체"></option>
+              <option value="지역화폐"></option>
+              <option value="현금"></option>
+            </datalist>
+          </div>
+
+          <div class="lg:col-span-1">
+            <button id="btnSubmitEntry" type="submit" class="w-full py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              추가
+            </button>
+          </div>
+
+          <!-- 하단 보조 옵션: 비고 + 1회성 체크 -->
+          <div class="sm:col-span-2 lg:col-span-9">
+            <input id="fNote" type="text" placeholder="비고 (선택: 예) 관리비 포함, 분기별 납부)"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg cursor-pointer select-none">
+              <input id="fOneTime" type="checkbox" class="w-3.5 h-3.5 accent-amber-500 rounded" />
+              <span>1회성 항목 (전월 복사 제외)</span>
+            </label>
+          </div>
+        </form>
+      </section>
+
+      <!-- 3. 당월 내역 테이블 + 대분류 비중 차트 -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 좌측: 내역 테이블 (8컬럼) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 sm:px-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 id="tableMonthTitle" class="text-sm sm:text-base font-bold text-slate-900">입출금 내역</h2>
+              <span id="rowCountBadge" class="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-600 rounded-full">0건</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="filterType" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none">
+                <option value="all">전체 구분</option>
+                <option value="income">수입만</option>
+                <option value="expense">지출만</option>
+                <option value="saving">저축·투자만</option>
+              </select>
+              <button id="btnExportMonthCsv" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">
+                CSV 저장
+              </button>
+              <button id="btnClearMonth" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+                당월 비우기
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th class="py-3 px-4 text-center">구분</th>
+                  <th class="py-3 px-3">대분류</th>
+                  <th class="py-3 px-3">내역</th>
+                  <th class="py-3 px-4 text-right">금액</th>
+                  <th class="py-3 px-3">태그 · 비고</th>
+                  <th class="py-3 px-3 text-center">관리</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody" class="divide-y divide-slate-100 text-slate-700">
+                <!-- JS 동적 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 우측: 당월 대분류 지출 비중 도넛 차트 (4컬럼) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">당월 지출·저축 대분류 비중</h3>
+            <p class="text-xs text-slate-500 mt-0.5">어느 항목에 가장 많이 지출되었는지 확인합니다.</p>
+          </div>
+          <div class="relative h-60">
+            <canvas id="categoryChart"></canvas>
+          </div>
+          <div id="categoryRankList" class="space-y-1.5 pt-2 border-t border-slate-100 text-xs max-h-56 overflow-y-auto custom-scrollbar">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: 월간 비교 · 추이 분석 -->
+    <!-- ================================================================ -->
+    <div id="panel-compare" class="hidden space-y-6">
+      <!-- 1. 월별 수입·지출·저축 추이 차트 -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">월별 현금흐름 추이 (수입 · 총지출 · 저축 · 순잔액)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">기록된 월 데이터를 시간순으로 비교합니다.</p>
+          </div>
+          <button id="btnExportAllCsv" type="button" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition self-start sm:self-auto">
+            전체 월 통합 CSV 저장
+          </button>
+        </div>
+        <div class="relative h-72 sm:h-80">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </section>
+
+      <!-- 2. 두 달 직접 비교 (A월 vs B월) -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">두 달 상세 비교 (대분류별 증감 분석)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">기준 월과 비교 월을 선택해 어느 항목이 늘거나 줄었는지 즉시 확인합니다.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs sm:text-sm">
+            <select id="compMonthA" class="px-3 py-2 font-bold bg-slate-50 border border-slate-200 rounded-xl"></select>
+            <span class="font-bold text-slate-400">vs</span>
+            <select id="compMonthB" class="px-3 py-2 font-bold bg-brand-50 text-brand-700 border border-brand-200 rounded-xl"></select>
+          </div>
+        </div>
+
+        <!-- 두 달 핵심 지표 비교 카드 -->
+        <div id="compSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <!-- 대분류별 증감 테이블 -->
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm whitespace-nowrap">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+              <tr>
+                <th class="py-3 px-4 text-left">구분 · 대분류</th>
+                <th id="thMonthA" class="py-3 px-4">기준 월</th>
+                <th id="thMonthB" class="py-3 px-4">비교 월</th>
+                <th class="py-3 px-4">증감액 (B - A)</th>
+                <th class="py-3 px-4">증감률</th>
+              </tr>
+            </thead>
+            <tbody id="compTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- JS 동적 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 개발자 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">이 개발자의 블로그에서 다른 금융·IT 실무 무료 도구 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">대출 상환 시뮬레이터, 연봉 실수령액 계산기, IT 업무 자동화 팁을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>이 개발자의 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 space-y-1">
+    <p>* 모든 가계부 기록은 외부 서버로 전송되지 않으며, 현재 사용 중인 기기(브라우저 localStorage)에 자동 저장됩니다.</p>
+    <p>* PC와 스마트폰 간 데이터 이동이나 브라우저 캐시 삭제 대비를 위해 상단 [백업 · 복원]에서 JSON 파일로 주기적 백업을 권장합니다.</p>
+  </footer>
+
+  <!-- 백업 · 복원 모달 -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">데이터 백업 · 기기 간 이동 (PC ↔ 폰)</h3>
+        <button id="btnCloseBackup" type="button" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        이 가계부는 개인정보 보호를 위해 서버에 데이터를 저장하지 않습니다. PC에서 작성한 내역을 스마트폰으로 옮기거나 안전하게 보관하려면 JSON 파일로 백업해 두세요.
+      </p>
+
+      <div class="space-y-2.5 pt-1">
+        <button id="btnDownloadJson" type="button" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition">
+          전체 가계부 백업 파일 저장 (.json)
+        </button>
+
+        <label for="inputImportJson" class="block w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold text-center cursor-pointer transition">
+          백업 파일 불러오기 (.json 복원/병합)
+        </label>
+        <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button id="btnLoadSample" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+            예시 데이터 채우기
+          </button>
+          <button id="btnWipeAll" type="button" class="flex-1 py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+            전체 데이터 초기화
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    // =========================================================
+    // [배포 설정] 개발자 네이버 블로그 주소 (필요 시 게시글 URL로 변경)
+    // =========================================================
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+    const STORAGE_KEY = 'simple_monthly_budget_v1';
+
+    let store = { months: {} }; // { '2026-12': [ { id, type, category, desc, amount, tag, note, oneTime } ] }
+    let currentMonth = '';
+    let editingId = null;
+    let activeTab = 'ledger';
+    let categoryChart = null;
+    let trendChart = null;
+    let toastTimer = null;
+
+    // 유틸리티
+    function parseNum(str) {
+      if (typeof str === 'number') return isNaN(str) ? 0 : str;
+      const cleaned = String(str || '').replace(/[^0-9]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function fmt(n) {
+      return Math.round(n || 0).toLocaleString('ko-KR');
+    }
+
+    function fmtMonthLabel(ym) {
+      if (!ym || !ym.includes('-')) return ym;
+      const [y, m] = ym.split('-');
+      return `${y}년 ${parseInt(m, 10)}월`;
+    }
+
+    function shiftMonth(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getTodayYM() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function genId() {
+      return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {
+        console.error('localStorage 저장 실패:', e);
+        showToast('브라우저 저장 공간이 부족합니다. JSON으로 백업해 주세요.');
+      }
+    }
+
+    function createSampleData() {
+      const cur = getTodayYM();
+      const prev = shiftMonth(cur, -1);
+      return {
+        months: {
+          [prev]: [
+            { id: genId(), type: 'income', category: '급여', desc: '본인 정기 급여', amount: 4500000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'income', category: '급여', desc: '배우자 정기 급여', amount: 3800000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '카드', desc: '신용카드 A (생활·관리비)', amount: 1180000, tag: '본인카드', note: '관리비 포함', oneTime: false },
+            { id: genId(), type: 'expense', category: '카드', desc: '신용카드 B (식비·마트)', amount: 720000, tag: '배우자카드', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '주거·월세', desc: '주거비 / 월세', amount: 1100000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'saving', category: '저축·투자', desc: '정기 적금 · ETF 자동이체', amount: 2200000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'saving', category: '저축·투자', desc: '연금저축 / IRP', amount: 500000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '보험료', desc: '가족 실손·보장성 보험', amount: 280000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '통신비', desc: '휴대폰 및 인터넷', amount: 95000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '교통비', desc: '대중교통 · 주유비', amount: 160000, tag: '본인카드', note: '', oneTime: false },
+          ],
+          [cur]: [
+            { id: genId(), type: 'income', category: '급여', desc: '본인 정기 급여', amount: 4500000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'income', category: '급여', desc: '배우자 정기 급여', amount: 3800000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '카드', desc: '신용카드 A (생활·관리비)', amount: 1050000, tag: '본인카드', note: '관리비 포함', oneTime: false },
+            { id: genId(), type: 'expense', category: '카드', desc: '신용카드 B (식비·마트)', amount: 810000, tag: '배우자카드', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '주거·월세', desc: '주거비 / 월세', amount: 1100000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'saving', category: '저축·투자', desc: '정기 적금 · ETF 자동이체', amount: 2200000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'saving', category: '저축·투자', desc: '연금저축 / IRP', amount: 500000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '보험료', desc: '가족 실손·보장성 보험', amount: 280000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '통신비', desc: '휴대폰 및 인터넷', amount: 95000, tag: '계좌이체', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '교통비', desc: '대중교통 · 주유비', amount: 145000, tag: '본인카드', note: '', oneTime: false },
+            { id: genId(), type: 'expense', category: '기타', desc: '가족 경조사 · 연말 모임', amount: 250000, tag: '현금', note: '1회성', oneTime: true },
+          ],
+        },
+      };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.months === 'object') {
+            store = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      // 최초 접속 시 예시 2개월 데이터 자동 세팅
+      store = createSampleData();
+      saveStore();
+    }
+
+    function getMonthEntries(ym) {
+      return store.months[ym] || [];
+    }
+
+    function summarizeMonth(ym) {
+      const rows = getMonthEntries(ym);
+      let income = 0, expense = 0, saving = 0, cardTotal = 0;
+      let incomeCnt = 0;
+      const tagMap = new Map();
+      const catOutMap = new Map();
+
+      for (const r of rows) {
+        const amt = Number(r.amount) || 0;
+        if (r.type === 'income') {
+          income += amt;
+          incomeCnt++;
+        } else if (r.type === 'saving') {
+          saving += amt;
+          catOutMap.set(r.category, (catOutMap.get(r.category) || 0) + amt);
+        } else {
+          expense += amt;
+          catOutMap.set(r.category, (catOutMap.get(r.category) || 0) + amt);
+          if (r.category.includes('카드') || (r.tag && r.tag.includes('카드'))) {
+            cardTotal += amt;
+          }
+          if (r.tag && r.tag.trim()) {
+            const k = r.tag.trim();
+            tagMap.set(k, (tagMap.get(k) || 0) + amt);
+          }
+        }
+      }
+
+      const totalOut = expense + saving;
+      const balance = income - totalOut;
+      const spendRatio = income > 0 ? (totalOut / income) * 100 : 0;
+      const savingsRate = income > 0 ? ((saving + Math.max(0, balance)) / income) * 100 : 0;
+
+      return {
+        rows,
+        income,
+        incomeCnt,
+        expense,
+        saving,
+        totalOut,
+        balance,
+        spendRatio,
+        savingsRate,
+        cardTotal,
+        tagMap,
+        catOutMap,
+      };
+    }
+
+    function renderSavedMonthsBar() {
+      const keys = Object.keys(store.months).filter(k => (store.months[k] || []).length > 0).sort().reverse();
+      if (!keys.includes(currentMonth)) keys.unshift(currentMonth);
+      const unique = Array.from(new Set(keys)).sort().reverse();
+
+      document.getElementById('savedMonthsBar').innerHTML = unique.map(ym => {
+        const cnt = (store.months[ym] || []).length;
+        const active = ym === currentMonth;
+        return `
+          <button type="button" data-jump-ym="${ym}"
+            class="px-3 py-1.5 rounded-full font-semibold transition shrink-0 border ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+            }">
+            ${fmtMonthLabel(ym)} <span class="text-[10px] ${active ? 'text-slate-300' : 'text-slate-400'}">(${cnt})</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-jump-ym]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentMonth = btn.getAttribute('data-jump-ym');
+          document.getElementById('monthPicker').value = currentMonth;
+          cancelEdit();
+          renderAll();
+        });
+      });
+    }
+
+    function renderLedger() {
+      const s = summarizeMonth(currentMonth);
+
+      // KPI 업데이트
+      document.getElementById('kpiIncome').textContent = `${fmt(s.income)}원`;
+      document.getElementById('kpiIncomeSub').textContent = `수입 ${s.incomeCnt}건 기록됨`;
+
+      document.getElementById('kpiTotalOut').textContent = `${fmt(s.totalOut)}원`;
+      document.getElementById('kpiSpendRatio').textContent = `수입 대비 ${s.spendRatio.toFixed(1)}%`;
+      document.getElementById('kpiPureSpendSub').textContent = `순소비(저축 제외): ${fmt(s.expense)}원`;
+
+      document.getElementById('kpiBalance').textContent = `${s.balance >= 0 ? '' : '-'}${fmt(Math.abs(s.balance))}원`;
+      document.getElementById('kpiBalance').className = `text-2xl font-bold mt-1.5 tracking-tight ${s.balance >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+      const bBadge = document.getElementById('kpiBalanceBadge');
+      bBadge.textContent = s.balance >= 0 ? '흑자' : '초과';
+      bBadge.className = `px-2 py-0.5 text-[10px] font-bold rounded-full ${s.balance >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}`;
+      document.getElementById('kpiBalanceSub').textContent = s.balance >= 0 ? '월말 여유 자금' : '수입 대비 초과 지출';
+
+      document.getElementById('kpiSavings').textContent = `저축 ${fmt(s.saving)}원`;
+      document.getElementById('kpiSavingsRate').textContent = `실질 저축률 ${s.savingsRate.toFixed(1)}%`;
+      document.getElementById('kpiCardSummary').textContent = `카드 지출 합계: ${fmt(s.cardTotal)}원`;
+
+      // 태그별 소계 바
+      const tagBar = document.getElementById('tagBreakdownBar');
+      if (s.tagMap.size > 0) {
+        tagBar.classList.remove('hidden');
+        const sortedTags = Array.from(s.tagMap.entries()).sort((a, b) => b[1] - a[1]);
+        document.getElementById('tagBreakdownList').innerHTML = sortedTags.map(([k, v]) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+            <span class="text-slate-500">${k}</span>
+            <strong class="text-slate-900">${fmt(v)}원</strong>
+          </span>
+        `).join('');
+      } else {
+        tagBar.classList.add('hidden');
+      }
+
+      // 테이블 렌더링
+      document.getElementById('tableMonthTitle').textContent = `${fmtMonthLabel(currentMonth)} 입출금 내역`;
+      const filterType = document.getElementById('filterType').value;
+      const filtered = s.rows.filter(r => filterType === 'all' || r.type === filterType);
+      document.getElementById('rowCountBadge').textContent = `${filtered.length}건`;
+
+      const tbody = document.getElementById('ledgerBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 text-center text-slate-400">
+              이 달에 기록된 내역이 없습니다. 위 입력창에서 추가하거나 <strong>[전월 고정내역 복사]</strong>를 눌러보세요.
+            </td>
+          </tr>
+        `;
+      } else {
+        const typeBadge = (t) => {
+          if (t === 'income') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">수입</span>';
+          if (t === 'saving') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">저축</span>';
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600">지출</span>';
+        };
+        const amtColor = (t) => t === 'income' ? 'text-blue-600' : t === 'saving' ? 'text-indigo-700' : 'text-rose-600';
+
+        tbody.innerHTML = filtered.map(r => `
+          <tr class="${r.oneTime ? 'bg-amber-50/70 hover:bg-amber-50' : 'hover:bg-slate-50/80'} transition">
+            <td class="py-2.5 px-4 text-center">${typeBadge(r.type)}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(r.category)}</td>
+            <td class="py-2.5 px-3 text-slate-700">
+              ${escapeHtml(r.desc)}
+              ${r.oneTime ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-amber-200/80 text-amber-900 rounded">1회성</span>' : ''}
+            </td>
+            <td class="py-2.5 px-4 text-right font-bold ${amtColor(r.type)}">${fmt(r.amount)}원</td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">
+              ${r.tag ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium mr-1">${escapeHtml(r.tag)}</span>` : ''}
+              ${escapeHtml(r.note || '')}
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <button type="button" data-edit-id="${r.id}" class="text-xs font-semibold text-slate-500 hover:text-brand-600 px-1.5 py-1">수정</button>
+              <button type="button" data-del-id="${r.id}" class="text-xs font-semibold text-slate-400 hover:text-rose-600 px-1.5 py-1">삭제</button>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('[data-edit-id]').forEach(btn => {
+          btn.addEventListener('click', () => startEdit(btn.getAttribute('data-edit-id')));
+        });
+        tbody.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.addEventListener('click', () => deleteEntry(btn.getAttribute('data-del-id')));
+        });
+      }
+
+      // 당월 대분류 도넛 차트
+      renderCategoryChart(s);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderCategoryChart(s) {
+      const ctx = document.getElementById('categoryChart').getContext('2d');
+      if (categoryChart) categoryChart.destroy();
+
+      const entries = Array.from(s.catOutMap.entries()).sort((a, b) => b[1] - a[1]);
+      const palette = ['#2563eb', '#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#64748b'];
+
+      if (entries.length === 0) {
+        document.getElementById('categoryRankList').innerHTML = '<p class="text-center text-slate-400 py-4">지출·저축 내역이 없습니다.</p>';
+        return;
+      }
+
+      const labels = entries.map(e => e[0]);
+      const values = entries.map(e => e[1]);
+      const colors = entries.map((_, i) => palette[i % palette.length]);
+
+      categoryChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderWidth: 2,
+            borderColor: '#ffffff',
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.label}: ${fmt(c.parsed)}원 (${((c.parsed / s.totalOut) * 100).toFixed(1)}%)`,
+              },
+            },
+          },
+        },
+      });
+
+      document.getElementById('categoryRankList').innerHTML = entries.map(([cat, val], i) => {
+        const pct = s.totalOut > 0 ? ((val / s.totalOut) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="flex items-center justify-between py-1">
+            <div class="flex items-center gap-2 truncate">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colors[i]}"></span>
+              <span class="font-medium text-slate-700 truncate">${escapeHtml(cat)}</span>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="font-bold text-slate-900">${fmt(val)}원</span>
+              <span class="text-slate-400 ml-1">(${pct}%)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 월간 비교 · 추이 분석 ====================
+    function renderCompareTab() {
+      const keys = Object.keys(store.months).filter(k => (store.months[k] || []).length > 0).sort();
+
+      // 1. 추이 차트
+      const ctx = document.getElementById('trendChart').getContext('2d');
+      if (trendChart) trendChart.destroy();
+
+      const labels = keys.map(fmtMonthLabel);
+      const summaries = keys.map(k => summarizeMonth(k));
+
+      trendChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: '총수입', data: summaries.map(s => s.income), backgroundColor: 'rgba(37, 99, 235, 0.78)', borderRadius: 6 },
+            { label: '순소비(지출)', data: summaries.map(s => s.expense), backgroundColor: 'rgba(244, 63, 94, 0.78)', borderRadius: 6 },
+            { label: '저축·투자', data: summaries.map(s => s.saving), backgroundColor: 'rgba(16, 185, 129, 0.78)', borderRadius: 6 },
+            {
+              label: '순잔액',
+              type: 'line',
+              data: summaries.map(s => s.balance),
+              borderColor: '#0f172a',
+              backgroundColor: '#0f172a',
+              borderWidth: 2,
+              tension: 0.25,
+              pointRadius: 4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter, Noto Sans KR', size: 12 } } },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.parsed.y)}원` } },
+          },
+          scales: {
+            y: {
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: (v) => `${Math.round(v / 10000).toLocaleString()}만`, font: { size: 11 } },
+            },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+          },
+        },
+      });
+
+      // 2. 두 달 선택 드롭다운 채우기
+      const selA = document.getElementById('compMonthA');
+      const selB = document.getElementById('compMonthB');
+      const prevA = selA.value;
+      const prevB = selB.value;
+
+      const optionsHtml = keys.slice().reverse().map(k => `<option value="${k}">${fmtMonthLabel(k)}</option>`).join('');
+      selA.innerHTML = optionsHtml || `<option value="${currentMonth}">${fmtMonthLabel(currentMonth)}</option>`;
+      selB.innerHTML = optionsHtml || `<option value="${currentMonth}">${fmtMonthLabel(currentMonth)}</option>`;
+
+      if (keys.length >= 2) {
+        selB.value = keys.includes(prevB) ? prevB : keys[keys.length - 1];
+        selA.value = keys.includes(prevA) ? prevA : keys[keys.length - 2];
+      } else if (keys.length === 1) {
+        selA.value = keys[0];
+        selB.value = keys[0];
+      }
+
+      renderMonthVsMonth();
+    }
+
+    function renderMonthVsMonth() {
+      const mA = document.getElementById('compMonthA').value;
+      const mB = document.getElementById('compMonthB').value;
+      if (!mA || !mB) return;
+
+      const sA = summarizeMonth(mA);
+      const sB = summarizeMonth(mB);
+
+      document.getElementById('thMonthA').textContent = fmtMonthLabel(mA);
+      document.getElementById('thMonthB').textContent = fmtMonthLabel(mB);
+
+      const diffCard = (title, va, vb, goodWhenHigher) => {
+        const diff = vb - va;
+        const pct = va > 0 ? ((diff / va) * 100).toFixed(1) : '-';
+        const isGood = goodWhenHigher ? diff >= 0 : diff <= 0;
+        const sign = diff > 0 ? '+' : '';
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+            <div class="text-xs font-semibold text-slate-500">${title}</div>
+            <div class="text-lg font-bold text-slate-900 mt-1">${fmt(vb)}원</div>
+            <div class="text-xs font-bold mt-1 ${diff === 0 ? 'text-slate-400' : isGood ? 'text-emerald-600' : 'text-rose-600'}">
+              ${sign}${fmt(diff)}원 ${pct !== '-' ? `(${sign}${pct}%)` : ''}
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('compSummaryCards').innerHTML =
+        diffCard('총수입 변화', sA.income, sB.income, true) +
+        diffCard('순소비(지출) 변화', sA.expense, sB.expense, false) +
+        diffCard('저축·투자 변화', sA.saving, sB.saving, true) +
+        diffCard('순잔액 변화', sA.balance, sB.balance, true);
+
+      // 대분류별 통합 키 수집
+      const mapA = new Map();
+      const mapB = new Map();
+      const allKeys = new Set();
+
+      const agg = (rows, targetMap) => {
+        for (const r of rows) {
+          const typeLabel = r.type === 'income' ? '수입' : r.type === 'saving' ? '저축' : '지출';
+          const key = `${typeLabel} | ${r.category}`;
+          allKeys.add(key);
+          targetMap.set(key, (targetMap.get(key) || 0) + (Number(r.amount) || 0));
+        }
+      };
+      agg(sA.rows, mapA);
+      agg(sB.rows, mapB);
+
+      const sortedKeys = Array.from(allKeys).sort();
+      document.getElementById('compTableBody').innerHTML = sortedKeys.map(k => {
+        const va = mapA.get(k) || 0;
+        const vb = mapB.get(k) || 0;
+        const diff = vb - va;
+        const pct = va > 0 ? `${diff > 0 ? '+' : ''}${((diff / va) * 100).toFixed(1)}%` : (vb > 0 ? '신규' : '-');
+        const isExpense = k.startsWith('지출');
+        const diffColor = diff === 0 ? 'text-slate-400' : (isExpense ? (diff > 0 ? 'text-rose-600' : 'text-emerald-600') : (diff > 0 ? 'text-emerald-600' : 'text-rose-600'));
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2.5 px-4 text-left font-semibold text-slate-800">${escapeHtml(k)}</td>
+            <td class="py-2.5 px-4 text-slate-600">${fmt(va)}원</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${fmt(vb)}원</td>
+            <td class="py-2.5 px-4 font-bold ${diffColor}">${diff > 0 ? '+' : ''}${fmt(diff)}원</td>
+            <td class="py-2.5 px-4 text-xs ${diffColor}">${pct}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5" class="py-8 text-center text-slate-400">비교할 데이터가 없습니다.</td></tr>';
+    }
+
+    // ==================== CRUD & 편의 기능 ====================
+    function startEdit(id) {
+      const list = getMonthEntries(currentMonth);
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      editingId = id;
+      document.getElementById('fType').value = item.type;
+      document.getElementById('fCategory').value = item.category;
+      document.getElementById('fDesc').value = item.desc;
+      document.getElementById('fAmount').value = fmt(item.amount);
+      document.getElementById('fTag').value = item.tag || '';
+      document.getElementById('fNote').value = item.note || '';
+      document.getElementById('fOneTime').checked = !!item.oneTime;
+      document.getElementById('formTitle').textContent = '내역 수정 중';
+      document.getElementById('btnSubmitEntry').textContent = '수정';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      document.getElementById('fDesc').focus();
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById('entryForm').reset();
+      document.getElementById('formTitle').textContent = '내역 추가';
+      document.getElementById('btnSubmitEntry').textContent = '추가';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+    }
+
+    function deleteEntry(id) {
+      const list = getMonthEntries(currentMonth);
+      store.months[currentMonth] = list.filter(x => x.id !== id);
+      if (editingId === id) cancelEdit();
+      saveStore();
+      renderAll();
+      showToast('항목이 삭제되었습니다.');
+    }
+
+    function copyFromPrevMonth() {
+      const prevYM = shiftMonth(currentMonth, -1);
+      const prevRows = getMonthEntries(prevYM);
+      if (!prevRows.length) {
+        showToast(`${fmtMonthLabel(prevYM)}에 복사할 내역이 없습니다.`);
+        return;
+      }
+      const recurring = prevRows.filter(r => !r.oneTime);
+      if (!recurring.length) {
+        showToast(`${fmtMonthLabel(prevYM)}에 1회성을 제외한 고정 내역이 없습니다.`);
+        return;
+      }
+      if (!store.months[currentMonth]) store.months[currentMonth] = [];
+      const clones = recurring.map(r => ({ ...r, id: genId() }));
+      store.months[currentMonth].push(...clones);
+      saveStore();
+      renderAll();
+      showToast(`${fmtMonthLabel(prevYM)} 고정 내역 ${clones.length}건을 복사했습니다.`);
+    }
+
+    function exportCsv(onlyCurrent) {
+      const monthsToExport = onlyCurrent
+        ? [currentMonth]
+        : Object.keys(store.months).sort();
+      const headers = ['년월', '구분', '대분류', '내역', '금액(원)', '태그', '1회성', '비고'];
+      const lines = [headers.join(',')];
+
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+      for (const ym of monthsToExport) {
+        for (const r of getMonthEntries(ym)) {
+          const typeKo = r.type === 'income' ? '수입' : r.type === 'saving' ? '저축' : '지출';
+          lines.push([
+            ym,
+            typeKo,
+            escCsv(r.category),
+            escCsv(r.desc),
+            r.amount,
+            escCsv(r.tag || ''),
+            r.oneTime ? 'Y' : '',
+            escCsv(r.note || ''),
+          ].join(','));
+        }
+      }
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = onlyCurrent ? `가계부_${currentMonth}.csv` : `가계부_전체내역.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV 파일이 저장되었습니다.');
+    }
+
+    function renderAll() {
+      renderSavedMonthsBar();
+      if (activeTab === 'ledger') {
+        renderLedger();
+      } else {
+        renderCompareTab();
+      }
+    }
+
+    function initEvents() {
+      // 월 이동
+      document.getElementById('monthPicker').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        currentMonth = e.target.value;
+        cancelEdit();
+        renderAll();
+      });
+      document.getElementById('btnPrevMonth').addEventListener('click', () => {
+        currentMonth = shiftMonth(currentMonth, -1);
+        document.getElementById('monthPicker').value = currentMonth;
+        cancelEdit();
+        renderAll();
+      });
+      document.getElementById('btnNextMonth').addEventListener('click', () => {
+        currentMonth = shiftMonth(currentMonth, 1);
+        document.getElementById('monthPicker').value = currentMonth;
+        cancelEdit();
+        renderAll();
+      });
+      document.getElementById('btnCopyPrevMonth').addEventListener('click', copyFromPrevMonth);
+
+      // 메인 탭 전환
+      document.querySelectorAll('.main-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.getAttribute('data-tab');
+          document.querySelectorAll('.main-tab').forEach(b => {
+            const act = b.getAttribute('data-tab') === activeTab;
+            b.className = act
+              ? 'main-tab flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition'
+              : 'main-tab flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+          });
+          document.getElementById('panel-ledger').classList.toggle('hidden', activeTab !== 'ledger');
+          document.getElementById('panel-compare').classList.toggle('hidden', activeTab !== 'compare');
+          renderAll();
+        });
+      });
+
+      // 금액 자동 콤마
+      const fAmount = document.getElementById('fAmount');
+      fAmount.addEventListener('input', () => {
+        const val = parseNum(fAmount.value);
+        fAmount.value = val === 0 ? '' : fmt(val);
+      });
+
+      // 폼 제출
+      document.getElementById('entryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = document.getElementById('fType').value;
+        const category = document.getElementById('fCategory').value.trim();
+        const desc = document.getElementById('fDesc').value.trim();
+        const amount = parseNum(document.getElementById('fAmount').value);
+        const tag = document.getElementById('fTag').value.trim();
+        const note = document.getElementById('fNote').value.trim();
+        const oneTime = document.getElementById('fOneTime').checked;
+
+        if (!category || !desc || amount <= 0) {
+          showToast('대분류, 내역, 금액(0원 초과)을 입력해 주세요.');
+          return;
+        }
+
+        if (!store.months[currentMonth]) store.months[currentMonth] = [];
+        if (editingId) {
+          const idx = store.months[currentMonth].findIndex(x => x.id === editingId);
+          if (idx >= 0) {
+            store.months[currentMonth][idx] = { id: editingId, type, category, desc, amount, tag, note, oneTime };
+          }
+          cancelEdit();
+          showToast('내역이 수정되었습니다.');
+        } else {
+          store.months[currentMonth].push({ id: genId(), type, category, desc, amount, tag, note, oneTime });
+          document.getElementById('fDesc').value = '';
+          document.getElementById('fAmount').value = '';
+          document.getElementById('fNote').value = '';
+          document.getElementById('fOneTime').checked = false;
+          showToast('내역이 추가되었습니다.');
+        }
+        saveStore();
+        renderAll();
+      });
+
+      document.getElementById('btnCancelEdit').addEventListener('click', cancelEdit);
+      document.getElementById('filterType').addEventListener('change', renderLedger);
+      document.getElementById('btnExportMonthCsv').addEventListener('click', () => exportCsv(true));
+      document.getElementById('btnExportAllCsv').addEventListener('click', () => exportCsv(false));
+
+      document.getElementById('btnClearMonth').addEventListener('click', () => {
+        if (!getMonthEntries(currentMonth).length) return;
+        if (confirm(`${fmtMonthLabel(currentMonth)}의 모든 내역을 삭제하시겠습니까?`)) {
+          delete store.months[currentMonth];
+          cancelEdit();
+          saveStore();
+          renderAll();
+          showToast(`${fmtMonthLabel(currentMonth)} 내역을 비웠습니다.`);
+        }
+      });
+
+      // 비교 드롭다운
+      document.getElementById('compMonthA').addEventListener('change', renderMonthVsMonth);
+      document.getElementById('compMonthB').addEventListener('change', renderMonthVsMonth);
+
+      // 백업 모달
+      const modal = document.getElementById('backupModal');
+      document.getElementById('btnOpenBackup').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('btnCloseBackup').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      document.getElementById('btnDownloadJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `가계부_백업_${getTodayYM()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('JSON 백업 파일이 저장되었습니다.');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!imported || typeof imported.months !== 'object') throw new Error('invalid');
+            // 기존 월과 병합 (같은 월은 가져온 데이터로 갱신)
+            store.months = { ...store.months, ...imported.months };
+            saveStore();
+            const latest = Object.keys(store.months).sort().pop();
+            if (latest) {
+              currentMonth = latest;
+              document.getElementById('monthPicker').value = currentMonth;
+            }
+            modal.classList.add('hidden');
+            renderAll();
+            showToast('백업 데이터를 성공적으로 불러왔습니다.');
+          } catch {
+            showToast('올바른 가계부 JSON 백업 파일이 아닙니다.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnLoadSample').addEventListener('click', () => {
+        store = createSampleData();
+        saveStore();
+        currentMonth = getTodayYM();
+        document.getElementById('monthPicker').value = currentMonth;
+        modal.classList.add('hidden');
+        renderAll();
+        showToast('예시 데이터(2개월)가 로드되었습니다.');
+      });
+
+      document.getElementById('btnWipeAll').addEventListener('click', () => {
+        if (confirm('저장된 모든 월의 가계부 데이터를 초기화하시겠습니까? (복구 불가)')) {
+          store = { months: {} };
+          saveStore();
+          cancelEdit();
+          modal.classList.add('hidden');
+          renderAll();
+          showToast('모든 가계부 데이터가 초기화되었습니다.');
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) {
+        blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+      }
+      loadStore();
+      const keys = Object.keys(store.months).sort();
+      currentMonth = keys.length ? keys[keys.length - 1] : getTodayYM();
+      document.getElementById('monthPicker').value = currentMonth;
+      initEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
