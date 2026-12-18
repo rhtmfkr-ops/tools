@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>퇴직금 · 연차수당 계산기 (통상임금 비교 · 퇴직소득세 · 최적 퇴사일)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">퇴직금 · 연차수당 계산기</h1>
+            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              평균·통상임금 자동비교 · IRP 절세
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">현행 퇴직소득세 · 평균임금 vs 통상임금 보호 · 최적 퇴사일(89~92일) · 미사용 연차수당 통합 정산</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+        <button id="btnReset" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- 상단 기능 탭 -->
+    <nav class="bg-white rounded-2xl border border-slate-200 shadow-sm p-1.5 grid grid-cols-1 sm:grid-cols-3 gap-1.5" aria-label="계산기 기능 탭">
+      <button type="button" data-tab="severance" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm">
+        퇴직금 · 퇴직소득세 · IRP 절세
+      </button>
+      <button type="button" data-tab="annual" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        미사용 연차수당 · 법정 연차
+      </button>
+      <button type="button" data-tab="golden" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        최적 퇴사일(골든데이) 시뮬레이터
+      </button>
+    </nav>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: 퇴직금 · 퇴직소득세 · IRP 절세 -->
+    <!-- ================================================================ -->
+    <div id="panel-severance" class="tab-panel space-y-6">
+
+      <!-- 1. 입력 패널 -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">1. 재직 기간 및 급여 정보 입력</h2>
+            <p class="text-xs text-slate-500 mt-0.5">마지막 근무일 기준 직전 3개월 실제 일수(89~92일)와 평균·통상임금을 자동 계산합니다.</p>
+          </div>
+          <span id="tenureSummaryBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200/70 self-start sm:self-auto">
+            재직 0일
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 좌측: 재직기간 및 3개월 급여 (7컬럼) -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- 입사일 / 마지막 근무일 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inputStartDate" class="block text-xs font-bold text-slate-700 mb-1.5">입사일</label>
+                <input id="inputStartDate" type="date" value="2021-03-02"
+                  class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label for="inputEndDate" class="block text-xs font-bold text-slate-700 mb-1.5">마지막 근무일 <span class="font-normal text-slate-400">(초일 산입, +1일 퇴직일)</span></label>
+                <input id="inputEndDate" type="date" value="2026-12-31"
+                  class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            </div>
+
+            <!-- 1년 미만 경고 배너 -->
+            <div id="underYearAlert" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium leading-relaxed">
+              ⚠️ 계속근로기간이 1년(365일) 미만입니다. 근로자퇴직급여 보장법상 법정 퇴직금 지급 대상은 1년 이상 근속자입니다. (참고용 계산 결과만 표시됩니다.)
+            </div>
+
+            <!-- 3개월 급여 입력 방식 전환 -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-700">퇴직 전 3개월 세전 급여 <span id="threeMonthDaysLabel" class="text-brand-600">(92일)</span></span>
+                <div class="inline-flex p-0.5 bg-slate-100 rounded-lg text-[11px] font-semibold">
+                  <button type="button" data-pay-mode="equal" class="pay-mode-btn px-2.5 py-1 rounded-md bg-white text-brand-600 shadow-sm transition">월 급여 동일</button>
+                  <button type="button" data-pay-mode="detail" class="pay-mode-btn px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">월별 직접 입력</button>
+                </div>
+              </div>
+
+              <!-- 균등 입력 -->
+              <div id="payEqualBox" class="relative">
+                <input id="inputMonthlyPay" type="text" inputmode="numeric" value="4,500,000"
+                  class="w-full pl-4 pr-20 py-2.5 text-base font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">원 / 월</span>
+              </div>
+
+              <!-- 월별 개별 입력 -->
+              <div id="payDetailBox" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label id="lblM1" for="inputPayM1" class="block text-[11px] font-semibold text-slate-500 mb-1">3개월 전 급여</label>
+                  <input id="inputPayM1" type="text" inputmode="numeric" value="4,500,000"
+                    class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label id="lblM2" for="inputPayM2" class="block text-[11px] font-semibold text-slate-500 mb-1">2개월 전 급여</label>
+                  <input id="inputPayM2" type="text" inputmode="numeric" value="4,500,000"
+                    class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label id="lblM3" for="inputPayM3" class="block text-[11px] font-semibold text-slate-500 mb-1">직전 월 급여</label>
+                  <input id="inputPayM3" type="text" inputmode="numeric" value="4,500,000"
+                    class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 연간 상여금 & 전년도 미사용 연차수당 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="inputAnnualBonus" class="text-xs font-bold text-slate-700">연간 상여금 총액</label>
+                  <span class="text-[10px] font-semibold text-brand-600">3/12 자동 산입</span>
+                </div>
+                <div class="relative">
+                  <input id="inputAnnualBonus" type="text" inputmode="numeric" value="6,000,000"
+                    class="w-full pl-3.5 pr-9 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">원</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">퇴직 전 1년간 받은 정기 상여·성과급(임금성 인정분)</p>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="inputPrevLeavePay" class="text-xs font-bold text-slate-700">전년도 미사용 연차수당</label>
+                  <span class="text-[10px] font-semibold text-brand-600">3/12 자동 산입</span>
+                </div>
+                <div class="relative">
+                  <input id="inputPrevLeavePay" type="text" inputmode="numeric" value="0"
+                    class="w-full pl-3.5 pr-9 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">원</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">퇴직 전 이미 지급받은 전년도 연차수당만 산입</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측: 통상임금 법적 하한선 자동 비교 패널 (5컬럼) -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-bold text-slate-800">통상임금 하한선 자동 비교</span>
+                <span class="px-2 py-0.5 text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full">차별화 기능</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                근로기준법 제2조에 따라 <strong>1일 평균임금이 1일 통상임금보다 낮으면 통상임금을 적용</strong>해야 합니다. 무급휴직·병가·급여 감소 시 퇴직금 손해를 방지합니다.
+              </p>
+
+              <div>
+                <label for="inputOrdinaryMonthly" class="block text-xs font-semibold text-slate-700 mb-1">월 통상임금 (기본급 + 고정수당)</label>
+                <div class="relative">
+                  <input id="inputOrdinaryMonthly" type="text" inputmode="numeric" value="4,200,000"
+                    class="w-full pl-3.5 pr-9 py-2 text-sm font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">원</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="inputWorkHoursMonth" class="block text-[11px] font-semibold text-slate-600 mb-1">월 소정근로시간</label>
+                  <input id="inputWorkHoursMonth" type="number" min="40" max="300" value="209"
+                    class="w-full px-3 py-1.5 text-sm font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label for="inputWorkHoursDay" class="block text-[11px] font-semibold text-slate-600 mb-1">1일 근로시간</label>
+                  <input id="inputWorkHoursDay" type="number" min="1" max="12" value="8"
+                    class="w-full px-3 py-1.5 text-sm font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 비교 결과 박스 -->
+            <div id="wageCompareBox" class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-500">1일 평균임금</span>
+                <span id="dispAvgDaily" class="font-bold text-slate-900">0원</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-500">1일 통상임금</span>
+                <span id="dispOrdDaily" class="font-bold text-slate-900">0원</span>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+                <span class="font-semibold text-slate-700">최종 적용 기준</span>
+                <span id="dispAppliedBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700">평균임금 적용</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 핵심 결과 KPI 4개 -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <span class="text-xs font-semibold text-slate-500">예상 세전 퇴직금</span>
+          <div id="kpiGrossSev" class="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiGrossSevKo" class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-500">0원</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-brand-200 bg-brand-50/30 shadow-sm p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-brand-700">일시금 세후 실수령액</span>
+            <span id="kpiTaxRateBadge" class="px-2 py-0.5 text-[10px] font-bold bg-white text-brand-700 border border-brand-200 rounded-full">실효세율 0%</span>
+          </div>
+          <div id="kpiNetSev" class="text-2xl font-bold text-brand-700 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiTotalTaxSub" class="mt-2 pt-2 border-t border-brand-100 text-xs text-slate-600">퇴직소득세+지방세: 0원</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/30 shadow-sm p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-800">IRP 연금 수령 시 절세액</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">30~40% 감면</span>
+          </div>
+          <div id="kpiIrpSave" class="text-2xl font-bold text-emerald-700 mt-1.5 tracking-tight">+0원</div>
+          <div id="kpiIrpSub" class="mt-2 pt-2 border-t border-emerald-100 text-xs text-slate-600">10년차 이내 30% / 11년차~ 40%</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <span class="text-xs font-semibold text-slate-500">퇴직 시 총 정산 (연차수당 합산)</span>
+          <div id="kpiGrandTotal" class="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">0원</div>
+          <div id="kpiGrandSub" class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-500">세후 퇴직금 + 미사용 연차수당(세전)</div>
+        </div>
+      </section>
+
+      <!-- 3. 퇴직소득세 상세 산출 과정 & IRP 연금 수령 비교 -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 퇴직소득세 단계별 계산 명세 (7컬럼) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">현행 퇴직소득세 상세 산출 내역</h3>
+              <p class="text-xs text-slate-500 mt-0.5">개정 근속연수공제(최대 4,000만+) 및 환산급여공제 단계별 계산</p>
+            </div>
+            <span id="taxYearsBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">근속연수 0년</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse text-xs sm:text-sm">
+              <tbody id="taxDetailBody" class="divide-y divide-slate-100 text-slate-700">
+                <!-- JS 동적 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 일시금 vs IRP 연금 수령 비교 (5컬럼) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 flex flex-col justify-between">
+          <div class="space-y-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">일시금 vs IRP 연금 수령 절세 비교</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              퇴직금을 IRP 계좌로 수령한 뒤 만 55세 이후 연금으로 나누어 받으면 퇴직소득세가 <strong>30%(1~10년차)</strong>에서 <strong>40%(11년차 이후)</strong>까지 감면됩니다.
+            </p>
+
+            <div class="space-y-2.5 pt-1">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex justify-between text-xs font-semibold text-slate-600">
+                  <span>일시금 수령 시 총 세금</span>
+                  <span id="compLumpTax" class="font-bold text-rose-600">0원</span>
+                </div>
+                <div class="flex justify-between text-xs text-slate-500 mt-1">
+                  <span>일시금 실수령액</span>
+                  <span id="compLumpNet" class="font-bold text-slate-800">0원</span>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <div class="flex justify-between text-xs font-semibold text-emerald-900">
+                  <span>IRP 연금 수령 (1~10년차 · 30% 감면)</span>
+                  <span id="compIrp30Tax" class="font-bold text-emerald-700">0원</span>
+                </div>
+                <div class="flex justify-between text-xs text-emerald-700 mt-1">
+                  <span>절세 효과</span>
+                  <span id="compIrp30Save" class="font-bold">+0원 절감</span>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200">
+                <div class="flex justify-between text-xs font-semibold text-brand-900">
+                  <span>IRP 연금 수령 (11년차~ · 40% 감면)</span>
+                  <span id="compIrp40Tax" class="font-bold text-brand-700">0원</span>
+                </div>
+                <div class="flex justify-between text-xs text-brand-700 mt-1">
+                  <span>절세 효과</span>
+                  <span id="compIrp40Save" class="font-bold">+0원 절감</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btnDownloadSummaryCsv" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+            퇴직금·연차 정산 요약 CSV 저장
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: 미사용 연차수당 · 법정 연차 -->
+    <!-- ================================================================ -->
+    <div id="panel-annual" class="tab-panel hidden space-y-6">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+        <div class="pb-4 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-900">미사용 연차수당 계산기 (통상임금 기준)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">1번 탭에서 입력한 월 통상임금과 소정근로시간이 자동 연동됩니다. 반차(0.5일) 단위 입력을 지원합니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 입력 (5컬럼) -->
+          <div class="lg:col-span-5 space-y-4">
+            <div>
+              <label for="inputUnusedDays" class="block text-xs font-bold text-slate-700 mb-1.5">미사용 연차 일수 (일)</label>
+              <div class="flex items-center gap-2">
+                <input id="inputUnusedDays" type="number" step="0.5" min="0" max="60" value="10"
+                  class="w-full px-4 py-2.5 text-lg font-bold text-brand-600 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <span class="text-sm font-bold text-slate-600 shrink-0">일</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-days="5" class="day-preset px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">5일</button>
+                <button type="button" data-days="10" class="day-preset px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">10일</button>
+                <button type="button" data-days="15" class="day-preset px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">15일</button>
+                <button type="button" data-days="20" class="day-preset px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">20일</button>
+              </div>
+            </div>
+
+            <!-- 실무 핵심 구분 안내 및 연동 버튼 -->
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5 text-xs text-slate-700">
+              <div class="font-bold text-amber-900">💡 퇴직 시 연차수당의 퇴직금 평균임금 산입 구분</div>
+              <ul class="list-disc pl-4 space-y-1 leading-relaxed text-[11px]">
+                <li><strong>전년도 미사용 연차수당:</strong> 퇴직 전 이미 지급청구권이 발생했으므로 <strong>3/12만큼 퇴직금 평균임금에 산입</strong>됩니다.</li>
+                <li><strong>퇴직으로 발생한 당해 연차수당:</strong> 퇴직금 평균임금에는 미산입되며, 퇴직금과 <strong>별도로 추가 지급</strong>받습니다.</li>
+              </ul>
+              <button id="btnApplyLeaveToSev" type="button" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">
+                이 금액을 '전년도 연차수당(3/12 산입)'에 반영하기 →
+              </button>
+            </div>
+          </div>
+
+          <!-- 결과 (7컬럼) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500">시간당 통상임금</div>
+                <div id="anHourlyWage" class="text-lg font-bold text-slate-900 mt-1">0원</div>
+                <div id="anHourlySub" class="text-[11px] text-slate-400 mt-0.5">월 통상임금 ÷ 209h</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500">1일 통상임금 (연차 1일)</div>
+                <div id="anDailyWage" class="text-lg font-bold text-slate-900 mt-1">0원</div>
+                <div id="anDailySub" class="text-[11px] text-slate-400 mt-0.5">시급 × 8시간</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-brand-50/70 border border-brand-200">
+                <div class="text-xs font-semibold text-brand-700">미사용 연차수당 (세전)</div>
+                <div id="anTotalPay" class="text-xl font-bold text-brand-700 mt-1">0원</div>
+                <div id="anTotalDaysSub" class="text-[11px] text-slate-600 mt-0.5">10일 기준</div>
+              </div>
+            </div>
+
+            <!-- 입사일 기준 법정 연차 발생 참고 -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">입사일 기준 현재 근속연수 법정 연차 참고</span>
+                <span id="anLegalLeaveBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">연 15일</span>
+              </div>
+              <p id="anLegalLeaveDesc" class="text-xs text-slate-500 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: 최적 퇴사일(골든데이) 시뮬레이터 -->
+    <!-- ================================================================ -->
+    <div id="panel-golden" class="tab-panel hidden space-y-6">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">특화 기능</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">월별 최적 퇴사일(골든데이) 시뮬레이터</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">동일한 급여라도 직전 3개월 달력 일수(89~92일)에 따라 1일 평균임금과 퇴직금이 달라집니다. 2월이 포함된 구간의 퇴사가 가장 유리합니다.</p>
+          </div>
+          <select id="selectGoldenYear" class="px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl self-start sm:self-auto">
+            <option value="2026">2026년 월말 퇴사 비교</option>
+            <option value="2027" selected>2027년 월말 퇴사 비교</option>
+            <option value="2028">2028년(윤년) 월말 퇴사 비교</option>
+          </select>
+        </div>
+
+        <!-- 통상임금 우선 적용 시 안내 -->
+        <div id="goldenOrdNotice" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-800 leading-relaxed">
+          ℹ️ 현재 입력하신 조건에서는 <strong>1일 통상임금이 1일 평균임금보다 높아</strong> 모든 월에 통상임금이 동일하게 적용됩니다. 따라서 3개월 달력 일수(89~92일)에 따른 퇴사 월별 차이는 발생하지 않습니다.
+        </div>
+
+        <!-- 골든데이 핵심 요약 3카드 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50">
+            <div class="text-xs font-semibold text-emerald-800">가장 유리한 퇴사 월 (골든월)</div>
+            <div id="gdBestMonth" class="text-xl font-bold text-emerald-700 mt-1">-</div>
+            <div id="gdBestSub" class="text-xs text-slate-600 mt-1">직전 3개월 89~90일</div>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+            <div class="text-xs font-semibold text-slate-500">가장 불리한 퇴사 월</div>
+            <div id="gdWorstMonth" class="text-xl font-bold text-slate-800 mt-1">-</div>
+            <div id="gdWorstSub" class="text-xs text-slate-500 mt-1">직전 3개월 92일</div>
+          </div>
+          <div class="p-4 rounded-2xl border border-brand-200 bg-brand-50/50">
+            <div class="text-xs font-semibold text-brand-700">동일 재직일수 기준 최대 차액</div>
+            <div id="gdMaxDiff" class="text-xl font-bold text-brand-700 mt-1">+0원</div>
+            <div class="text-xs text-slate-600 mt-1">3개월 일수(89~92일) 순수 효과</div>
+          </div>
+        </div>
+
+        <!-- 차트 -->
+        <div class="relative h-72">
+          <canvas id="goldenChart"></canvas>
+        </div>
+
+        <!-- 12개월 비교표 -->
+        <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-2xl">
+          <table class="w-full text-right border-collapse whitespace-nowrap text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+              <tr>
+                <th class="py-3 px-4 text-center">월말 퇴사일</th>
+                <th class="py-3 px-4 text-center">직전 3개월 일수</th>
+                <th class="py-3 px-4">적용 1일 임금</th>
+                <th class="py-3 px-4">예상 세전 퇴직금 (동일 재직일수 기준)</th>
+                <th class="py-3 px-4">최저 월 대비 차액</th>
+              </tr>
+            </thead>
+            <tbody id="goldenTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- JS 동적 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 개발자 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">이 개발자의 블로그에서 다른 금융·IT 실무 무료 도구 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">연봉 실수령액 예측기, 대출 상환 시뮬레이터, 간편 가계부, IT 업무 자동화 팁을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>이 개발자의 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 space-y-1">
+    <p>* 본 계산기는 근로자퇴직급여 보장법, 근로기준법 및 현행 퇴직소득세법(2023년 개정 근속연수공제 반영)을 기준으로 산출한 참고용 도구입니다.</p>
+    <p>* DC형 퇴직연금 가입자나 임원 퇴직소득 한도 대상자, 회사 취업규칙상 별도 누진제 적용 시 실제 수령액과 차이가 있을 수 있습니다. 입력 데이터는 외부로 전송되지 않습니다.</p>
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    // =========================================================
+    // [배포 설정] 개발자 네이버 블로그 주소 (필요 시 게시글 URL로 변경)
+    // =========================================================
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+
+    const state = {
+      activeTab: 'severance',
+      payMode: 'equal', // 'equal' | 'detail'
+      startDate: '2021-03-02',
+      endDate: '2026-12-31',
+      monthlyPay: 4500000,
+      payM1: 4500000,
+      payM2: 4500000,
+      payM3: 4500000,
+      annualBonus: 6000000,
+      prevLeavePay: 0,
+      ordinaryMonthly: 4200000,
+      workHoursMonth: 209,
+      workHoursDay: 8,
+      unusedDays: 10,
+      goldenYear: 2027,
+    };
+
+    let goldenChart = null;
+    let lastResult = null;
+    let toastTimer = null;
+
+    function parseNum(str) {
+      if (typeof str === 'number') return isNaN(str) ? 0 : str;
+      const cleaned = String(str || '').replace(/[^0-9]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function fmt(n) {
+      return Math.round(n || 0).toLocaleString('ko-KR');
+    }
+
+    function fmtKorean(num) {
+      const n = Math.floor(Math.abs(num || 0));
+      if (n === 0) return '0원';
+      const eok = Math.floor(n / 100000000);
+      const man = Math.floor((n % 100000000) / 10000);
+      const rest = n % 10000;
+      const parts = [];
+      if (eok > 0) parts.push(`${eok.toLocaleString('ko-KR')}억`);
+      if (man > 0) parts.push(`${man.toLocaleString('ko-KR')}만`);
+      if (rest > 0 && eok === 0) parts.push(`${rest.toLocaleString('ko-KR')}`);
+      return `${parts.join(' ')} 원`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function parseDateUTC(dateStr) {
+      const [y, m, d] = (dateStr || '').split('-').map(Number);
+      if (!y || !m || !d) return null;
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    /**
+     * 퇴직일(마지막 근무일 + 1일) 기준 직전 3개월 실제 일수 계산 (고용노동부 기준)
+     */
+    function getThreeMonthDays(lastWorkDateUTC) {
+      const retireDate = new Date(lastWorkDateUTC.getTime() + 86400000); // 마지막 근무일 다음날
+      const y = retireDate.getUTCFullYear();
+      const m = retireDate.getUTCMonth();
+      const d = retireDate.getUTCDate();
+
+      // 정확히 3개월 전 날짜 (말일 보정 포함)
+      let targetY = y;
+      let targetM = m - 3;
+      if (targetM < 0) { targetM += 12; targetY -= 1; }
+      const lastDayOfTargetMonth = new Date(Date.UTC(targetY, targetM + 1, 0)).getUTCDate();
+      const threeMonthsAgo = new Date(Date.UTC(targetY, targetM, Math.min(d, lastDayOfTargetMonth)));
+
+      const days = Math.round((retireDate.getTime() - threeMonthsAgo.getTime()) / 86400000);
+      return Math.max(89, Math.min(92, days));
+    }
+
+    /**
+     * 현행 퇴직소득세 계산 (2023년 개정 근속연수공제 반영)
+     */
+    function calcRetirementTax(grossSeverance, yearsCeil) {
+      const y = Math.max(1, yearsCeil);
+      if (grossSeverance <= 0) {
+        return { y, dedY: 0, convPay: 0, convDed: 0, taxBase: 0, convTax: 0, incTax: 0, locTax: 0, totalTax: 0 };
+      }
+
+      // 1. 근속연수공제
+      let dedY = 0;
+      if (y <= 5) dedY = 1000000 * y;
+      else if (y <= 10) dedY = 5000000 + 2000000 * (y - 5);
+      else if (y <= 20) dedY = 15000000 + 2500000 * (y - 10);
+      else dedY = 40000000 + 3000000 * (y - 20);
+
+      // 2. 환산급여
+      const convPay = Math.max(0, grossSeverance - dedY) * 12 / y;
+
+      // 3. 환산급여공제
+      let convDed = 0;
+      if (convPay <= 8000000) convDed = convPay;
+      else if (convPay <= 70000000) convDed = 8000000 + (convPay - 8000000) * 0.60;
+      else if (convPay <= 100000000) convDed = 45200000 + (convPay - 70000000) * 0.55;
+      else if (convPay <= 300000000) convDed = 61700000 + (convPay - 100000000) * 0.45;
+      else convDed = 151700000 + (convPay - 300000000) * 0.35;
+
+      // 4. 과세표준
+      const taxBase = Math.max(0, convPay - convDed);
+
+      // 5. 환산산출세액
+      let convTax = 0;
+      if (taxBase <= 14000000) convTax = taxBase * 0.06;
+      else if (taxBase <= 50000000) convTax = 840000 + (taxBase - 14000000) * 0.15;
+      else if (taxBase <= 88000000) convTax = 6240000 + (taxBase - 50000000) * 0.24;
+      else if (taxBase <= 150000000) convTax = 15360000 + (taxBase - 88000000) * 0.35;
+      else if (taxBase <= 300000000) convTax = 37060000 + (taxBase - 150000000) * 0.38;
+      else if (taxBase <= 500000000) convTax = 94060000 + (taxBase - 300000000) * 0.40;
+      else if (taxBase <= 1000000000) convTax = 174060000 + (taxBase - 500000000) * 0.42;
+      else convTax = 384060000 + (taxBase - 1000000000) * 0.45;
+
+      // 6. 산출세액 & 지방소득세 (10원 미만 절사)
+      const incTax = Math.floor((convTax * y / 12) / 10) * 10;
+      const locTax = Math.floor((incTax * 0.1) / 10) * 10;
+      return { y, dedY, convPay, convDed, taxBase, convTax, incTax, locTax, totalTax: incTax + locTax };
+    }
+
+    function computeCore() {
+      const sDate = parseDateUTC(state.startDate);
+      const eDate = parseDateUTC(state.endDate);
+
+      let tenureDays = 0;
+      let threeMonthDays = 92;
+      if (sDate && eDate && eDate >= sDate) {
+        tenureDays = Math.round((eDate.getTime() - sDate.getTime()) / 86400000) + 1;
+        threeMonthDays = getThreeMonthDays(eDate);
+      }
+
+      const yearsExact = tenureDays / 365;
+      const yearsCeil = tenureDays > 0 ? Math.ceil(tenureDays / 365) : 1;
+
+      // 3개월 급여 총액
+      const pay3m = state.payMode === 'equal'
+        ? state.monthlyPay * 3
+        : (state.payM1 + state.payM2 + state.payM3);
+
+      const bonus3m = state.annualBonus * (3 / 12);
+      const prevLeave3m = state.prevLeavePay * (3 / 12);
+      const total3mWage = pay3m + bonus3m + prevLeave3m;
+
+      // 1일 평균임금 vs 1일 통상임금
+      const avgDaily = threeMonthDays > 0 ? total3mWage / threeMonthDays : 0;
+      const hourlyOrd = state.workHoursMonth > 0 ? state.ordinaryMonthly / state.workHoursMonth : 0;
+      const ordDaily = hourlyOrd * state.workHoursDay;
+
+      const isOrdinaryApplied = ordDaily > avgDaily;
+      const appliedDaily = Math.max(avgDaily, ordDaily);
+
+      // 퇴직금 (세전)
+      const grossSev = tenureDays > 0 ? Math.round(appliedDaily * 30 * (tenureDays / 365)) : 0;
+
+      // 퇴직소득세
+      const tax = calcRetirementTax(grossSev, yearsCeil);
+      const netSev = Math.max(0, grossSev - tax.totalTax);
+      const effTaxRate = grossSev > 0 ? (tax.totalTax / grossSev) * 100 : 0;
+
+      // IRP 연금 수령 절세액
+      const irp30Tax = Math.floor((tax.totalTax * 0.7) / 10) * 10;
+      const irp30Save = tax.totalTax - irp30Tax;
+      const irp40Tax = Math.floor((tax.totalTax * 0.6) / 10) * 10;
+      const irp40Save = tax.totalTax - irp40Tax;
+
+      // 미사용 연차수당
+      const unusedLeavePay = Math.round(ordDaily * state.unusedDays);
+      const grandTotal = netSev + unusedLeavePay;
+
+      return {
+        tenureDays,
+        yearsExact,
+        yearsCeil,
+        threeMonthDays,
+        pay3m,
+        bonus3m,
+        prevLeave3m,
+        total3mWage,
+        avgDaily,
+        hourlyOrd,
+        ordDaily,
+        isOrdinaryApplied,
+        appliedDaily,
+        grossSev,
+        tax,
+        netSev,
+        effTaxRate,
+        irp30Tax,
+        irp30Save,
+        irp40Tax,
+        irp40Save,
+        unusedLeavePay,
+        grandTotal,
+      };
+    }
+
+    function renderSeveranceTab(res) {
+      const fullYears = Math.floor(res.tenureDays / 365);
+      const remDays = res.tenureDays % 365;
+      const approxMonths = Math.floor(remDays / 30);
+
+      document.getElementById('tenureSummaryBadge').textContent = res.tenureDays > 0
+        ? `총 ${res.tenureDays.toLocaleString()}일 (약 ${fullYears}년 ${approxMonths}개월)`
+        : '날짜를 확인하세요';
+      document.getElementById('underYearAlert').classList.toggle('hidden', res.tenureDays >= 365 || res.tenureDays === 0);
+      document.getElementById('threeMonthDaysLabel').textContent = `(실제 ${res.threeMonthDays}일 적용)`;
+
+      document.getElementById('dispAvgDaily').textContent = `${fmt(res.avgDaily)}원`;
+      document.getElementById('dispOrdDaily').textContent = `${fmt(res.ordDaily)}원`;
+
+      const badge = document.getElementById('dispAppliedBadge');
+      if (res.isOrdinaryApplied) {
+        badge.textContent = '통상임금 자동 적용 (유리) ✓';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+      } else {
+        badge.textContent = '평균임금 적용';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700';
+      }
+
+      // KPI
+      document.getElementById('kpiGrossSev').textContent = `${fmt(res.grossSev)}원`;
+      document.getElementById('kpiGrossSevKo').textContent = fmtKorean(res.grossSev);
+
+      document.getElementById('kpiNetSev').textContent = `${fmt(res.netSev)}원`;
+      document.getElementById('kpiTaxRateBadge').textContent = `실효세율 ${res.effTaxRate.toFixed(2)}%`;
+      document.getElementById('kpiTotalTaxSub').textContent = `세금 합계: ${fmt(res.tax.totalTax)}원`;
+
+      document.getElementById('kpiIrpSave').textContent = `+${fmt(res.irp30Save)}원`;
+      document.getElementById('kpiIrpSub').textContent = `11년차 이후 최대 +${fmt(res.irp40Save)}원 절세`;
+
+      document.getElementById('kpiGrandTotal').textContent = `${fmt(res.grandTotal)}원`;
+      document.getElementById('kpiGrandSub').textContent = `세후 퇴직금 + 연차수당(${state.unusedDays}일) ${fmt(res.unusedLeavePay)}원`;
+
+      // 세금 상세 표
+      document.getElementById('taxYearsBadge').textContent = `세법상 근속연수 ${res.tax.y}년 (절상)`;
+      const tRows = [
+        { k: '① 퇴직급여 (세전)', v: `${fmt(res.grossSev)}원`, sub: `1일 ${fmt(res.appliedDaily)}원 × 30일 × (${res.tenureDays}/365)` },
+        { k: '② 근속연수공제', v: `-${fmt(res.tax.dedY)}원`, sub: `${res.tax.y}년 기준 개정 공제 적용` },
+        { k: '③ 환산급여', v: `${fmt(res.tax.convPay)}원`, sub: `(① - ②) × 12 ÷ ${res.tax.y}년` },
+        { k: '④ 환산급여공제', v: `-${fmt(res.tax.convDed)}원`, sub: '구간별 100%~35% 차등 공제' },
+        { k: '⑤ 퇴직소득 과세표준', v: `${fmt(res.tax.taxBase)}원`, sub: '③ - ④' },
+        { k: '⑥ 퇴직소득세 (국세)', v: `${fmt(res.tax.incTax)}원`, sub: '환산산출세액 × 근속연수 ÷ 12' },
+        { k: '⑦ 지방소득세 (10%)', v: `${fmt(res.tax.locTax)}원`, sub: '퇴직소득세의 10%' },
+      ];
+      document.getElementById('taxDetailBody').innerHTML = tRows.map(r => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-2.5 px-5 text-left">
+            <div class="font-semibold text-slate-800">${r.k}</div>
+            <div class="text-[11px] text-slate-400">${r.sub}</div>
+          </td>
+          <td class="py-2.5 px-5 font-bold text-slate-900 whitespace-nowrap">${r.v}</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-brand-50/60 font-bold">
+          <td class="py-3 px-5 text-left text-brand-700">일시금 최종 실수령액 (① - ⑥ - ⑦)</td>
+          <td class="py-3 px-5 text-brand-700 text-base whitespace-nowrap">${fmt(res.netSev)}원</td>
+        </tr>
+      `;
+
+      // IRP 비교 카드
+      document.getElementById('compLumpTax').textContent = `${fmt(res.tax.totalTax)}원`;
+      document.getElementById('compLumpNet').textContent = `${fmt(res.netSev)}원`;
+      document.getElementById('compIrp30Tax').textContent = `${fmt(res.irp30Tax)}원`;
+      document.getElementById('compIrp30Save').textContent = `+${fmt(res.irp30Save)}원 절감`;
+      document.getElementById('compIrp40Tax').textContent = `${fmt(res.irp40Tax)}원`;
+      document.getElementById('compIrp40Save').textContent = `+${fmt(res.irp40Save)}원 절감`;
+    }
+
+    function renderAnnualTab(res) {
+      document.getElementById('anHourlyWage').textContent = `${fmt(res.hourlyOrd)}원`;
+      document.getElementById('anHourlySub').textContent = `${fmt(state.ordinaryMonthly)}원 ÷ ${state.workHoursMonth}시간`;
+      document.getElementById('anDailyWage').textContent = `${fmt(res.ordDaily)}원`;
+      document.getElementById('anDailySub').textContent = `시급 × ${state.workHoursDay}시간`;
+      document.getElementById('anTotalPay').textContent = `${fmt(res.unusedLeavePay)}원`;
+      document.getElementById('anTotalDaysSub').textContent = `미사용 ${state.unusedDays}일 기준 (세전)`;
+
+      // 법정 연차 발생 참고
+      const fullYears = Math.floor(res.tenureDays / 365);
+      let legalDays = 0;
+      let desc = '';
+      if (res.tenureDays < 365) {
+        const months = Math.min(11, Math.floor(res.tenureDays / 30));
+        legalDays = months;
+        desc = `계속근로기간 1년 미만 구간입니다. 1개월 개근 시 1일씩 최대 11일이 발생하며, 현재 재직 기간 기준 약 ${months}일 발생을 참고할 수 있습니다.`;
+      } else {
+        const extra = Math.max(0, Math.floor((fullYears - 1) / 2));
+        legalDays = Math.min(25, 15 + extra);
+        desc = `만 ${fullYears}년 근속 기준(전년도 80% 이상 출근 가정): 기본 15일 + 근속 가산 ${extra}일 = 연 ${legalDays}일 발생(법정 상한 25일). 회사 회계연도 기준 운영 시 소폭 차이가 있을 수 있습니다.`;
+      }
+      document.getElementById('anLegalLeaveBadge').textContent = `참고 연 ${legalDays}일`;
+      document.getElementById('anLegalLeaveDesc').textContent = desc;
+    }
+
+    function renderGoldenTab(res) {
+      const year = state.goldenYear;
+      const baseTenure = Math.max(365, res.tenureDays); // 비교를 위해 현재 재직일수(최소 365일) 고정
+      const items = [];
+
+      for (let m = 1; m <= 12; m++) {
+        const lastDay = new Date(Date.UTC(year, m, 0)); // m월 말일
+        const days3m = getThreeMonthDays(lastDay);
+        const avgD = res.total3mWage / days3m;
+        const appliedD = Math.max(avgD, res.ordDaily);
+        const gross = Math.round(appliedD * 30 * (baseTenure / 365));
+        items.push({
+          month: m,
+          dateStr: `${year}-${String(m).padStart(2, '0')}-${String(lastDay.getUTCDate()).padStart(2, '0')}`,
+          days3m,
+          avgD,
+          appliedD,
+          gross,
+        });
+      }
+
+      const maxGross = Math.max(...items.map(x => x.gross));
+      const minGross = Math.min(...items.map(x => x.gross));
+      const maxDiff = maxGross - minGross;
+
+      const bestMonths = items.filter(x => x.gross === maxGross).map(x => `${x.month}월`);
+      const worstMonths = items.filter(x => x.gross === minGross).map(x => `${x.month}월`);
+
+      document.getElementById('goldenOrdNotice').classList.toggle('hidden', maxDiff > 0);
+      document.getElementById('gdBestMonth').textContent = maxDiff > 0 ? bestMonths.join(', ') + ' 말일' : '모든 월 동일';
+      document.getElementById('gdBestSub').textContent = `예상 세전 ${fmt(maxGross)}원 (${items.find(x => x.gross === maxGross).days3m}일)`;
+      document.getElementById('gdWorstMonth').textContent = maxDiff > 0 ? worstMonths.join(', ') + ' 말일' : '차이 없음';
+      document.getElementById('gdWorstSub').textContent = `예상 세전 ${fmt(minGross)}원 (${items.find(x => x.gross === minGross).days3m}일)`;
+      document.getElementById('gdMaxDiff').textContent = `+${fmt(maxDiff)}원`;
+
+      // 표 렌더링
+      document.getElementById('goldenTableBody').innerHTML = items.map(it => {
+        const diff = it.gross - minGross;
+        const isBest = maxDiff > 0 && it.gross === maxGross;
+        return `
+          <tr class="${isBest ? 'bg-emerald-50/70 font-bold' : 'hover:bg-slate-50/70'}">
+            <td class="py-2.5 px-4 text-center ${isBest ? 'text-emerald-800' : 'text-slate-800'}">
+              ${it.dateStr} ${isBest ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] bg-emerald-600 text-white rounded">추천</span>' : ''}
+            </td>
+            <td class="py-2.5 px-4 text-center font-semibold ${it.days3m <= 90 ? 'text-emerald-600' : 'text-slate-500'}">${it.days3m}일</td>
+            <td class="py-2.5 px-4">${fmt(it.appliedD)}원</td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${fmt(it.gross)}원</td>
+            <td class="py-2.5 px-4 ${diff > 0 ? 'text-emerald-600 font-bold' : 'text-slate-400'}">${diff > 0 ? `+${fmt(diff)}원` : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // 차트 렌더링
+      const ctx = document.getElementById('goldenChart').getContext('2d');
+      if (goldenChart) goldenChart.destroy();
+      goldenChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: items.map(x => `${x.month}월말 (${x.days3m}일)`),
+          datasets: [{
+            label: '예상 세전 퇴직금 (원)',
+            data: items.map(x => x.gross),
+            backgroundColor: items.map(x => (maxDiff > 0 && x.gross === maxGross) ? '#10b981' : '#3b82f6'),
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => `예상 세전 퇴직금: ${fmt(c.parsed.y)}원`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              suggestedMin: Math.max(0, minGross - Math.max(500000, maxDiff * 2)),
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: (v) => `${Math.round(v / 10000).toLocaleString()}만`, font: { size: 11 } },
+            },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+          },
+        },
+      });
+    }
+
+    function downloadSummaryCsv() {
+      if (!lastResult) return;
+      const r = lastResult;
+      const rows = [
+        ['항목', '금액/값', '비고'],
+        ['입사일', state.startDate, ''],
+        ['마지막 근무일', state.endDate, `총 재직 ${r.tenureDays}일 (세법 근속 ${r.tax.y}년)`],
+        ['직전 3개월 일수', `${r.threeMonthDays}일`, '실제 달력 기준'],
+        ['1일 평균임금', Math.round(r.avgDaily), '3개월 급여 + 상여/연차(3/12)'],
+        ['1일 통상임금', Math.round(r.ordDaily), `월 ${state.ordinaryMonthly} / ${state.workHoursMonth}h * ${state.workHoursDay}h`],
+        ['최종 적용 기준', r.isOrdinaryApplied ? '통상임금' : '평균임금', '근로기준법 제2조 유리 기준'],
+        ['예상 세전 퇴직금', r.grossSev, ''],
+        ['퇴직소득세 (국세)', r.tax.incTax, '현행 개정 근속연수공제 적용'],
+        ['지방소득세', r.tax.locTax, ''],
+        ['일시금 세후 실수령액', r.netSev, `실효세율 ${r.effTaxRate.toFixed(2)}%`],
+        ['IRP 연금 수령 절세액(30%)', r.irp30Save, '1~10년차 연금 수령 기준'],
+        ['IRP 연금 수령 절세액(40%)', r.irp40Save, '11년차 이후 연금 수령 기준'],
+        ['미사용 연차수당(세전)', r.unusedLeavePay, `미사용 ${state.unusedDays}일 기준`],
+        ['퇴직 시 총 정산 예상액', r.grandTotal, '세후 퇴직금 + 미사용 연차수당(세전)'],
+      ];
+      const csv = rows.map(line => line.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `퇴직금_연차수당_정산요약_${state.endDate}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('퇴직금·연차 정산 요약 CSV 파일이 저장되었습니다.');
+    }
+
+    function updateAll() {
+      const res = computeCore();
+      lastResult = res;
+      renderSeveranceTab(res);
+      renderAnnualTab(res);
+      if (state.activeTab === 'golden') {
+        renderGoldenTab(res);
+      }
+    }
+
+    function bindNumInput(elId, stateKey) {
+      const el = document.getElementById(elId);
+      el.addEventListener('input', () => {
+        const val = parseNum(el.value);
+        el.value = val === 0 ? '0' : fmt(val);
+        state[stateKey] = val;
+        updateAll();
+      });
+    }
+
+    function initEvents() {
+      // 탭 전환
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const act = b.getAttribute('data-tab') === state.activeTab;
+            b.className = act
+              ? 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm'
+              : 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+          });
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`panel-${state.activeTab}`).classList.remove('hidden');
+          updateAll();
+        });
+      });
+
+      // 날짜
+      document.getElementById('inputStartDate').addEventListener('change', (e) => {
+        state.startDate = e.target.value;
+        updateAll();
+      });
+      document.getElementById('inputEndDate').addEventListener('change', (e) => {
+        state.endDate = e.target.value;
+        updateAll();
+      });
+
+      // 3개월 급여 입력 모드
+      document.querySelectorAll('.pay-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.payMode = btn.getAttribute('data-pay-mode');
+          document.querySelectorAll('.pay-mode-btn').forEach(b => {
+            const act = b.getAttribute('data-pay-mode') === state.payMode;
+            b.className = act
+              ? 'pay-mode-btn px-2.5 py-1 rounded-md bg-white text-brand-600 shadow-sm transition'
+              : 'pay-mode-btn px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+          });
+          document.getElementById('payEqualBox').classList.toggle('hidden', state.payMode !== 'equal');
+          document.getElementById('payDetailBox').classList.toggle('hidden', state.payMode !== 'detail');
+          updateAll();
+        });
+      });
+
+      bindNumInput('inputMonthlyPay', 'monthlyPay');
+      bindNumInput('inputPayM1', 'payM1');
+      bindNumInput('inputPayM2', 'payM2');
+      bindNumInput('inputPayM3', 'payM3');
+      bindNumInput('inputAnnualBonus', 'annualBonus');
+      bindNumInput('inputPrevLeavePay', 'prevLeavePay');
+      bindNumInput('inputOrdinaryMonthly', 'ordinaryMonthly');
+
+      document.getElementById('inputWorkHoursMonth').addEventListener('input', (e) => {
+        state.workHoursMonth = Math.max(40, parseFloat(e.target.value) || 209);
+        updateAll();
+      });
+      document.getElementById('inputWorkHoursDay').addEventListener('input', (e) => {
+        state.workHoursDay = Math.max(1, parseFloat(e.target.value) || 8);
+        updateAll();
+      });
+
+      // 연차 일수
+      document.getElementById('inputUnusedDays').addEventListener('input', (e) => {
+        state.unusedDays = Math.max(0, parseFloat(e.target.value) || 0);
+        updateAll();
+      });
+      document.querySelectorAll('.day-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = parseFloat(btn.getAttribute('data-days'));
+          state.unusedDays = d;
+          document.getElementById('inputUnusedDays').value = d;
+          updateAll();
+        });
+      });
+
+      document.getElementById('btnApplyLeaveToSev').addEventListener('click', () => {
+        if (!lastResult) return;
+        state.prevLeavePay = lastResult.unusedLeavePay;
+        document.getElementById('inputPrevLeavePay').value = fmt(state.prevLeavePay);
+        document.querySelector('.tab-btn[data-tab="severance"]').click();
+        showToast(`전년도 미사용 연차수당 ${fmt(state.prevLeavePay)}원이 퇴직금 계산(3/12 산입)에 반영되었습니다.`);
+      });
+
+      // 골든데이 연도 선택
+      document.getElementById('selectGoldenYear').addEventListener('change', (e) => {
+        state.goldenYear = parseInt(e.target.value, 10);
+        updateAll();
+      });
+
+      document.getElementById('btnDownloadSummaryCsv').addEventListener('click', downloadSummaryCsv);
+
+      // 초기화
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state.startDate = '2021-03-02';
+        state.endDate = '2026-12-31';
+        state.payMode = 'equal';
+        state.monthlyPay = 4500000;
+        state.payM1 = 4500000;
+        state.payM2 = 4500000;
+        state.payM3 = 4500000;
+        state.annualBonus = 6000000;
+        state.prevLeavePay = 0;
+        state.ordinaryMonthly = 4200000;
+        state.workHoursMonth = 209;
+        state.workHoursDay = 8;
+        state.unusedDays = 10;
+        state.goldenYear = 2027;
+
+        document.getElementById('inputStartDate').value = state.startDate;
+        document.getElementById('inputEndDate').value = state.endDate;
+        document.getElementById('inputMonthlyPay').value = fmt(state.monthlyPay);
+        document.getElementById('inputPayM1').value = fmt(state.payM1);
+        document.getElementById('inputPayM2').value = fmt(state.payM2);
+        document.getElementById('inputPayM3').value = fmt(state.payM3);
+        document.getElementById('inputAnnualBonus').value = fmt(state.annualBonus);
+        document.getElementById('inputPrevLeavePay').value = '0';
+        document.getElementById('inputOrdinaryMonthly').value = fmt(state.ordinaryMonthly);
+        document.getElementById('inputWorkHoursMonth').value = '209';
+        document.getElementById('inputWorkHoursDay').value = '8';
+        document.getElementById('inputUnusedDays').value = '10';
+        document.getElementById('selectGoldenYear').value = '2027';
+
+        document.querySelector('.pay-mode-btn[data-pay-mode="equal"]').click();
+        updateAll();
+        showToast('모든 입력값이 기본값으로 초기화되었습니다.');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) {
+        blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+      }
+      initEvents();
+      updateAll();
+    });
+  </script>
+</body>
+</html>
