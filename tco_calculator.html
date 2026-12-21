@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>구축형(On-Premise) vs 구독형(Cloud SaaS) TCO 손익분기 계산기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">On-Premise vs Cloud SaaS TCO 계산기</h1>
+            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              100% 로컬 처리 · 기업 IT 도입 품의용
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">5년·10년 누적 TCO · 손익분기점(BEP) · HW 교체 주기 · 구독료 인상률 · 현재가치(NPV) 비교</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+        <button id="btnReset" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- 1. 실전 도입 시나리오 프리셋 & 공통 전제 조건 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">1. 도입 시나리오 선택 및 공통 전제</h2>
+          <p class="text-xs text-slate-500 mt-0.5">업종별 프리셋을 불러온 뒤 실제 견적서 금액과 조건으로 수정해 비교하세요.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="presetButtons">
+          <button type="button" data-preset="erp" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-brand-600 text-white shadow-sm transition">
+            중견기업 ERP (100인)
+          </button>
+          <button type="button" data-preset="security" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            보안 EPP/EDR (250인)
+          </button>
+          <button type="button" data-preset="groupware" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            그룹웨어·협업툴 (250인)
+          </button>
+          <button type="button" data-preset="bi" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            BI·데이터 플랫폼 (50인)
+          </button>
+        </div>
+      </div>
+
+      <!-- 공통 전제 4컬럼 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label for="selectHorizon" class="block text-xs font-bold text-slate-700 mb-1.5">분석 기간</label>
+          <select id="selectHorizon" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="5">5년 TCO 분석</option>
+            <option value="7">7년 TCO 분석</option>
+            <option value="10" selected>10년 TCO 분석 (권장)</option>
+            <option value="15">15년 장기 분석</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="inputUsers" class="block text-xs font-bold text-slate-700 mb-1.5">초기 사용자 수</label>
+          <div class="relative">
+            <input id="inputUsers" type="number" min="1" max="100000" value="100"
+              class="w-full pl-3.5 pr-9 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">명</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputUserGrowth" class="block text-xs font-bold text-slate-700 mb-1.5">연평균 사용자 증가율</label>
+          <div class="relative">
+            <input id="inputUserGrowth" type="number" step="0.5" min="0" max="50" value="3.0"
+              class="w-full pl-3.5 pr-8 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="inputDiscountRate" class="text-xs font-bold text-slate-700">할인율 (NPV 산출용)</label>
+            <span class="text-[10px] text-slate-400">자본비용</span>
+          </div>
+          <div class="relative">
+            <input id="inputDiscountRate" type="number" step="0.5" min="0" max="20" value="3.5"
+              class="w-full pl-3.5 pr-8 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 구축형 vs 구독형 비용 상세 입력 (좌/우 2단) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- 좌측: 구축형 (On-Premise) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">구축형 (On-Premise) 비용</h2>
+          </div>
+          <span id="opInitTotalBadge" class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">초기 0원</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="opSw" class="font-semibold text-slate-700">초기 SW 라이선스</label>
+              <span id="ko_opSw" class="text-[11px] font-semibold text-blue-600">3억 원</span>
+            </div>
+            <input id="opSw" type="text" inputmode="numeric" value="300,000,000"
+              class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="opHw" class="font-semibold text-slate-700">초기 HW · 인프라</label>
+              <span id="ko_opHw" class="text-[11px] font-semibold text-blue-600">2억 원</span>
+            </div>
+            <input id="opHw" type="text" inputmode="numeric" value="200,000,000"
+              class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="opSi" class="font-semibold text-slate-700">초기 구축·컨설팅(SI)</label>
+              <span id="ko_opSi" class="text-[11px] font-semibold text-blue-600">5억 원</span>
+            </div>
+            <input id="opSi" type="text" inputmode="numeric" value="500,000,000"
+              class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="opExtraUser" class="font-semibold text-slate-700">인원 증가 시 추가 라이선스</label>
+              <span id="ko_opExtraUser" class="text-[11px] text-slate-500">150만 원/인</span>
+            </div>
+            <input id="opExtraUser" type="text" inputmode="numeric" value="1,500,000"
+              class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="opMaintPct" class="block text-xs font-semibold text-slate-700 mb-1">연간 SW 유지보수 요율 (%)</label>
+            <div class="relative">
+              <input id="opMaintPct" type="number" step="0.5" min="0" max="50" value="20"
+                class="w-full pl-3 pr-8 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">누적 SW 라이선스 기준 (통상 15~22%)</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="opAnnualOps" class="font-semibold text-slate-700">연간 인프라·운영비</label>
+              <span id="ko_opAnnualOps" class="text-[11px] text-slate-500">3,000만 원</span>
+            </div>
+            <input id="opAnnualOps" type="text" inputmode="numeric" value="30,000,000"
+              class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <p class="text-[10px] text-slate-400 mt-0.5">전력, 항온항습, 백업, IDC·관리 인건비</p>
+          </div>
+        </div>
+
+        <!-- HW 교체 주기 설정 -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 grid grid-cols-2 gap-3">
+          <div>
+            <label for="opHwRefreshYr" class="block text-xs font-semibold text-slate-700 mb-1">노후 HW 교체 주기</label>
+            <select id="opHwRefreshYr" class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-white border border-slate-200 rounded-lg">
+              <option value="0">교체 미반영</option>
+              <option value="5" selected>5년 사용 후 교체 (6년차)</option>
+              <option value="7">7년 사용 후 교체 (8년차)</option>
+            </select>
+          </div>
+          <div>
+            <label for="opHwRefreshPct" class="block text-xs font-semibold text-slate-700 mb-1">HW 교체 비용 비율</label>
+            <div class="relative">
+              <input id="opHwRefreshPct" type="number" step="5" min="0" max="150" value="80"
+                class="w-full pl-3 pr-7 py-1.5 text-right text-xs sm:text-sm font-bold bg-white border border-slate-200 rounded-lg" />
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측: 구독형 (Cloud SaaS) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">구독형 (Cloud SaaS) 비용</h2>
+            </div>
+            <span id="saasYear1Badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">1년차 구독 0원</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="saasSi" class="font-semibold text-slate-700">초기 도입·이관비</label>
+                <span id="ko_saasSi" class="text-[11px] font-semibold text-emerald-600">2억 5,000만 원</span>
+              </div>
+              <input id="saasSi" type="text" inputmode="numeric" value="250,000,000"
+                class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="saasPerUserM" class="font-semibold text-slate-700">1인당 월 구독료</label>
+                <span id="ko_saasPerUserM" class="text-[11px] font-semibold text-emerald-600">15만 원/월</span>
+              </div>
+              <input id="saasPerUserM" type="text" inputmode="numeric" value="150,000"
+                class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <div class="flex justify-between text-xs mb-1">
+                <label for="saasAnnualBase" class="font-semibold text-slate-700">연간 고정 플랫폼 · 추가 스토리지 · 트래픽비</label>
+                <span id="ko_saasAnnualBase" class="text-[11px] text-slate-500">1,200만 원</span>
+              </div>
+              <input id="saasAnnualBase" type="text" inputmode="numeric" value="12,000,000"
+                class="w-full px-3 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="saasHikePct" class="block text-xs font-semibold text-slate-700 mb-1">연평균 구독료 인상률 (%)</label>
+              <div class="relative">
+                <input id="saasHikePct" type="number" step="0.5" min="0" max="30" value="5.0"
+                  class="w-full pl-3 pr-8 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">갱신 시 벤더 가격 인상(통상 3~8%)</p>
+            </div>
+
+            <div>
+              <label for="saasFxBuffer" class="block text-xs font-semibold text-slate-700 mb-1">환율 변동 버퍼 (%)</label>
+              <div class="relative">
+                <input id="saasFxBuffer" type="number" step="1" min="-15" max="30" value="0"
+                  class="w-full pl-3 pr-8 py-2 text-right text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">달러(USD) 결제 SaaS 환율 상승 대비</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 실무 체크 안내 -->
+        <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 text-xs text-emerald-900 leading-relaxed">
+          <strong>실무 점검 포인트:</strong> SaaS는 초기 투자(CapEx) 부담이 적고 HW 교체가 불필요하지만, 인원 증가율과 갱신 시 구독료 인상률이 복리로 누적되므로 5년·10년 구간을 반드시 분리 비교해야 합니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 핵심 분석 결과 KPI 4개 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">5년 누적 TCO 우위</span>
+          <span id="kpi5Winner" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-700">-</span>
+        </div>
+        <div id="kpi5Diff" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">0원 절감</div>
+        <div id="kpi5Sub" class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">구축 0억 vs 구독 0억</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between">
+          <span id="kpiEndTitle" class="text-xs font-semibold text-slate-500">10년 누적 TCO 우위</span>
+          <span id="kpiEndWinner" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-700">-</span>
+        </div>
+        <div id="kpiEndDiff" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">0원 절감</div>
+        <div id="kpiEndSub" class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">구축 0억 vs 구독 0억</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-brand-200 bg-brand-50/40 shadow-sm p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-brand-700">손익분기점 (비용 역전 시점)</span>
+          <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-white text-brand-700 border border-brand-200">BEP</span>
+        </div>
+        <div id="kpiBep" class="text-xl sm:text-2xl font-bold text-brand-700 mt-1.5 tracking-tight">-</div>
+        <div id="kpiBepSub" class="mt-2 pt-2 border-t border-brand-100 text-[11px] text-slate-600">누적 비용 교차 시점</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between">
+          <span id="kpiNpvTitle" class="text-xs font-semibold text-slate-500">현재가치(NPV) 기준 비교</span>
+          <span id="kpiNpvWinner" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-700">-</span>
+        </div>
+        <div id="kpiNpvDiff" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">0원 절감</div>
+        <div id="kpiNpvSub" class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">할인율 3.5% 적용</div>
+      </div>
+    </section>
+
+    <!-- 4. 시각화 차트 & 보고서 내보내기 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">TCO 시각화 비교 차트</h2>
+          <p id="chartDesc" class="text-xs text-slate-500 mt-0.5">연도별 누적 총소유비용(TCO) 추이와 손익분기점을 확인합니다.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+            <button type="button" data-chart-mode="cum" class="chart-tab-btn px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition">누적 TCO 추이</button>
+            <button type="button" data-chart-mode="annual" class="chart-tab-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">연간 현금흐름</button>
+            <button type="button" data-chart-mode="breakdown" class="chart-tab-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">비용 구조 비중</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative w-full h-72 sm:h-80">
+        <canvas id="tcoChart"></canvas>
+      </div>
+
+      <!-- 품의서 요약 복사 + CSV 다운로드 -->
+      <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div id="executiveComment" class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 flex-1">
+          <!-- 동적 의사결정 한줄 요약 -->
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnCopyMemo" type="button" class="flex-1 sm:flex-none px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition">
+            품의서 요약 복사
+          </button>
+          <button id="btnDownloadCsv" type="button" class="flex-1 sm:flex-none px-4 py-2.5 text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition">
+            CSV 저장
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 연도별 상세 현금흐름 및 누적 TCO 테이블 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">연도별 상세 비용 및 누적 TCO 비교표</h2>
+          <p class="text-xs text-slate-500 mt-0.5">0년차는 초기 도입(CapEx) 비용이며, 1년차부터 연간 운영·구독(OpEx) 비용이 합산됩니다.</p>
+        </div>
+        <span class="text-xs font-medium text-slate-400">단위: 원 (VAT 별도 기준)</span>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-right border-collapse whitespace-nowrap text-xs sm:text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+            <tr>
+              <th class="py-3 px-4 text-center">연차</th>
+              <th class="py-3 px-3 text-center">예상 인원</th>
+              <th class="py-3 px-4 text-blue-700">구축형 당해</th>
+              <th class="py-3 px-4 text-blue-700">구축형 누적</th>
+              <th class="py-3 px-4 text-emerald-700">구독형 당해</th>
+              <th class="py-3 px-4 text-emerald-700">구독형 누적</th>
+              <th class="py-3 px-4">누적 차액 (구독-구축)</th>
+              <th class="py-3 px-4 text-center">누적 우위</th>
+            </tr>
+          </thead>
+          <tbody id="tcoTableBody" class="divide-y divide-slate-100 text-slate-700">
+            <!-- JS 동적 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 IT 실무·자동화 도구 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">SAP 실무, ERP 도입 전략, 엑셀·AI 자동화 및 기업 IT 의사결정 도구를 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 space-y-1">
+    <p>* 본 TCO 시뮬레이터는 기업 IT 도입 의사결정 및 예산 비교를 위한 참고용 도구입니다. 실제 세무상 감가상각(CapEx)과 비용처리(OpEx)에 따른 법인세 절감 효과는 재무팀 기준에 따라 별도 반영하세요.</p>
+    <p>* 입력하신 모든 예산 및 견적 금액은 외부 서버로 전송되지 않으며 브라우저 내에서만 계산됩니다.</p>
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    // =========================================================
+    // [배포 설정] 워크스마트 랩 네이버 블로그 주소
+    // =========================================================
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+
+    const PRESETS = {
+      erp: {
+        name: '중견기업 ERP (100인)',
+        horizon: 10,
+        users: 100,
+        userGrowth: 3.0,
+        discountRate: 3.5,
+        opSw: 300000000,
+        opHw: 200000000,
+        opSi: 500000000,
+        opExtraUser: 1500000,
+        opMaintPct: 20,
+        opAnnualOps: 30000000,
+        opHwRefreshYr: 5,
+        opHwRefreshPct: 80,
+        saasSi: 250000000,
+        saasPerUserM: 150000,
+        saasAnnualBase: 12000000,
+        saasHikePct: 5.0,
+        saasFxBuffer: 0,
+      },
+      security: {
+        name: '보안 EPP/EDR (250인)',
+        horizon: 10,
+        users: 250,
+        userGrowth: 2.0,
+        discountRate: 3.5,
+        opSw: 25000000,
+        opHw: 15000000,
+        opSi: 10000000,
+        opExtraUser: 80000,
+        opMaintPct: 18,
+        opAnnualOps: 6000000,
+        opHwRefreshYr: 5,
+        opHwRefreshPct: 80,
+        saasSi: 3000000,
+        saasPerUserM: 5500,
+        saasAnnualBase: 0,
+        saasHikePct: 5.0,
+        saasFxBuffer: 0,
+      },
+      groupware: {
+        name: '그룹웨어·협업툴 (250인)',
+        horizon: 10,
+        users: 250,
+        userGrowth: 3.0,
+        discountRate: 3.5,
+        opSw: 45000000,
+        opHw: 25000000,
+        opSi: 30000000,
+        opExtraUser: 120000,
+        opMaintPct: 15,
+        opAnnualOps: 12000000,
+        opHwRefreshYr: 5,
+        opHwRefreshPct: 80,
+        saasSi: 8000000,
+        saasPerUserM: 8000,
+        saasAnnualBase: 2400000,
+        saasHikePct: 4.0,
+        saasFxBuffer: 0,
+      },
+      bi: {
+        name: 'BI·데이터 플랫폼 (50인)',
+        horizon: 10,
+        users: 50,
+        userGrowth: 5.0,
+        discountRate: 3.5,
+        opSw: 80000000,
+        opHw: 40000000,
+        opSi: 60000000,
+        opExtraUser: 1000000,
+        opMaintPct: 20,
+        opAnnualOps: 15000000,
+        opHwRefreshYr: 5,
+        opHwRefreshPct: 75,
+        saasSi: 20000000,
+        saasPerUserM: 80000,
+        saasAnnualBase: 12000000,
+        saasHikePct: 5.0,
+        saasFxBuffer: 5,
+      },
+    };
+
+    const state = {
+      activePreset: 'erp',
+      chartMode: 'cum', // 'cum' | 'annual' | 'breakdown'
+      ...PRESETS.erp,
+    };
+
+    let tcoChart = null;
+    let lastSim = null;
+    let toastTimer = null;
+
+    function parseNum(str) {
+      if (typeof str === 'number') return isNaN(str) ? 0 : str;
+      const cleaned = String(str || '').replace(/[^0-9]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function fmt(n) {
+      return Math.round(n || 0).toLocaleString('ko-KR');
+    }
+
+    function fmtShortKo(num) {
+      const sign = num < 0 ? '-' : '';
+      const n = Math.abs(num || 0);
+      if (n >= 100000000) {
+        return `${sign}${(n / 100000000).toFixed(2)}억 원`;
+      }
+      if (n >= 10000) {
+        return `${sign}${Math.round(n / 10000).toLocaleString('ko-KR')}만 원`;
+      }
+      return `${sign}${Math.round(n).toLocaleString('ko-KR')}원`;
+    }
+
+    function fmtKoreanExact(num) {
+      const n = Math.floor(Math.abs(num || 0));
+      if (n === 0) return '0원';
+      const eok = Math.floor(n / 100000000);
+      const man = Math.floor((n % 100000000) / 10000);
+      const rest = n % 10000;
+      const parts = [];
+      if (eok > 0) parts.push(`${eok.toLocaleString('ko-KR')}억`);
+      if (man > 0) parts.push(`${man.toLocaleString('ko-KR')}만`);
+      if (rest > 0 && eok === 0) parts.push(`${rest.toLocaleString('ko-KR')}`);
+      return `${parts.join(' ')} 원`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // 핵심 TCO 시뮬레이션
+    function runSimulation() {
+      const years = state.horizon;
+      const rows = [];
+
+      let opCum = 0;
+      let saasCum = 0;
+      let opNpv = 0;
+      let saasNpv = 0;
+
+      // 비용 구성 합계 (차트 3용)
+      const breakdown = {
+        opInit: state.opSw + state.opHw + state.opSi,
+        opMaint: 0,
+        opOps: 0,
+        opRefreshAndLic: 0,
+        saasInit: state.saasSi,
+        saasSub: 0,
+        saasBase: 0,
+      };
+
+      // 0년차 (초기 투자)
+      const opY0 = state.opSw + state.opHw + state.opSi;
+      const saasY0 = state.saasSi;
+      opCum = opY0;
+      saasCum = saasY0;
+      opNpv = opY0;
+      saasNpv = saasY0;
+
+      rows.push({
+        year: 0,
+        users: state.users,
+        opAnnual: opY0,
+        opCum,
+        saasAnnual: saasY0,
+        saasCum,
+        opNpv,
+        saasNpv,
+        hwRefreshed: false,
+      });
+
+      let prevUsers = state.users;
+      let curSwBase = state.opSw;
+      const fxMult = 1 + (state.saasFxBuffer / 100);
+
+      for (let y = 1; y <= years; y++) {
+        const users = Math.max(1, Math.round(state.users * Math.pow(1 + state.userGrowth / 100, y - 1)));
+        const addedUsers = Math.max(0, users - prevUsers);
+        prevUsers = users;
+
+        // 구축형 연간 비용
+        const addLicCost = addedUsers * state.opExtraUser;
+        curSwBase += addLicCost;
+        const maintCost = curSwBase * (state.opMaintPct / 100);
+        const opsCost = state.opAnnualOps;
+        const hwRefreshed = state.opHwRefreshYr > 0 && y > 1 && ((y - 1) % state.opHwRefreshYr === 0);
+        const hwRefreshCost = hwRefreshed ? state.opHw * (state.opHwRefreshPct / 100) : 0;
+
+        const opY = addLicCost + maintCost + opsCost + hwRefreshCost;
+
+        breakdown.opMaint += maintCost;
+        breakdown.opOps += opsCost;
+        breakdown.opRefreshAndLic += (addLicCost + hwRefreshCost);
+
+        // 구독형 연간 비용
+        const hikeMult = Math.pow(1 + state.saasHikePct / 100, y - 1) * fxMult;
+        const subCost = users * (state.saasPerUserM * hikeMult) * 12;
+        const baseCost = state.saasAnnualBase * hikeMult;
+        const saasY = subCost + baseCost;
+
+        breakdown.saasSub += subCost;
+        breakdown.saasBase += baseCost;
+
+        opCum += opY;
+        saasCum += saasY;
+
+        const disc = Math.pow(1 + state.discountRate / 100, y);
+        opNpv += opY / disc;
+        saasNpv += saasY / disc;
+
+        rows.push({
+          year: y,
+          users,
+          opAnnual: opY,
+          opCum,
+          saasAnnual: saasY,
+          saasCum,
+          opNpv,
+          saasNpv,
+          hwRefreshed,
+        });
+      }
+
+      // 손익분기점 (누적 차액 diff = saasCum - opCum 부호 전환 지점 탐색)
+      // 마지막 영구 전환점을 찾음 (HW 교체로 일시 역전 후 재교차 대응)
+      let bepText = '';
+      let bepSub = '';
+      const crossings = [];
+      for (let i = 1; i < rows.length; i++) {
+        const prevDiff = rows[i - 1].saasCum - rows[i - 1].opCum;
+        const curDiff = rows[i].saasCum - rows[i].opCum;
+        if ((prevDiff < 0 && curDiff >= 0) || (prevDiff > 0 && curDiff <= 0)) {
+          const frac = Math.abs(prevDiff) / (Math.abs(prevDiff) + Math.abs(curDiff));
+          const exactYear = (i - 1) + frac;
+          const fullY = Math.floor(exactYear);
+          const remM = Math.round((exactYear - fullY) * 12);
+          const adjY = remM === 12 ? fullY + 1 : fullY;
+          const adjM = remM === 12 ? 0 : remM;
+          crossings.push({
+            year: adjY,
+            month: adjM,
+            direction: curDiff >= 0 ? 'onprem' : 'saas',
+          });
+        }
+      }
+
+      const lastRow = rows[rows.length - 1];
+      if (crossings.length === 0) {
+        if (lastRow.saasCum >= lastRow.opCum) {
+          bepText = '초기부터 구축형 유리';
+          bepSub = `${years}년 전 기간 구축형 누적 비용 우위`;
+        } else {
+          bepText = `${years}년 내 역전 없음`;
+          bepSub = `${years}년 전 기간 구독형(SaaS) 누적 비용 우위`;
+        }
+      } else {
+        const finalCross = crossings[crossings.length - 1];
+        bepText = finalCross.month > 0
+          ? `약 ${finalCross.year}년 ${finalCross.month}개월 차`
+          : `약 ${finalCross.year}년 차`;
+        bepSub = finalCross.direction === 'onprem'
+          ? '이후부터 구축형(On-Prem)이 더 경제적'
+          : '이후부터 구독형(SaaS)이 더 경제적';
+      }
+
+      return { rows, breakdown, bepText, bepSub };
+    }
+
+    function updateKoreanHelpers() {
+      document.getElementById('ko_opSw').textContent = fmtKoreanExact(state.opSw);
+      document.getElementById('ko_opHw').textContent = fmtKoreanExact(state.opHw);
+      document.getElementById('ko_opSi').textContent = fmtKoreanExact(state.opSi);
+      document.getElementById('ko_opExtraUser').textContent = `${fmtKoreanExact(state.opExtraUser)}/인`;
+      document.getElementById('ko_opAnnualOps').textContent = fmtKoreanExact(state.opAnnualOps);
+      document.getElementById('ko_saasSi').textContent = fmtKoreanExact(state.saasSi);
+      document.getElementById('ko_saasPerUserM').textContent = `${fmtKoreanExact(state.saasPerUserM)}/월`;
+      document.getElementById('ko_saasAnnualBase').textContent = fmtKoreanExact(state.saasAnnualBase);
+
+      const opInit = state.opSw + state.opHw + state.opSi;
+      document.getElementById('opInitTotalBadge').textContent = `초기 ${fmtShortKo(opInit)}`;
+
+      const saasY1 = (state.users * state.saasPerUserM * 12 + state.saasAnnualBase) * (1 + state.saasFxBuffer / 100);
+      document.getElementById('saasYear1Badge').textContent = `1년차 구독 ${fmtShortKo(saasY1)}`;
+    }
+
+    function applyWinnerBadge(elId, isOnPremBetter) {
+      const el = document.getElementById(elId);
+      if (isOnPremBetter) {
+        el.textContent = '구축형 유리';
+        el.className = 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-100 text-blue-700';
+      } else {
+        el.textContent = '구독형 유리';
+        el.className = 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700';
+      }
+    }
+
+    function renderAll() {
+      updateKoreanHelpers();
+      const sim = runSimulation();
+      lastSim = sim;
+      const rows = sim.rows;
+      const row5 = rows[Math.min(5, rows.length - 1)];
+      const rowEnd = rows[rows.length - 1];
+
+      // KPI 1: 5년 누적
+      const diff5 = row5.saasCum - row5.opCum;
+      const opWin5 = diff5 >= 0;
+      applyWinnerBadge('kpi5Winner', opWin5);
+      document.getElementById('kpi5Diff').textContent = `${fmtShortKo(Math.abs(diff5))} 절감`;
+      document.getElementById('kpi5Sub').textContent = `구축 ${fmtShortKo(row5.opCum)} vs 구독 ${fmtShortKo(row5.saasCum)}`;
+
+      // KPI 2: 최종 연도 누적
+      document.getElementById('kpiEndTitle').textContent = `${state.horizon}년 누적 TCO 우위`;
+      const diffEnd = rowEnd.saasCum - rowEnd.opCum;
+      const opWinEnd = diffEnd >= 0;
+      applyWinnerBadge('kpiEndWinner', opWinEnd);
+      document.getElementById('kpiEndDiff').textContent = `${fmtShortKo(Math.abs(diffEnd))} 절감`;
+      document.getElementById('kpiEndSub').textContent = `구축 ${fmtShortKo(rowEnd.opCum)} vs 구독 ${fmtShortKo(rowEnd.saasCum)}`;
+
+      // KPI 3: 손익분기점
+      document.getElementById('kpiBep').textContent = sim.bepText;
+      document.getElementById('kpiBepSub').textContent = sim.bepSub;
+
+      // KPI 4: NPV
+      document.getElementById('kpiNpvTitle').textContent = `${state.horizon}년 현재가치(NPV) 우위`;
+      const diffNpv = rowEnd.saasNpv - rowEnd.opNpv;
+      const opWinNpv = diffNpv >= 0;
+      applyWinnerBadge('kpiNpvWinner', opWinNpv);
+      document.getElementById('kpiNpvDiff').textContent = `${fmtShortKo(Math.abs(diffNpv))} 절감`;
+      document.getElementById('kpiNpvSub').textContent = `할인율 ${state.discountRate}% · 구축 ${fmtShortKo(rowEnd.opNpv)} vs 구독 ${fmtShortKo(rowEnd.saasNpv)}`;
+
+      // 의사결정 한줄 요약
+      const recWinner = opWinEnd ? '구축형(On-Premise)' : '구독형(Cloud SaaS)';
+      document.getElementById('executiveComment').innerHTML = `
+        <strong>종합 의견:</strong> ${state.horizon}년 장기 운영 기준 <strong>${recWinner}</strong>이 명목 TCO에서
+        <strong>${fmtShortKo(Math.abs(diffEnd))}</strong>(NPV 기준 ${fmtShortKo(Math.abs(diffNpv))}) 유리합니다.
+        단, 5년 이내 단기 교체 가능성이 있다면 <strong>${opWin5 ? '구축형' : '구독형'}</strong>(${fmtShortKo(Math.abs(diff5))} 절감)이 초기 현금흐름에 유리합니다.
+      `;
+
+      renderChart(sim);
+      renderTable(rows);
+    }
+
+    function renderChart(sim) {
+      const ctx = document.getElementById('tcoChart').getContext('2d');
+      if (tcoChart) tcoChart.destroy();
+
+      const rows = sim.rows;
+      const labels = rows.map(r => r.year === 0 ? '도입(0년)' : `${r.year}년차`);
+
+      if (state.chartMode === 'cum') {
+        document.getElementById('chartDesc').textContent = '연도별 누적 총소유비용(TCO) 추이입니다. 두 선이 교차하는 지점이 손익분기점(BEP)입니다.';
+        tcoChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '구축형 (On-Premise) 누적',
+                data: rows.map(r => r.opCum),
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                borderWidth: 2.8,
+                fill: false,
+                tension: 0.15,
+                pointRadius: 3.5,
+              },
+              {
+                label: '구독형 (Cloud SaaS) 누적',
+                data: rows.map(r => r.saasCum),
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                borderWidth: 2.8,
+                fill: false,
+                tension: 0.15,
+                pointRadius: 3.5,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter, Noto Sans KR', size: 12 } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.parsed.y)}원 (${fmtShortKo(c.parsed.y)})` } },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: { callback: (v) => v >= 100000000 ? `${(v / 100000000).toFixed(1)}억` : `${Math.round(v / 10000).toLocaleString()}만`, font: { size: 11 } },
+              },
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            },
+          },
+        });
+      } else if (state.chartMode === 'annual') {
+        document.getElementById('chartDesc').textContent = '매년 실제로 지출되는 현금흐름(CapEx vs OpEx)을 비교합니다. 노후 HW 교체 시점의 비용 스파이크를 확인할 수 있습니다.';
+        tcoChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: '구축형 연간 지출', data: rows.map(r => r.opAnnual), backgroundColor: 'rgba(37, 99, 235, 0.82)', borderRadius: 5 },
+              { label: '구독형 연간 지출', data: rows.map(r => r.saasAnnual), backgroundColor: 'rgba(16, 185, 129, 0.82)', borderRadius: 5 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter, Noto Sans KR', size: 12 } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.parsed.y)}원` } },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: { callback: (v) => v >= 100000000 ? `${(v / 100000000).toFixed(1)}억` : `${Math.round(v / 10000).toLocaleString()}만`, font: { size: 11 } },
+              },
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            },
+          },
+        });
+      } else {
+        document.getElementById('chartDesc').textContent = `${state.horizon}년 전체 기간의 총비용이 어떤 항목(초기 도입·유지보수·운영·HW교체·구독료)으로 구성되는지 비교합니다.`;
+        const b = sim.breakdown;
+        tcoChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['구축형 (On-Premise)', '구독형 (Cloud SaaS)'],
+            datasets: [
+              { label: '초기 도입비 (SW/HW/SI)', data: [b.opInit, b.saasInit], backgroundColor: '#1e40af', borderRadius: 4 },
+              { label: '유지보수 / 고정플랫폼비', data: [b.opMaint, b.saasBase], backgroundColor: '#3b82f6', borderRadius: 4 },
+              { label: '내부 운영비 / 인원구독료', data: [b.opOps, b.saasSub], backgroundColor: '#10b981', borderRadius: 4 },
+              { label: 'HW교체 · 추가라이선스', data: [b.opRefreshAndLic, 0], backgroundColor: '#f59e0b', borderRadius: 4 },
+            ],
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter, Noto Sans KR', size: 12 } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.parsed.x)}원` } },
+            },
+            scales: {
+              x: {
+                stacked: true,
+                grid: { color: '#f1f5f9' },
+                ticks: { callback: (v) => v >= 100000000 ? `${(v / 100000000).toFixed(1)}억` : `${Math.round(v / 10000).toLocaleString()}만`, font: { size: 11 } },
+              },
+              y: { stacked: true, grid: { display: false }, ticks: { font: { size: 12, weight: 'bold' } } },
+            },
+          },
+        });
+      }
+    }
+
+    function renderTable(rows) {
+      document.getElementById('tcoTableBody').innerHTML = rows.map(r => {
+        const diff = r.saasCum - r.opCum;
+        const opBetter = diff >= 0;
+        const sign = diff > 0 ? '+' : '';
+        return `
+          <tr class="${r.year === 5 || r.year === state.horizon ? 'bg-slate-50/90 font-semibold' : 'hover:bg-slate-50/60'}">
+            <td class="py-2.5 px-4 text-center font-bold text-slate-800">
+              ${r.year === 0 ? '0년차 (초기)' : `${r.year}년차`}
+              ${r.hwRefreshed ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] bg-amber-100 text-amber-800 rounded">HW교체</span>' : ''}
+            </td>
+            <td class="py-2.5 px-3 text-center text-slate-500">${r.users.toLocaleString()}명</td>
+            <td class="py-2.5 px-4 text-slate-600">${fmt(r.opAnnual)}</td>
+            <td class="py-2.5 px-4 font-bold text-blue-700">${fmt(r.opCum)}</td>
+            <td class="py-2.5 px-4 text-slate-600">${fmt(r.saasAnnual)}</td>
+            <td class="py-2.5 px-4 font-bold text-emerald-700">${fmt(r.saasCum)}</td>
+            <td class="py-2.5 px-4 font-bold ${opBetter ? 'text-blue-600' : 'text-emerald-600'}">${sign}${fmt(diff)}</td>
+            <td class="py-2.5 px-4 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${opBetter ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}">
+                ${opBetter ? '구축형' : '구독형'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 품의서·보고서용 요약 텍스트 복사
+    async function copyExecutiveMemo() {
+      if (!lastSim) return;
+      const rows = lastSim.rows;
+      const r5 = rows[Math.min(5, rows.length - 1)];
+      const rEnd = rows[rows.length - 1];
+      const diff5 = r5.saasCum - r5.opCum;
+      const diffEnd = rEnd.saasCum - rEnd.opCum;
+      const diffNpv = rEnd.saasNpv - rEnd.opNpv;
+
+      const text = [
+        `[IT 도입 방식별 TCO 비교 분석 요약 (${state.horizon}년 기준)]`,
+        `1. 분석 전제`,
+        ` - 초기 사용자: ${state.users}명 (연평균 증가율 ${state.userGrowth}%) / 할인율(NPV): ${state.discountRate}%`,
+        ` - 구축형(On-Premise): 초기 ${fmtShortKo(state.opSw + state.opHw + state.opSi)}, 유지보수 ${state.opMaintPct}%, 연간 운영비 ${fmtShortKo(state.opAnnualOps)}${state.opHwRefreshYr > 0 ? `, ${state.opHwRefreshYr}년 주기 HW 교체(${state.opHwRefreshPct}%)` : ''}`,
+        ` - 구독형(Cloud SaaS): 초기 이관 ${fmtShortKo(state.saasSi)}, 인당 월 ${fmt(state.saasPerUserM)}원, 연 구독 인상률 ${state.saasHikePct}%${state.saasFxBuffer ? `, 환율 버퍼 ${state.saasFxBuffer}%` : ''}`,
+        ``,
+        `2. 기간별 누적 TCO 비교 (VAT 별도)`,
+        ` - 5년 누적: 구축형 ${fmt(r5.opCum)}원 vs 구독형 ${fmt(r5.saasCum)}원 → ${diff5 >= 0 ? '구축형' : '구독형'} ${fmtShortKo(Math.abs(diff5))} 절감`,
+        ` - ${state.horizon}년 누적: 구축형 ${fmt(rEnd.opCum)}원 vs 구독형 ${fmt(rEnd.saasCum)}원 → ${diffEnd >= 0 ? '구축형' : '구독형'} ${fmtShortKo(Math.abs(diffEnd))} 절감`,
+        ` - ${state.horizon}년 현재가치(NPV): 구축형 ${fmt(rEnd.opNpv)}원 vs 구독형 ${fmt(rEnd.saasNpv)}원 → ${diffNpv >= 0 ? '구축형' : '구독형'} ${fmtShortKo(Math.abs(diffNpv))} 절감`,
+        ``,
+        `3. 손익분기점 (BEP)`,
+        ` - ${lastSim.bepText} (${lastSim.bepSub})`,
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('품의서·보고서용 TCO 요약 텍스트가 클립보드에 복사되었습니다.');
+      } catch {
+        showToast('클립보드 복사에 실패했습니다.');
+      }
+    }
+
+    // CSV 다운로드
+    function downloadCsv() {
+      if (!lastSim) return;
+      const headers = ['연차', '예상인원(명)', '구축형_당해(원)', '구축형_누적(원)', '구독형_당해(원)', '구독형_누적(원)', '누적차액_구독빼기구축(원)', '구축형_NPV(원)', '구독형_NPV(원)', '비고'];
+      const lines = [headers.join(',')];
+      for (const r of lastSim.rows) {
+        lines.push([
+          r.year,
+          r.users,
+          Math.round(r.opAnnual),
+          Math.round(r.opCum),
+          Math.round(r.saasAnnual),
+          Math.round(r.saasCum),
+          Math.round(r.saasCum - r.opCum),
+          Math.round(r.opNpv),
+          Math.round(r.saasNpv),
+          r.hwRefreshed ? 'HW교체반영' : '',
+        ].join(','));
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TCO_비교분석_${state.horizon}년.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('연도별 TCO 비교표 CSV 파일이 저장되었습니다.');
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      state.activePreset = key;
+      Object.assign(state, p);
+
+      document.getElementById('selectHorizon').value = String(p.horizon);
+      document.getElementById('inputUsers').value = p.users;
+      document.getElementById('inputUserGrowth').value = p.userGrowth;
+      document.getElementById('inputDiscountRate').value = p.discountRate;
+
+      document.getElementById('opSw').value = fmt(p.opSw);
+      document.getElementById('opHw').value = fmt(p.opHw);
+      document.getElementById('opSi').value = fmt(p.opSi);
+      document.getElementById('opExtraUser').value = fmt(p.opExtraUser);
+      document.getElementById('opMaintPct').value = p.opMaintPct;
+      document.getElementById('opAnnualOps').value = fmt(p.opAnnualOps);
+      document.getElementById('opHwRefreshYr').value = String(p.opHwRefreshYr);
+      document.getElementById('opHwRefreshPct').value = p.opHwRefreshPct;
+
+      document.getElementById('saasSi').value = fmt(p.saasSi);
+      document.getElementById('saasPerUserM').value = fmt(p.saasPerUserM);
+      document.getElementById('saasAnnualBase').value = fmt(p.saasAnnualBase);
+      document.getElementById('saasHikePct').value = p.saasHikePct;
+      document.getElementById('saasFxBuffer').value = p.saasFxBuffer;
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const act = btn.getAttribute('data-preset') === key;
+        btn.className = act
+          ? 'preset-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-brand-600 text-white shadow-sm transition'
+          : 'preset-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+
+      renderAll();
+    }
+
+    function bindCurrency(id, key) {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        const val = parseNum(el.value);
+        el.value = val === 0 ? '0' : fmt(val);
+        state[key] = val;
+        renderAll();
+      });
+    }
+
+    function bindFloat(id, key, minVal = 0, maxVal = 100) {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        const v = parseFloat(el.value);
+        state[key] = isNaN(v) ? 0 : Math.max(minVal, Math.min(maxVal, v));
+        renderAll();
+      });
+    }
+
+    function initEvents() {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.getAttribute('data-preset'));
+          showToast(`'${PRESETS[state.activePreset].name}' 시나리오가 적용되었습니다.`);
+        });
+      });
+
+      document.getElementById('selectHorizon').addEventListener('change', (e) => {
+        state.horizon = parseInt(e.target.value, 10);
+        renderAll();
+      });
+      bindFloat('inputUsers', 'users', 1, 100000);
+      bindFloat('inputUserGrowth', 'userGrowth', 0, 50);
+      bindFloat('inputDiscountRate', 'discountRate', 0, 20);
+
+      bindCurrency('opSw', 'opSw');
+      bindCurrency('opHw', 'opHw');
+      bindCurrency('opSi', 'opSi');
+      bindCurrency('opExtraUser', 'opExtraUser');
+      bindFloat('opMaintPct', 'opMaintPct', 0, 50);
+      bindCurrency('opAnnualOps', 'opAnnualOps');
+      document.getElementById('opHwRefreshYr').addEventListener('change', (e) => {
+        state.opHwRefreshYr = parseInt(e.target.value, 10);
+        renderAll();
+      });
+      bindFloat('opHwRefreshPct', 'opHwRefreshPct', 0, 150);
+
+      bindCurrency('saasSi', 'saasSi');
+      bindCurrency('saasPerUserM', 'saasPerUserM');
+      bindCurrency('saasAnnualBase', 'saasAnnualBase');
+      bindFloat('saasHikePct', 'saasHikePct', 0, 30);
+      bindFloat('saasFxBuffer', 'saasFxBuffer', -15, 30);
+
+      document.querySelectorAll('.chart-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartMode = btn.getAttribute('data-chart-mode');
+          document.querySelectorAll('.chart-tab-btn').forEach(b => {
+            const act = b.getAttribute('data-chart-mode') === state.chartMode;
+            b.className = act
+              ? 'chart-tab-btn px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition'
+              : 'chart-tab-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+          });
+          if (lastSim) renderChart(lastSim);
+        });
+      });
+
+      document.getElementById('btnCopyMemo').addEventListener('click', copyExecutiveMemo);
+      document.getElementById('btnDownloadCsv').addEventListener('click', downloadCsv);
+      document.getElementById('btnReset').addEventListener('click', () => {
+        applyPreset('erp');
+        showToast('기본 ERP 시나리오로 초기화되었습니다.');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) {
+        blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+      }
+      initEvents();
+      applyPreset('erp');
+    });
+  </script>
+</body>
+</html>
