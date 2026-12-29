@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>알파벳 · 파닉스 마스터 (대·소문자 · 4선지 따라쓰기 · 실전 테스트)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+            en: ['Andika', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-en {
+      font-family: 'Andika', 'Inter', sans-serif;
+    }
+    .alpha-card {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .alpha-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -8px rgba(79, 70, 229, 0.22);
+    }
+    .alpha-card:active {
+      transform: scale(0.98);
+    }
+    .blur-hint {
+      filter: blur(6px);
+      user-select: none;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white font-en font-bold text-lg shadow-sm shrink-0">
+          Aa
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">알파벳 · 파닉스 마스터</h1>
+            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              대·소문자 · 파닉스 음가 · 4선지 쓰기
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">영어 알파벳 26자 · 대소문자 짝짓기 · 원어민 발음 · 헷갈리는 글자 특훈 · 기초 단어 읽기</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+        <button id="btnResetProgress" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+          진도 초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+
+    <!-- 1. 대문자 / 소문자 탭 + 진도율 바 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-case="upper" class="case-tab-btn py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-brand-600 text-white shadow-sm flex items-center justify-center gap-2">
+          <span class="font-en text-lg">A</span>
+          <span>대문자 (A~Z)</span>
+          <span id="badgeUpperProg" class="px-2 py-0.5 rounded-full text-[11px] bg-white/20 text-white">0/26</span>
+        </button>
+        <button type="button" data-case="lower" class="case-tab-btn py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center gap-2">
+          <span class="font-en text-lg">a</span>
+          <span>소문자 (a~z)</span>
+          <span id="badgeLowerProg" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-600">0/26</span>
+        </button>
+      </div>
+
+      <!-- 진도율 프로그레스 바 -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="progressLabel" class="font-semibold text-slate-600">대문자 암기 진도율</span>
+          <span id="progressPct" class="font-bold text-brand-600">0% (0 / 26자 완료)</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 2. 학습 / 플래시카드 / 테스트 / 파닉스 단어 서브 탭 -->
+      <nav class="pt-2 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-1.5" aria-label="학습 모드">
+        <button type="button" data-mode="study" class="mode-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-xs">
+          🔤 알파벳·파닉스 학습
+        </button>
+        <button type="button" data-mode="flash" class="mode-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          🃏 플래시카드
+        </button>
+        <button type="button" data-mode="quiz" class="mode-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          ✍️ 실전 테스트
+        </button>
+        <button type="button" data-mode="words" class="mode-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          📖 파닉스 단어 읽기
+        </button>
+      </nav>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MODE 1: 알파벳 · 파닉스 학습 표 -->
+    <!-- ================================================================ -->
+    <section id="panel-study" class="mode-panel space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div id="filterChips" class="flex flex-wrap gap-1.5">
+          <!-- JS 동적 렌더링 -->
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0 text-xs font-semibold text-slate-600">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkHideReading" type="checkbox" class="rounded text-brand-600 focus:ring-brand-500" />
+            <span>발음·단어 가리기</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkAutoSpeak" type="checkbox" checked class="rounded text-brand-600 focus:ring-brand-500" />
+            <span>클릭 시 음성 재생</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 알파벳 카드 그리드 -->
+      <div id="studyGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+        <!-- JS 동적 렌더링 -->
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MODE 2: 플래시카드 -->
+    <!-- ================================================================ -->
+    <section id="panel-flash" class="mode-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-2xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <select id="selectFlashScope" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="all">전체 26자 셔플</option>
+              <option value="unmastered">미암기 글자만 집중</option>
+              <option value="confusing">헷갈리는 글자 특훈 (b/d·p/q 등)</option>
+              <option value="vowels">모음만 집중 (A·E·I·O·U)</option>
+            </select>
+            <button id="btnShuffleFlash" type="button" class="px-3 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+              🔀 다시 섞기
+            </button>
+          </div>
+          <span id="flashCounter" class="text-xs font-bold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-full">1 / 26</span>
+        </div>
+
+        <!-- 카드 본체 -->
+        <div id="flashCardBox" class="cursor-pointer select-none rounded-3xl border-2 border-slate-200 hover:border-brand-300 bg-gradient-to-b from-white to-slate-50/70 p-6 sm:p-8 min-h-[340px] flex flex-col items-center justify-center text-center transition relative">
+          <!-- 앞면 -->
+          <div id="flashFront" class="space-y-4 w-full">
+            <span id="flashTypeTag" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">모음</span>
+            <div id="flashChar" class="font-en font-bold text-8xl sm:text-9xl text-slate-900 leading-none py-2">A</div>
+            <div class="flex items-center justify-center gap-2 pt-2">
+              <button id="btnFlashSpeak" type="button" class="px-4 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">
+                🔊 알파벳 발음
+              </button>
+              <button id="btnFlashPeek" type="button" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+                💡 파닉스 단어 힌트
+              </button>
+            </div>
+            <div id="flashPeekWrap" class="hidden pt-2">
+              <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-amber-200 shadow-xs">
+                <span id="flashPeekEmoji" class="text-3xl">🍎</span>
+                <span id="flashPeekWord" class="font-en font-bold text-lg text-slate-800">Apple</span>
+                <span id="flashPeekKo" class="text-xs text-slate-500">(사과)</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 pt-2">카드를 클릭하거나 스페이스바를 눌러 정답을 확인하세요</p>
+          </div>
+
+          <!-- 뒷면 -->
+          <div id="flashBack" class="hidden space-y-4 w-full animate-pop">
+            <div id="flashBackEmoji" class="text-6xl leading-none">🍎</div>
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-center gap-2.5">
+                <span id="flashBackPair" class="font-en font-bold text-4xl text-slate-900">A a</span>
+                <span id="flashBackName" class="text-2xl font-extrabold text-brand-600">에이</span>
+              </div>
+              <div id="flashBackPhonics" class="inline-block px-3.5 py-1 rounded-full bg-amber-50 text-amber-800 text-sm font-bold border border-amber-200/80">
+                파닉스 음가: 애 [æ]
+              </div>
+            </div>
+            <div class="bg-slate-100 rounded-2xl px-4 py-2.5 inline-flex items-center gap-2 text-xs sm:text-sm">
+              <span id="flashBackWord" class="font-en font-bold text-slate-900">Apple</span>
+              <span id="flashBackWordKo" class="text-slate-600">애플 (사과)</span>
+              <button id="btnFlashSpeakWord" type="button" class="ml-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-brand-600 text-xs font-bold hover:bg-brand-50">
+                🔊 단어 듣기
+              </button>
+            </div>
+            <div id="flashBackExtra" class="text-[11px] text-slate-400">관련 단어: Ant(개미), Alligator(악어)</div>
+          </div>
+        </div>
+
+        <!-- 하단 평가 버튼 -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btnFlashUnsure" type="button" class="py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold transition">
+            😅 헷갈려요 (다시 보기)
+          </button>
+          <button id="btnFlashKnow" type="button" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition">
+            ✅ 외웠어요 (암기 완료)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MODE 3: 실전 테스트 -->
+    <!-- ================================================================ -->
+    <section id="panel-quiz" class="mode-panel hidden space-y-4">
+      <!-- 설정 화면 -->
+      <div id="quizSetupBox" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-2xl mx-auto space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">실전 알파벳 · 파닉스 테스트</h2>
+          <p class="text-xs text-slate-500">대·소문자 짝짓기, 원어민 발음 리스닝, 파닉스 첫 글자 맞추기를 선택해 점검하세요.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="quizScope" class="block text-xs font-bold text-slate-700 mb-1.5">출제 범위</label>
+            <select id="quizScope" class="w-full px-3 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="current">현재 탭 전체 (26자)</option>
+              <option value="unmastered">미암기 글자만 집중</option>
+              <option value="confusing">🔥 헷갈리는 글자 특훈 (b/d·p/q·I/l·m/n 등)</option>
+              <option value="mixed">대·소문자 전체 혼합 (52자)</option>
+            </select>
+          </div>
+          <div>
+            <label for="quizType" class="block text-xs font-bold text-slate-700 mb-1.5">문제 유형</label>
+            <select id="quizType" class="w-full px-3 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="pair">대·소문자 짝짓기 (A ↔ a)</option>
+              <option value="phonics_blank">그림·단어 보고 파닉스 글자 맞추기 (🍎 _pple)</option>
+              <option value="listen">원어민 음성 듣고 문자 맞추기 (리스닝)</option>
+              <option value="char_to_name">문자 보고 알파벳 이름·음가 맞추기</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">문제 수</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-qcount="10" class="qcount-btn py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs">10문제 (빠른 점검)</button>
+              <button type="button" data-qcount="20" class="qcount-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">20문제 (실전)</button>
+              <button type="button" data-qcount="999" class="qcount-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">선택 범위 전체</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnStartQuiz" type="button" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm sm:text-base font-bold shadow-sm transition">
+          테스트 시작하기 →
+        </button>
+      </div>
+
+      <!-- 퀴즈 진행 화면 -->
+      <div id="quizPlayBox" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-2xl mx-auto space-y-5">
+        <div class="flex items-center justify-between text-xs font-bold pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span id="quizProgressText" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">1 / 10</span>
+            <span id="quizStreakBadge" class="hidden px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">🔥 0연속 정답</span>
+          </div>
+          <button id="btnQuitQuiz" type="button" class="text-slate-400 hover:text-slate-700">그만두기 ✕</button>
+        </div>
+
+        <!-- 문제 영역 -->
+        <div class="text-center py-3 space-y-3">
+          <p id="quizPromptLabel" class="text-xs font-semibold text-slate-500">문제를 확인하세요</p>
+          <div id="quizQuestionMain" class="min-h-[120px] flex flex-col items-center justify-center">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 4지선다 버튼 -->
+        <div id="quizOptionsGrid" class="grid grid-cols-2 gap-3">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <!-- 정답 피드백 -->
+        <div id="quizFeedbackBox" class="hidden rounded-2xl border p-4 flex flex-col sm:flex-row items-center gap-4 animate-pop">
+          <div id="fbEmoji" class="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-4xl shrink-0">🍎</div>
+          <div class="flex-1 text-center sm:text-left space-y-1">
+            <div id="fbTitle" class="text-sm font-bold">정답입니다!</div>
+            <div id="fbDetail" class="text-xs text-slate-600"></div>
+          </div>
+          <button id="btnNextQuestion" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shrink-0">
+            다음 문제 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 결과 화면 -->
+      <div id="quizResultBox" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-2xl mx-auto text-center space-y-5 animate-pop">
+        <div class="text-5xl" id="quizResultEmoji">🎉</div>
+        <div class="space-y-1">
+          <h3 class="text-xl font-bold text-slate-900">테스트 완료!</h3>
+          <p id="quizScoreSummary" class="text-sm text-slate-600">10문제 중 9문제 정답 (90점)</p>
+        </div>
+
+        <div id="quizWrongSection" class="hidden text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-3">
+          <div class="text-xs font-bold text-rose-800">틀린 알파벳 복습 노트 (클릭 시 발음 재생)</div>
+          <div id="quizWrongGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+          <button id="btnRetryWrong" type="button" class="hidden px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">
+            틀린 문제만 다시 풀기
+          </button>
+          <button id="btnRetrySame" type="button" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition">
+            같은 설정으로 다시 풀기
+          </button>
+          <button id="btnBackQuizSetup" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            설정으로 돌아가기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MODE 4: 파닉스 기초 단어 읽기 -->
+    <!-- ================================================================ -->
+    <section id="panel-words" class="mode-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">파닉스 기초 단어 읽기 연습 (18선)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">외운 알파벳 소리를 조합해 짧은 영어 단어를 읽어보세요. 카드를 누르면 발음과 음가 분해가 열립니다.</p>
+          </div>
+          <button id="btnToggleAllWords" type="button" class="px-3 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl self-start sm:self-auto">
+            정답 모두 보기 / 숨기기
+          </button>
+        </div>
+        <div id="phonicsWordGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·학습 도구 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">히라가나·가타카나 연상 마스터, 무설치 실용 웹 도구, IT·AI 자동화 팁을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 상세 학습 + 영어 4선지 노트 따라쓰기 모달 -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-pop">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="modalTypeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-50 text-brand-700">모음</span>
+          <span class="text-xs font-semibold text-slate-500">상세 학습 & 4선지 따라 쓰기</span>
+        </div>
+        <button id="btnCloseModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <div id="modalEmojiBox" class="w-28 h-28 rounded-2xl border-2 border-slate-200 bg-slate-50 flex flex-col items-center justify-center shrink-0">
+            <span id="modalEmoji" class="text-5xl">🍎</span>
+            <span id="modalEmojiWord" class="font-en font-bold text-xs text-slate-700 mt-1">Apple</span>
+          </div>
+          <div class="flex-1 text-center sm:text-left space-y-2">
+            <div class="flex items-baseline justify-center sm:justify-start gap-2.5">
+              <span id="modalPair" class="font-en font-bold text-4xl text-slate-900">A a</span>
+              <span id="modalNameKo" class="text-2xl font-extrabold text-brand-600">에이</span>
+            </div>
+            <div id="modalPhonics" class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
+              파닉스 음가: 애 [æ]
+            </div>
+            <div id="modalExtra" class="text-xs text-slate-600">대표 단어: Apple (사과) · Ant(개미)</div>
+            <div class="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-1">
+              <button id="btnModalSpeakLetter" type="button" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+                🔊 알파벳
+              </button>
+              <button id="btnModalSpeakWord" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-brand-700 text-xs font-bold transition">
+                🔊 단어 듣기
+              </button>
+              <button id="btnModalMaster" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 text-xs font-bold transition">
+                ☐ 암기 체크
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 영어 4선지 노트 손글씨 캔버스 -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-700">✍️ 영어 4선지 노트 따라 쓰기 (마우스·터치)</span>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer">
+                <input id="chkCanvasGuide" type="checkbox" checked class="rounded text-brand-600" />
+                <span>글자 가이드</span>
+              </label>
+              <button id="btnClearCanvas" type="button" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-slate-100">
+                지우기
+              </button>
+            </div>
+          </div>
+          <!-- 4선지 컨테이너 (높이 160px 고정, 4선 정확 배치) -->
+          <div class="relative w-full h-40 bg-white rounded-xl border border-slate-200 overflow-hidden select-none">
+            <!-- 4선지 가이드라인 (Top 20%, Mid-dashed 47%, Baseline red 74%, Descender 92%) -->
+            <div class="absolute inset-x-0 pointer-events-none" style="top: 20%; border-top: 1.5px solid #cbd5e1;"></div>
+            <div class="absolute inset-x-0 pointer-events-none" style="top: 47%; border-top: 1.5px dashed #93c5fd;"></div>
+            <div class="absolute inset-x-0 pointer-events-none" style="top: 74%; border-top: 2px solid #fca5a5;"></div>
+            <div class="absolute inset-x-0 pointer-events-none" style="top: 92%; border-top: 1.5px solid #cbd5e1;"></div>
+            <!-- 글자 가이드 (기준선에 맞춰 정렬) -->
+            <div id="canvasGuideChar" class="absolute inset-0 flex items-center justify-center pointer-events-none font-en font-bold text-slate-200/85" style="font-size: 98px; line-height: 1; padding-bottom: 12px;">
+              A a
+            </div>
+            <canvas id="drawCanvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+          </div>
+          <p class="text-[10px] text-slate-400 text-right">빨간 실선이 기본 기준선(Baseline)입니다. g, j, p, q, y는 아래로 내려 써 보세요.</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <button id="btnModalPrev" type="button" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700">
+          ← 이전 글자
+        </button>
+        <button id="btnModalNext" type="button" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700">
+          다음 글자 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    음성 재생은 브라우저 내장 영어 TTS(Web Speech API · en-US)를 사용합니다. 암기 진도는 현재 기기 브라우저에 자동 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    // =========================================================
+    // [배포 설정] 워크스마트 랩 네이버 블로그 주소
+    // =========================================================
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+
+    const ALPHABET_DATA = [
+  {
+    "upper": "A",
+    "lower": "a",
+    "nameKo": "에이",
+    "phonics": "애 [æ]",
+    "word": "Apple",
+    "wordKo": "사과",
+    "wordRead": "애플",
+    "emoji": "🍎",
+    "vowel": true,
+    "confusing": false,
+    "extra": "Ant(개미), Alligator(악어)"
+  },
+  {
+    "upper": "B",
+    "lower": "b",
+    "nameKo": "비",
+    "phonics": "브 [b]",
+    "word": "Bear",
+    "wordKo": "곰",
+    "wordRead": "베어",
+    "emoji": "🐻",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Ball(공), Banana(바나나)"
+  },
+  {
+    "upper": "C",
+    "lower": "c",
+    "nameKo": "씨",
+    "phonics": "크 [k]",
+    "word": "Cat",
+    "wordKo": "고양이",
+    "wordRead": "캣",
+    "emoji": "🐱",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Cake(케이크), Car(자동차)"
+  },
+  {
+    "upper": "D",
+    "lower": "d",
+    "nameKo": "디",
+    "phonics": "드 [d]",
+    "word": "Dog",
+    "wordKo": "강아지",
+    "wordRead": "도그",
+    "emoji": "🐶",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Duck(오리), Drum(드럼)"
+  },
+  {
+    "upper": "E",
+    "lower": "e",
+    "nameKo": "이",
+    "phonics": "에 [e]",
+    "word": "Egg",
+    "wordKo": "달걀",
+    "wordRead": "에그",
+    "emoji": "🥚",
+    "vowel": true,
+    "confusing": false,
+    "extra": "Elephant(코끼리), Ear(귀)"
+  },
+  {
+    "upper": "F",
+    "lower": "f",
+    "nameKo": "에프",
+    "phonics": "프 [f]",
+    "word": "Fish",
+    "wordKo": "물고기",
+    "wordRead": "피쉬",
+    "emoji": "🐟",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Frog(개구리), Flower(꽃)"
+  },
+  {
+    "upper": "G",
+    "lower": "g",
+    "nameKo": "지",
+    "phonics": "그 [g]",
+    "word": "Grape",
+    "wordKo": "포도",
+    "wordRead": "그레이프",
+    "emoji": "🍇",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Goat(염소), Gift(선물)"
+  },
+  {
+    "upper": "H",
+    "lower": "h",
+    "nameKo": "에이치",
+    "phonics": "흐 [h]",
+    "word": "Hat",
+    "wordKo": "모자",
+    "wordRead": "햇",
+    "emoji": "👒",
+    "vowel": false,
+    "confusing": true,
+    "extra": "House(집), Horse(말)"
+  },
+  {
+    "upper": "I",
+    "lower": "i",
+    "nameKo": "아이",
+    "phonics": "이 [ɪ]",
+    "word": "Igloo",
+    "wordKo": "이글루",
+    "wordRead": "이글루",
+    "emoji": "🧊",
+    "vowel": true,
+    "confusing": true,
+    "extra": "Ice(얼음), Insect(곤충)"
+  },
+  {
+    "upper": "J",
+    "lower": "j",
+    "nameKo": "제이",
+    "phonics": "즈/쥐 [dʒ]",
+    "word": "Juice",
+    "wordKo": "주스",
+    "wordRead": "주스",
+    "emoji": "🧃",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Jam(잼), Jet(제트기)"
+  },
+  {
+    "upper": "K",
+    "lower": "k",
+    "nameKo": "케이",
+    "phonics": "크 [k]",
+    "word": "King",
+    "wordKo": "왕",
+    "wordRead": "킹",
+    "emoji": "👑",
+    "vowel": false,
+    "confusing": false,
+    "extra": "Kite(연), Key(열쇠)"
+  },
+  {
+    "upper": "L",
+    "lower": "l",
+    "nameKo": "엘",
+    "phonics": "을/르 [l]",
+    "word": "Lion",
+    "wordKo": "사자",
+    "wordRead": "라이언",
+    "emoji": "🦁",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Lemon(레몬), Leaf(나뭇잎)"
+  },
+  {
+    "upper": "M",
+    "lower": "m",
+    "nameKo": "엠",
+    "phonics": "므 [m]",
+    "word": "Milk",
+    "wordKo": "우유",
+    "wordRead": "밀크",
+    "emoji": "🥛",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Moon(달), Monkey(원숭이)"
+  },
+  {
+    "upper": "N",
+    "lower": "n",
+    "nameKo": "엔",
+    "phonics": "느 [n]",
+    "word": "Nut",
+    "wordKo": "견과류",
+    "wordRead": "넛",
+    "emoji": "🥜",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Nest(둥지), Nose(코)"
+  },
+  {
+    "upper": "O",
+    "lower": "o",
+    "nameKo": "오",
+    "phonics": "오/아 [ɒ]",
+    "word": "Orange",
+    "wordKo": "오렌지",
+    "wordRead": "오렌지",
+    "emoji": "🍊",
+    "vowel": true,
+    "confusing": true,
+    "extra": "Octopus(문어), Owl(부엉이)"
+  },
+  {
+    "upper": "P",
+    "lower": "p",
+    "nameKo": "피",
+    "phonics": "프 [p]",
+    "word": "Pig",
+    "wordKo": "돼지",
+    "wordRead": "피그",
+    "emoji": "🐷",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Pizza(피자), Pencil(연필)"
+  },
+  {
+    "upper": "Q",
+    "lower": "q",
+    "nameKo": "큐",
+    "phonics": "쿠/쿼 [kw]",
+    "word": "Queen",
+    "wordKo": "여왕",
+    "wordRead": "퀸",
+    "emoji": "👸",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Quiz(퀴즈), Quilt(이불)"
+  },
+  {
+    "upper": "R",
+    "lower": "r",
+    "nameKo": "알",
+    "phonics": "르 [r]",
+    "word": "Rabbit",
+    "wordKo": "토끼",
+    "wordRead": "래빗",
+    "emoji": "🐰",
+    "vowel": false,
+    "confusing": false,
+    "extra": "Rain(비), Robot(로봇)"
+  },
+  {
+    "upper": "S",
+    "lower": "s",
+    "nameKo": "에스",
+    "phonics": "스 [s]",
+    "word": "Sun",
+    "wordKo": "태양",
+    "wordRead": "선",
+    "emoji": "☀️",
+    "vowel": false,
+    "confusing": false,
+    "extra": "Star(별), Snake(뱀)"
+  },
+  {
+    "upper": "T",
+    "lower": "t",
+    "nameKo": "티",
+    "phonics": "트 [t]",
+    "word": "Tiger",
+    "wordKo": "호랑이",
+    "wordRead": "타이거",
+    "emoji": "🐯",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Tree(나무), Train(기차)"
+  },
+  {
+    "upper": "U",
+    "lower": "u",
+    "nameKo": "유",
+    "phonics": "어 [ʌ]",
+    "word": "Umbrella",
+    "wordKo": "우산",
+    "wordRead": "엄브렐라",
+    "emoji": "☂️",
+    "vowel": true,
+    "confusing": true,
+    "extra": "Up(위), Uncle(삼촌)"
+  },
+  {
+    "upper": "V",
+    "lower": "v",
+    "nameKo": "브이",
+    "phonics": "브 [v]",
+    "word": "Violin",
+    "wordKo": "바이올린",
+    "wordRead": "바이올린",
+    "emoji": "🎻",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Van(승합차), Vase(꽃병)"
+  },
+  {
+    "upper": "W",
+    "lower": "w",
+    "nameKo": "더블유",
+    "phonics": "우/워 [w]",
+    "word": "Whale",
+    "wordKo": "고래",
+    "wordRead": "웨일",
+    "emoji": "🐳",
+    "vowel": false,
+    "confusing": true,
+    "extra": "Water(물), Watch(시계)"
+  },
+  {
+    "upper": "X",
+    "lower": "x",
+    "nameKo": "엑스",
+    "phonics": "크스 [ks]",
+    "word": "Box",
+    "wordKo": "상자 (끝소리)",
+    "wordRead": "박스",
+    "emoji": "📦",
+    "vowel": false,
+    "confusing": false,
+    "extra": "Fox(여우), Xylophone(실로폰)"
+  },
+  {
+    "upper": "Y",
+    "lower": "y",
+    "nameKo": "와이",
+    "phonics": "이/여 [j]",
+    "word": "Yogurt",
+    "wordKo": "요거트",
+    "wordRead": "요거트",
+    "emoji": "🥛",
+    "vowel": false,
+    "confusing": false,
+    "extra": "Yellow(노랑), Yacht(요트)"
+  },
+  {
+    "upper": "Z",
+    "lower": "z",
+    "nameKo": "지/제트",
+    "phonics": "즈 [z]",
+    "word": "Zebra",
+    "wordKo": "얼룩말",
+    "wordRead": "지브라",
+    "emoji": "🦓",
+    "vowel": false,
+    "confusing": false,
+    "extra": "Zoo(동물원), Zipper(지퍼)"
+  }
+];
+
+    // 파닉스 기초 단어 읽기 (초등·입문 CVC 및 단음절 단어 18선)
+    const PHONICS_WORDS = [
+      { en: 'cat', split: 'c · a · t', ko: '캣', meaning: '고양이', emoji: '🐱', tag: '동물' },
+      { en: 'dog', split: 'd · o · g', ko: '도그', meaning: '강아지', emoji: '🐶', tag: '동물' },
+      { en: 'pig', split: 'p · i · g', ko: '피그', meaning: '돼지', emoji: '🐷', tag: '동물' },
+      { en: 'fox', split: 'f · o · x', ko: '폭스', meaning: '여우', emoji: '🦊', tag: '동물' },
+      { en: 'bug', split: 'b · u · g', ko: '버그', meaning: '벌레', emoji: '🐞', tag: '자연' },
+      { en: 'sun', split: 's · u · n', ko: '선', meaning: '태양', emoji: '☀️', tag: '자연' },
+      { en: 'bed', split: 'b · e · d', ko: '베드', meaning: '침대', emoji: '🛏️', tag: '생활' },
+      { en: 'hat', split: 'h · a · t', ko: '햇', meaning: '모자', emoji: '👒', tag: '생활' },
+      { en: 'cup', split: 'c · u · p', ko: '컵', meaning: '컵', emoji: '☕', tag: '생활' },
+      { en: 'box', split: 'b · o · x', ko: '박스', meaning: '상자', emoji: '📦', tag: '사물' },
+      { en: 'pen', split: 'p · e · n', ko: '펜', meaning: '펜', emoji: '🖊️', tag: '학용품' },
+      { en: 'bag', split: 'b · a · g', ko: '백', meaning: '가방', emoji: '🎒', tag: '학용품' },
+      { en: 'bus', split: 'b · u · s', ko: '버스', meaning: '버스', emoji: '🚌', tag: '교통' },
+      { en: 'car', split: 'c · a · r', ko: '카', meaning: '자동차', emoji: '🚗', tag: '교통' },
+      { en: 'map', split: 'm · a · p', ko: '맵', meaning: '지도', emoji: '🗺️', tag: '여행' },
+      { en: 'egg', split: 'e · g · g', ko: '에그', meaning: '달걀', emoji: '🥚', tag: '음식' },
+      { en: 'jam', split: 'j · a · m', ko: '잼', meaning: '잼', emoji: '🍓', tag: '음식' },
+      { en: 'red', split: 'r · e · d', ko: '레드', meaning: '빨간색', emoji: '🔴', tag: '색깔' },
+    ];
+
+    const state = {
+      letterCase: 'upper',     // 'upper' | 'lower'
+      mode: 'study',           // 'study' | 'flash' | 'quiz' | 'words'
+      filter: 'all',           // 'all' | 'unmastered' | 'vowel' | 'consonant' | 'confusing'
+      hideReading: false,
+      autoSpeak: true,
+      mastered: new Set(),     // stores 'U:A', 'L:a' etc.
+      modalIdx: 0,
+      // Flashcard
+      flashDeck: [],
+      flashIdx: 0,
+      flashFlipped: false,
+      // Quiz
+      quizCount: 10,
+      quizQuestions: [],       // array of { item, caseMode: 'upper' | 'lower' }
+      quizIdx: 0,
+      quizScore: 0,
+      quizStreak: 0,
+      quizWrongs: [],
+      quizAnswered: false,
+      // Words
+      wordsRevealAll: false,
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 2100);
+    }
+
+    function mKey(item, cMode = state.letterCase) {
+      return cMode === 'upper' ? `U:${item.upper}` : `L:${item.lower}`;
+    }
+
+    function dispChar(item, cMode = state.letterCase) {
+      return cMode === 'upper' ? item.upper : item.lower;
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('alphabet_master_progress_v1', JSON.stringify(Array.from(state.mastered)));
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem('alphabet_master_progress_v1');
+        if (raw) state.mastered = new Set(JSON.parse(raw));
+      } catch (e) {}
+    }
+
+    function speakEn(text, rate = 0.85) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = rate;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ==================== 진도율 갱신 ====================
+    function updateProgressUI() {
+      const uCount = ALPHABET_DATA.filter(x => state.mastered.has(`U:${x.upper}`)).length;
+      const lCount = ALPHABET_DATA.filter(x => state.mastered.has(`L:${x.lower}`)).length;
+      document.getElementById('badgeUpperProg').textContent = `${uCount}/26`;
+      document.getElementById('badgeLowerProg').textContent = `${lCount}/26`;
+
+      const curCount = state.letterCase === 'upper' ? uCount : lCount;
+      const pct = Math.round((curCount / 26) * 100);
+      document.getElementById('progressLabel').textContent = `${state.letterCase === 'upper' ? '대문자 (A~Z)' : '소문자 (a~z)'} 암기 진도율`;
+      document.getElementById('progressPct').textContent = `${pct}% (${curCount} / 26자 완료)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    // ==================== MODE 1: 알파벳 · 파닉스 학습 ====================
+    function renderFilters() {
+      const chips = [
+        { id: 'all', label: '전체 26자' },
+        { id: 'unmastered', label: '미암기만' },
+        { id: 'vowel', label: '모음 (A·E·I·O·U)' },
+        { id: 'consonant', label: '자음 (21자)' },
+        { id: 'confusing', label: '헷갈리는 글자 (b/d·p/q 등)' },
+      ];
+      document.getElementById('filterChips').innerHTML = chips.map(c => {
+        const act = state.filter === c.id;
+        return `
+          <button type="button" data-filter="${c.id}"
+            class="px-3 py-1 rounded-full text-xs font-bold transition ${
+              act ? 'bg-brand-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            ${c.label}
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.getAttribute('data-filter');
+          renderStudy();
+        });
+      });
+    }
+
+    function renderStudy() {
+      renderFilters();
+      let list = ALPHABET_DATA;
+      if (state.filter === 'unmastered') list = list.filter(x => !state.mastered.has(mKey(x)));
+      else if (state.filter === 'vowel') list = list.filter(x => x.vowel);
+      else if (state.filter === 'consonant') list = list.filter(x => !x.vowel);
+      else if (state.filter === 'confusing') list = list.filter(x => x.confusing);
+
+      const grid = document.getElementById('studyGrid');
+      if (!list.length) {
+        grid.className = 'grid grid-cols-1';
+        grid.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm font-semibold text-emerald-700">🎉 선택한 범위의 모든 알파벳을 암기 완료했습니다!</div>`;
+        return;
+      }
+
+      grid.className = 'grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3.5';
+      const blurCls = state.hideReading ? 'blur-hint' : '';
+
+      grid.innerHTML = list.map(item => {
+        const key = mKey(item);
+        const done = state.mastered.has(key);
+        const ch = dispChar(item);
+        const pairCh = state.letterCase === 'upper' ? item.lower : item.upper;
+        return `
+          <div data-open-letter="${item.upper}"
+            class="alpha-card cursor-pointer bg-white rounded-2xl border-2 ${done ? 'border-emerald-300 bg-emerald-50/20' : item.vowel ? 'border-indigo-200 bg-indigo-50/10' : 'border-slate-200'} p-3 flex flex-col items-center text-center relative">
+            <button type="button" data-toggle-master="${item.upper}" title="암기 완료 토글"
+              class="absolute top-2 right-2 w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center transition ${
+                done ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+              }">
+              ${done ? '✓' : '○'}
+            </button>
+            ${item.vowel ? '<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[9px] font-bold">모음</span>' : ''}
+            <div class="font-en font-bold text-5xl sm:text-6xl text-slate-900 leading-none mt-3 mb-1">
+              ${ch}<span class="text-xl text-slate-300 ml-1">${pairCh}</span>
+            </div>
+            <div class="flex items-center justify-center gap-1.5 mt-1 ${blurCls}">
+              <span class="text-sm font-extrabold text-brand-600">${item.nameKo}</span>
+              <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md">${item.phonics.split(' ')[0]}</span>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-100 w-full flex items-center justify-center gap-1 text-xs text-slate-600 ${blurCls}">
+              <span class="text-base">${item.emoji}</span>
+              <span class="font-en font-bold text-slate-800">${item.word}</span>
+              <span class="text-[11px] text-slate-400">${item.wordKo.split(' ')[0]}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-open-letter]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-toggle-master]')) return;
+          const up = card.getAttribute('data-open-letter');
+          const idx = ALPHABET_DATA.findIndex(x => x.upper === up);
+          if (idx >= 0) {
+            if (state.autoSpeak) speakEn(ALPHABET_DATA[idx].lower, 0.8);
+            openDetailModal(idx);
+          }
+        });
+      });
+
+      grid.querySelectorAll('[data-toggle-master]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const up = btn.getAttribute('data-toggle-master');
+          const item = ALPHABET_DATA.find(x => x.upper === up);
+          if (!item) return;
+          const key = mKey(item);
+          if (state.mastered.has(key)) state.mastered.delete(key);
+          else state.mastered.add(key);
+          saveProgress();
+          updateProgressUI();
+          renderStudy();
+        });
+      });
+    }
+
+    // ==================== 상세 모달 & 4선지 캔버스 ====================
+    let isDrawing = false;
+    let canvasCtx = null;
+
+    function setupCanvas() {
+      const canvas = document.getElementById('drawCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(260, rect.width);
+      canvas.height = Math.max(150, rect.height);
+      canvasCtx = canvas.getContext('2d');
+      canvasCtx.lineWidth = 5.5;
+      canvasCtx.lineCap = 'round';
+      canvasCtx.lineJoin = 'round';
+      canvasCtx.strokeStyle = '#1e293b';
+    }
+
+    function clearCanvas() {
+      const canvas = document.getElementById('drawCanvas');
+      if (canvasCtx) canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function openDetailModal(idx) {
+      state.modalIdx = (idx + ALPHABET_DATA.length) % ALPHABET_DATA.length;
+      const item = ALPHABET_DATA[state.modalIdx];
+      const done = state.mastered.has(mKey(item));
+
+      document.getElementById('modalTypeBadge').textContent = item.vowel ? '모음 (Vowel)' : '자음 (Consonant)';
+      document.getElementById('modalEmoji').textContent = item.emoji;
+      document.getElementById('modalEmojiWord').textContent = item.word;
+      document.getElementById('modalPair').textContent = `${item.upper} ${item.lower}`;
+      document.getElementById('modalNameKo').textContent = item.nameKo;
+      document.getElementById('modalPhonics').textContent = `파닉스 음가: ${item.phonics}`;
+      document.getElementById('modalExtra').textContent = `${item.word} (${item.wordKo}) · ${item.extra}`;
+      document.getElementById('canvasGuideChar').textContent = `${item.upper} ${item.lower}`;
+
+      const mBtn = document.getElementById('btnModalMaster');
+      mBtn.textContent = done ? '✓ 암기 완료됨' : '☐ 암기 체크';
+      mBtn.className = done
+        ? 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition'
+        : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 text-xs font-bold transition';
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      setTimeout(() => {
+        setupCanvas();
+        clearCanvas();
+      }, 30);
+    }
+
+    // ==================== MODE 2: 플래시카드 ====================
+    function buildFlashDeck() {
+      const scope = document.getElementById('selectFlashScope').value;
+      let pool = ALPHABET_DATA;
+      if (scope === 'unmastered') {
+        pool = ALPHABET_DATA.filter(x => !state.mastered.has(mKey(x)));
+        if (!pool.length) {
+          showToast('미암기 글자가 없어 전체 26자로 시작합니다.');
+          pool = ALPHABET_DATA;
+        }
+      } else if (scope === 'confusing') {
+        pool = ALPHABET_DATA.filter(x => x.confusing);
+      } else if (scope === 'vowels') {
+        pool = ALPHABET_DATA.filter(x => x.vowel);
+      }
+      state.flashDeck = shuffle(pool);
+      state.flashIdx = 0;
+      state.flashFlipped = false;
+      renderFlashCard();
+    }
+
+    function renderFlashCard() {
+      if (!state.flashDeck.length) return;
+      const item = state.flashDeck[state.flashIdx];
+      document.getElementById('flashCounter').textContent = `${state.flashIdx + 1} / ${state.flashDeck.length}`;
+      document.getElementById('flashTypeTag').textContent = item.vowel ? '모음 (Vowel)' : '자음 (Consonant)';
+      document.getElementById('flashChar').textContent = dispChar(item);
+
+      document.getElementById('flashPeekEmoji').textContent = item.emoji;
+      document.getElementById('flashPeekWord').textContent = item.word;
+      document.getElementById('flashPeekKo').textContent = `(${item.wordKo})`;
+      document.getElementById('flashPeekWrap').classList.add('hidden');
+
+      document.getElementById('flashBackEmoji').textContent = item.emoji;
+      document.getElementById('flashBackPair').textContent = `${item.upper} ${item.lower}`;
+      document.getElementById('flashBackName').textContent = item.nameKo;
+      document.getElementById('flashBackPhonics').textContent = `파닉스 음가: ${item.phonics}`;
+      document.getElementById('flashBackWord').textContent = item.word;
+      document.getElementById('flashBackWordKo').textContent = `${item.wordRead} (${item.wordKo})`;
+      document.getElementById('flashBackExtra').textContent = `관련 단어: ${item.extra}`;
+
+      document.getElementById('flashFront').classList.toggle('hidden', state.flashFlipped);
+      document.getElementById('flashBack').classList.toggle('hidden', !state.flashFlipped);
+    }
+
+    function nextFlashCard(markMastered) {
+      if (!state.flashDeck.length) return;
+      const item = state.flashDeck[state.flashIdx];
+      if (markMastered) {
+        state.mastered.add(mKey(item));
+        saveProgress();
+        updateProgressUI();
+      }
+      state.flashFlipped = false;
+      if (state.flashIdx + 1 >= state.flashDeck.length) {
+        showToast('한 바퀴를 모두 돌았습니다! 카드를 다시 섞습니다.');
+        buildFlashDeck();
+      } else {
+        state.flashIdx++;
+        renderFlashCard();
+      }
+    }
+
+    // ==================== MODE 3: 실전 테스트 ====================
+    function startQuiz(customQuestions = null) {
+      const scope = document.getElementById('quizScope').value;
+      let pool = customQuestions;
+
+      if (!pool) {
+        if (scope === 'mixed') {
+          pool = [
+            ...ALPHABET_DATA.map(item => ({ item, caseMode: 'upper' })),
+            ...ALPHABET_DATA.map(item => ({ item, caseMode: 'lower' })),
+          ];
+        } else if (scope === 'unmastered') {
+          const filtered = ALPHABET_DATA.filter(x => !state.mastered.has(mKey(x)));
+          const base = filtered.length >= 4 ? filtered : ALPHABET_DATA;
+          if (filtered.length < 4) showToast('미암기 글자가 4개 미만이라 전체 26자로 출제합니다.');
+          pool = base.map(item => ({ item, caseMode: state.letterCase }));
+        } else if (scope === 'confusing') {
+          pool = ALPHABET_DATA.filter(x => x.confusing).map(item => ({ item, caseMode: state.letterCase }));
+        } else {
+          pool = ALPHABET_DATA.map(item => ({ item, caseMode: state.letterCase }));
+        }
+      }
+
+      const shuffled = shuffle(pool);
+      const count = customQuestions ? shuffled.length : Math.min(state.quizCount, shuffled.length);
+      state.quizQuestions = shuffled.slice(0, count);
+      state.quizIdx = 0;
+      state.quizScore = 0;
+      state.quizStreak = 0;
+      state.quizWrongs = [];
+
+      document.getElementById('quizSetupBox').classList.add('hidden');
+      document.getElementById('quizResultBox').classList.add('hidden');
+      document.getElementById('quizPlayBox').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function maskWordForPhonics(word, targetUpper) {
+      const up = word.toUpperCase();
+      const idx = up.startsWith(targetUpper) ? 0 : up.lastIndexOf(targetUpper);
+      if (idx < 0) return word;
+      return word.slice(0, idx) + '_' + word.slice(idx + 1);
+    }
+
+    function renderQuizQuestion() {
+      const qObj = state.quizQuestions[state.quizIdx];
+      const q = qObj.item;
+      const cMode = qObj.caseMode;
+      const qType = document.getElementById('quizType').value;
+      state.quizAnswered = false;
+
+      document.getElementById('quizProgressText').textContent = `${state.quizIdx + 1} / ${state.quizQuestions.length}`;
+      const sBadge = document.getElementById('quizStreakBadge');
+      sBadge.classList.toggle('hidden', state.quizStreak < 2);
+      sBadge.textContent = `🔥 ${state.quizStreak}연속 정답`;
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+
+      const mainBox = document.getElementById('quizQuestionMain');
+      const promptLbl = document.getElementById('quizPromptLabel');
+
+      // 오답 보기 3개 (헷갈리는 글자 특훈 시 혼동하기 쉬운 보기 우선 포함)
+      const distractors = shuffle(ALPHABET_DATA.filter(x => x.upper !== q.upper)).slice(0, 3);
+      const options = shuffle([q, ...distractors]);
+
+      if (qType === 'pair') {
+        const askUpper = cMode === 'upper';
+        promptLbl.textContent = askUpper
+          ? '이 대문자와 짝이 되는 소문자를 고르세요'
+          : '이 소문자와 짝이 되는 대문자를 고르세요';
+        mainBox.innerHTML = `<div class="font-en font-bold text-8xl text-slate-900 leading-none">${askUpper ? q.upper : q.lower}</div>`;
+
+        renderQuizOptions(options, opt => `<span class="font-en font-bold text-4xl text-slate-900">${askUpper ? opt.lower : opt.upper}</span>`, qObj);
+      } else if (qType === 'phonics_blank') {
+        const masked = maskWordForPhonics(q.word, q.upper);
+        const isEnd = !q.word.toUpperCase().startsWith(q.upper);
+        promptLbl.textContent = isEnd
+          ? '그림과 발음을 보고 빈칸(끝소리)에 들어갈 알파벳을 고르세요'
+          : '그림과 발음을 보고 빈칸(첫 글자)에 들어갈 알파벳을 고르세요';
+        mainBox.innerHTML = `
+          <div class="text-5xl mb-2">${q.emoji}</div>
+          <div class="font-en font-bold text-4xl text-slate-900 tracking-wider">${masked}</div>
+          <div class="text-xs text-slate-500 mt-1">${q.wordKo} (${q.wordRead})</div>
+          <button type="button" id="btnQuizSpeakWord" class="mt-2.5 px-3.5 py-1 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold">
+            🔊 단어 발음 듣기
+          </button>
+        `;
+        document.getElementById('btnQuizSpeakWord').addEventListener('click', () => speakEn(q.word, 0.85));
+        speakEn(q.word, 0.85);
+
+        renderQuizOptions(options, opt => `<span class="font-en font-bold text-3xl text-slate-900">${dispChar(opt, cMode)}</span>`, qObj);
+      } else if (qType === 'listen') {
+        promptLbl.textContent = '원어민 발음을 듣고 알맞은 알파벳을 고르세요';
+        mainBox.innerHTML = `
+          <button type="button" id="btnQuizSpeakAgain" class="w-24 h-24 rounded-full bg-brand-50 hover:bg-brand-100 border-2 border-brand-200 text-4xl flex items-center justify-center transition shadow-xs">
+            🔊
+          </button>
+          <p class="text-xs text-slate-500 mt-2.5">스피커 버튼을 눌러 발음을 다시 들을 수 있어요</p>
+        `;
+        document.getElementById('btnQuizSpeakAgain').addEventListener('click', () => speakEn(q.lower, 0.8));
+        speakEn(q.lower, 0.8);
+
+        renderQuizOptions(options, opt => `<span class="font-en font-bold text-4xl text-slate-900">${dispChar(opt, cMode)}</span>`, qObj);
+      } else {
+        promptLbl.textContent = '이 알파벳의 이름과 파닉스 음가를 고르세요';
+        mainBox.innerHTML = `<div class="font-en font-bold text-8xl text-slate-900 leading-none">${dispChar(q, cMode)}</div>`;
+
+        renderQuizOptions(options, opt => `
+          <span class="text-xl font-extrabold text-slate-900">${opt.nameKo}</span>
+          <span class="text-xs font-semibold text-amber-700 mt-0.5">${opt.phonics}</span>
+        `, qObj);
+      }
+    }
+
+    function renderQuizOptions(options, labelBuilder, qObj) {
+      const optGrid = document.getElementById('quizOptionsGrid');
+      optGrid.innerHTML = options.map(opt => `
+        <button type="button" data-opt-upper="${opt.upper}"
+          class="quiz-opt-btn py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/40 transition flex flex-col items-center justify-center">
+          ${labelBuilder(opt)}
+        </button>
+      `).join('');
+
+      optGrid.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleQuizAnswer(btn, qObj));
+      });
+    }
+
+    function handleQuizAnswer(clickedBtn, qObj) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      const q = qObj.item;
+      const chosen = clickedBtn.getAttribute('data-opt-upper');
+      const isCorrect = chosen === q.upper;
+
+      speakEn(`${q.lower}, ${q.word}`, 0.85);
+
+      document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        const c = btn.getAttribute('data-opt-upper');
+        btn.disabled = true;
+        if (c === q.upper) {
+          btn.className = 'quiz-opt-btn py-4 px-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex flex-col items-center justify-center';
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.className = 'quiz-opt-btn py-4 px-4 rounded-2xl border-2 border-rose-500 bg-rose-50 flex flex-col items-center justify-center';
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      const fbBox = document.getElementById('quizFeedbackBox');
+      fbBox.classList.remove('hidden');
+      document.getElementById('fbEmoji').textContent = q.emoji;
+      document.getElementById('fbDetail').textContent = `${q.upper} ${q.lower} = ${q.nameKo} · 파닉스 ${q.phonics} · ${q.word} (${q.wordKo})`;
+
+      if (isCorrect) {
+        state.quizScore++;
+        state.quizStreak++;
+        fbBox.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 flex flex-col sm:flex-row items-center gap-4 animate-pop';
+        document.getElementById('fbTitle').textContent = '✅ 정답입니다!';
+        document.getElementById('fbTitle').className = 'text-sm font-bold text-emerald-700';
+      } else {
+        state.quizStreak = 0;
+        state.quizWrongs.push(qObj);
+        fbBox.className = 'rounded-2xl border border-rose-200 bg-rose-50/60 p-4 flex flex-col sm:flex-row items-center gap-4 animate-pop';
+        document.getElementById('fbTitle').textContent = '❌ 아쉽네요! 대·소문자 짝과 대표 단어를 다시 기억해 두세요.';
+        document.getElementById('fbTitle').className = 'text-sm font-bold text-rose-700';
+      }
+    }
+
+    function showQuizResult() {
+      document.getElementById('quizPlayBox').classList.add('hidden');
+      document.getElementById('quizResultBox').classList.remove('hidden');
+
+      const total = state.quizQuestions.length;
+      const pct = Math.round((state.quizScore / total) * 100);
+      document.getElementById('quizResultEmoji').textContent = pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : '💪';
+      document.getElementById('quizScoreSummary').textContent = `${total}문제 중 ${state.quizScore}문제 정답 (${pct}점)`;
+
+      const wrongSec = document.getElementById('quizWrongSection');
+      const retryWrongBtn = document.getElementById('btnRetryWrong');
+
+      if (state.quizWrongs.length > 0) {
+        wrongSec.classList.remove('hidden');
+        retryWrongBtn.classList.remove('hidden');
+        document.getElementById('quizWrongGrid').innerHTML = state.quizWrongs.map(w => `
+          <button type="button" data-wrong-speak="${w.item.lower}, ${w.item.word}"
+            class="bg-white rounded-xl border border-rose-200 p-2.5 flex items-center gap-2.5 hover:bg-rose-50 transition text-left">
+            <span class="text-2xl shrink-0">${w.item.emoji}</span>
+            <div class="min-w-0">
+              <div class="font-en font-bold text-base text-slate-900">${w.item.upper} ${w.item.lower} <span class="text-brand-600 font-sans text-xs">${w.item.nameKo}</span></div>
+              <div class="text-[11px] text-slate-500 truncate">${w.item.word} (${w.item.wordKo})</div>
+            </div>
+          </button>
+        `).join('');
+
+        document.querySelectorAll('[data-wrong-speak]').forEach(btn => {
+          btn.addEventListener('click', () => speakEn(btn.getAttribute('data-wrong-speak'), 0.85));
+        });
+      } else {
+        wrongSec.classList.add('hidden');
+        retryWrongBtn.classList.add('hidden');
+      }
+    }
+
+    // ==================== MODE 4: 파닉스 기초 단어 읽기 ====================
+    function renderPhonicsWords() {
+      document.getElementById('phonicsWordGrid').innerHTML = PHONICS_WORDS.map((w, idx) => {
+        const displayWord = state.letterCase === 'upper' ? w.en.toUpperCase() : w.en;
+        const displaySplit = state.letterCase === 'upper' ? w.split.toUpperCase() : w.split;
+        return `
+          <div data-word-idx="${idx}"
+            class="word-card cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-brand-300 bg-slate-50/50 hover:bg-white p-4 transition space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 text-brand-700">${w.tag}</span>
+              <button type="button" data-word-speak="${w.en}" class="text-xs font-bold text-slate-500 hover:text-brand-600">🔊 듣기</button>
+            </div>
+            <div class="flex items-center gap-3 py-1">
+              <span class="text-3xl">${w.emoji}</span>
+              <span class="font-en font-bold text-3xl text-slate-900 tracking-wide">${displayWord}</span>
+            </div>
+            <div class="word-answer ${state.wordsRevealAll ? '' : 'hidden'} pt-2 border-t border-slate-200/70 space-y-0.5 animate-pop">
+              <div class="text-xs font-semibold text-amber-700">음가 분해: ${displaySplit}</div>
+              <div class="text-sm font-extrabold text-brand-600">${w.ko} <span class="font-medium text-slate-600">(${w.meaning})</span></div>
+            </div>
+            <div class="word-hint ${state.wordsRevealAll ? 'hidden' : ''} text-[11px] text-slate-400">클릭해서 발음·뜻 확인</div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.word-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-word-speak]')) return;
+          const ans = card.querySelector('.word-answer');
+          const hint = card.querySelector('.word-hint');
+          const willShow = ans.classList.contains('hidden');
+          ans.classList.toggle('hidden', !willShow);
+          hint.classList.toggle('hidden', willShow);
+          if (willShow) {
+            const idx = parseInt(card.getAttribute('data-word-idx'), 10);
+            speakEn(PHONICS_WORDS[idx].en, 0.85);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-word-speak]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakEn(btn.getAttribute('data-word-speak'), 0.85);
+        });
+      });
+    }
+
+    // ==================== 이벤트 초기화 ====================
+    function initEvents() {
+      // 대문자 / 소문자 탭 전환
+      document.querySelectorAll('.case-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.letterCase = btn.getAttribute('data-case');
+          document.querySelectorAll('.case-tab-btn').forEach(b => {
+            const act = b.getAttribute('data-case') === state.letterCase;
+            b.className = act
+              ? 'case-tab-btn py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-brand-600 text-white shadow-sm flex items-center justify-center gap-2'
+              : 'case-tab-btn py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center gap-2';
+            const badge = b.querySelector('span[id^="badge"]');
+            if (badge) {
+              badge.className = act
+                ? 'px-2 py-0.5 rounded-full text-[11px] bg-white/20 text-white'
+                : 'px-2 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-600';
+            }
+          });
+          updateProgressUI();
+          renderStudy();
+          buildFlashDeck();
+          renderPhonicsWords();
+          document.getElementById('quizPlayBox').classList.add('hidden');
+          document.getElementById('quizResultBox').classList.add('hidden');
+          document.getElementById('quizSetupBox').classList.remove('hidden');
+        });
+      });
+
+      // 서브 모드 탭 전환
+      document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.getAttribute('data-mode');
+          document.querySelectorAll('.mode-tab-btn').forEach(b => {
+            const act = b.getAttribute('data-mode') === state.mode;
+            b.className = act
+              ? 'mode-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-xs'
+              : 'mode-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+          });
+          document.querySelectorAll('.mode-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`panel-${state.mode}`).classList.remove('hidden');
+          if (state.mode === 'flash' && !state.flashDeck.length) buildFlashDeck();
+          if (state.mode === 'words') renderPhonicsWords();
+        });
+      });
+
+      // 학습 옵션
+      document.getElementById('chkHideReading').addEventListener('change', (e) => {
+        state.hideReading = e.target.checked;
+        renderStudy();
+      });
+      document.getElementById('chkAutoSpeak').addEventListener('change', (e) => {
+        state.autoSpeak = e.target.checked;
+      });
+
+      // 모달 버튼들
+      document.getElementById('btnCloseModal').addEventListener('click', () => {
+        document.getElementById('detailModal').classList.add('hidden');
+      });
+      document.getElementById('detailModal').addEventListener('click', (e) => {
+        if (e.target.id === 'detailModal') document.getElementById('detailModal').classList.add('hidden');
+      });
+      document.getElementById('btnModalSpeakLetter').addEventListener('click', () => {
+        const item = ALPHABET_DATA[state.modalIdx];
+        if (item) speakEn(item.lower, 0.8);
+      });
+      document.getElementById('btnModalSpeakWord').addEventListener('click', () => {
+        const item = ALPHABET_DATA[state.modalIdx];
+        if (item) speakEn(item.word, 0.85);
+      });
+      document.getElementById('btnModalMaster').addEventListener('click', () => {
+        const item = ALPHABET_DATA[state.modalIdx];
+        if (!item) return;
+        const key = mKey(item);
+        if (state.mastered.has(key)) state.mastered.delete(key);
+        else state.mastered.add(key);
+        saveProgress();
+        updateProgressUI();
+        renderStudy();
+        openDetailModal(state.modalIdx);
+      });
+      document.getElementById('btnModalPrev').addEventListener('click', () => openDetailModal(state.modalIdx - 1));
+      document.getElementById('btnModalNext').addEventListener('click', () => openDetailModal(state.modalIdx + 1));
+
+      // 4선지 캔버스 드로잉
+      const canvas = document.getElementById('drawCanvas');
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+      function startDraw(e) {
+        isDrawing = true;
+        const p = getPos(e);
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(p.x, p.y);
+      }
+      function moveDraw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        canvasCtx.lineTo(p.x, p.y);
+        canvasCtx.stroke();
+      }
+      function endDraw() { isDrawing = false; }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+
+      document.getElementById('btnClearCanvas').addEventListener('click', clearCanvas);
+      document.getElementById('chkCanvasGuide').addEventListener('change', (e) => {
+        document.getElementById('canvasGuideChar').classList.toggle('opacity-0', !e.target.checked);
+      });
+
+      // 플래시카드 이벤트
+      document.getElementById('selectFlashScope').addEventListener('change', buildFlashDeck);
+      document.getElementById('btnShuffleFlash').addEventListener('click', buildFlashDeck);
+      document.getElementById('flashCardBox').addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        state.flashFlipped = !state.flashFlipped;
+        renderFlashCard();
+        if (state.flashFlipped && state.flashDeck[state.flashIdx]) {
+          const cur = state.flashDeck[state.flashIdx];
+          speakEn(`${cur.lower}, ${cur.word}`, 0.85);
+        }
+      });
+      document.getElementById('btnFlashSpeak').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.flashDeck[state.flashIdx]) speakEn(state.flashDeck[state.flashIdx].lower, 0.8);
+      });
+      document.getElementById('btnFlashSpeakWord').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.flashDeck[state.flashIdx]) speakEn(state.flashDeck[state.flashIdx].word, 0.85);
+      });
+      document.getElementById('btnFlashPeek').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('flashPeekWrap').classList.toggle('hidden');
+      });
+      document.getElementById('btnFlashUnsure').addEventListener('click', () => nextFlashCard(false));
+      document.getElementById('btnFlashKnow').addEventListener('click', () => nextFlashCard(true));
+
+      window.addEventListener('keydown', (e) => {
+        if (state.mode === 'flash' && e.code === 'Space' && document.getElementById('detailModal').classList.contains('hidden')) {
+          e.preventDefault();
+          state.flashFlipped = !state.flashFlipped;
+          renderFlashCard();
+        }
+      });
+
+      // 퀴즈 이벤트
+      document.querySelectorAll('.qcount-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quizCount = parseInt(btn.getAttribute('data-qcount'), 10);
+          document.querySelectorAll('.qcount-btn').forEach(b => {
+            const act = parseInt(b.getAttribute('data-qcount'), 10) === state.quizCount;
+            b.className = act
+              ? 'qcount-btn py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs'
+              : 'qcount-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+          });
+        });
+      });
+      document.getElementById('btnStartQuiz').addEventListener('click', () => startQuiz());
+      document.getElementById('btnNextQuestion').addEventListener('click', () => {
+        if (state.quizIdx + 1 >= state.quizQuestions.length) showQuizResult();
+        else {
+          state.quizIdx++;
+          renderQuizQuestion();
+        }
+      });
+      document.getElementById('btnQuitQuiz').addEventListener('click', () => {
+        document.getElementById('quizPlayBox').classList.add('hidden');
+        document.getElementById('quizSetupBox').classList.remove('hidden');
+      });
+      document.getElementById('btnRetryWrong').addEventListener('click', () => startQuiz([...state.quizWrongs]));
+      document.getElementById('btnRetrySame').addEventListener('click', () => startQuiz());
+      document.getElementById('btnBackQuizSetup').addEventListener('click', () => {
+        document.getElementById('quizResultBox').classList.add('hidden');
+        document.getElementById('quizSetupBox').classList.remove('hidden');
+      });
+
+      // 파닉스 단어 전체 토글
+      document.getElementById('btnToggleAllWords').addEventListener('click', () => {
+        state.wordsRevealAll = !state.wordsRevealAll;
+        renderPhonicsWords();
+      });
+
+      // 진도 초기화
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        if (!confirm('저장된 대·소문자 암기 진도를 모두 초기화할까요?')) return;
+        state.mastered.clear();
+        saveProgress();
+        updateProgressUI();
+        renderStudy();
+        buildFlashDeck();
+        showToast('암기 진도가 초기화되었습니다.');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) {
+        blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+      }
+      loadProgress();
+      initEvents();
+      updateProgressUI();
+      renderStudy();
+      buildFlashDeck();
+    });
+  </script>
+</body>
+</html>
