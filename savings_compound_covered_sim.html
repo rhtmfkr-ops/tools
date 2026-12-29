@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>적금 · 복리 · 커버드콜 시뮬레이터 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(224, 231, 255, 0.48) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.42) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          📈
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">적금 · 복리 · 커버드콜 시뮬레이터</h1>
+            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              세후 실수령 · DRIP · 원금잠식 진단
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">일반·비과세 적금, 월복리·연복리 적립식, 커버드콜 ETF 배당 재투자(DRIP) 및 시나리오 비교를 지원합니다.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 3대 시뮬레이터 탭 -->
+    <section class="bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200 shadow-sm p-3">
+      <div class="grid grid-cols-3 gap-2" role="tablist">
+        <button type="button" data-tab="saving" role="tab" aria-selected="true"
+          class="main-tab-btn py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-brand-600 text-white shadow-sm flex items-center justify-center gap-1.5">
+          <span>🏦</span>
+          <span>적금 계산기</span>
+        </button>
+        <button type="button" data-tab="compound" role="tab" aria-selected="false"
+          class="main-tab-btn py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center gap-1.5">
+          <span>📊</span>
+          <span>복리 시뮬레이터</span>
+        </button>
+        <button type="button" data-tab="covered" role="tab" aria-selected="false"
+          class="main-tab-btn py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center gap-2">
+          <span>💸</span>
+          <span>커버드콜 ETF</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: 적금 계산기 (단리 · 세후 · 비과세 · 세금우대) -->
+    <!-- ================================================================ -->
+    <section id="panel-saving" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">적금 조건 입력</h2>
+
+        <div class="space-y-3">
+          <div>
+            <label for="sMonthly" class="block text-xs font-bold text-slate-700 mb-1">월 납입액 (원)</label>
+            <input id="sMonthly" type="number" min="10000" step="10000" value="500000"
+              class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="sMonths" class="block text-xs font-bold text-slate-700 mb-1">가입 기간 (개월)</label>
+              <input id="sMonths" type="number" min="1" max="120" value="12"
+                class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="sRate" class="block text-xs font-bold text-slate-700 mb-1">연 이자율 (%)</label>
+              <input id="sRate" type="number" min="0" max="30" step="0.1" value="3.8"
+                class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="sTaxType" class="block text-xs font-bold text-slate-700 mb-1">과세 구분</label>
+              <select id="sTaxType" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="normal" selected>일반과세 (15.4%)</option>
+                <option value="preferential">세금우대 (9.5%)</option>
+                <option value="taxfree">비과세 (0%)</option>
+              </select>
+            </div>
+            <div>
+              <label for="sCalcType" class="block text-xs font-bold text-slate-700 mb-1">이자 계산 방식</label>
+              <select id="sCalcType" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="simple" selected>단리 (일반 적금)</option>
+                <option value="monthly_compound">월복리</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">만기 수령 예상 결과</h2>
+              <p id="sSubMeta" class="text-xs text-slate-500 mt-0.5">세전·세후 이자 및 실질 체감 금리</p>
+            </div>
+            <span id="sEffRateBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700">세후 체감 연 0%</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] font-semibold text-slate-500">납입 원금</div>
+              <div id="sPrincipal" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">0원</div>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5">
+              <div class="text-[11px] font-semibold text-emerald-700">세후 이자</div>
+              <div id="sNetInterest" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5">0원</div>
+            </div>
+            <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5">
+              <div class="text-[11px] font-semibold text-rose-600">이자세금</div>
+              <div id="sTax" class="text-base sm:text-lg font-extrabold text-rose-600 mt-0.5">0원</div>
+            </div>
+            <div class="rounded-2xl bg-brand-50 border border-brand-200 p-3.5">
+              <div class="text-[11px] font-semibold text-brand-700">세후 만기액</div>
+              <div id="sTotal" class="text-base sm:text-lg font-extrabold text-brand-700 mt-0.5">0원</div>
+            </div>
+          </div>
+
+          <div class="h-64 w-full">
+            <canvas id="savingChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: 복리 시뮬레이터 (원금 + 적립식 + 물가반영 실질가치) -->
+    <!-- ================================================================ -->
+    <section id="panel-compound" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">복리 시뮬레이션 조건</h2>
+
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="cInitial" class="block text-xs font-bold text-slate-700 mb-1">초기 투자금 (만원)</label>
+              <input id="cInitial" type="number" min="0" step="100" value="1000"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="cMonthly" class="block text-xs font-bold text-slate-700 mb-1">월 추가 적립 (만원)</label>
+              <input id="cMonthly" type="number" min="0" step="10" value="50"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="cRate" class="block text-xs font-bold text-slate-700 mb-1">연 예상 수익률 (%)</label>
+              <input id="cRate" type="number" min="0" max="50" step="0.5" value="8"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="cYears" class="block text-xs font-bold text-slate-700 mb-1">투자 기간 (년)</label>
+              <input id="cYears" type="number" min="1" max="50" value="10"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="cFreq" class="block text-xs font-bold text-slate-700 mb-1">복리 주기</label>
+              <select id="cFreq" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="12" selected>월복리 (매월)</option>
+                <option value="4">분기복리</option>
+                <option value="1">연복리 (매년)</option>
+              </select>
+            </div>
+            <div>
+              <label for="cInflation" class="block text-xs font-bold text-slate-700 mb-1">연 물가상승률 (%)</label>
+              <input id="cInflation" type="number" min="0" max="15" step="0.5" value="2.5"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">복리 성장 & 물가반영 실질가치</h2>
+              <p id="cSubMeta" class="text-xs text-slate-500 mt-0.5">명목 자산 vs 현재 화폐가치 기준 실질 자산</p>
+            </div>
+            <span id="cMultipleBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700">원금 대비 0.0배</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] font-semibold text-slate-500">총 투자 원금</div>
+              <div id="cPrincipal" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">0원</div>
+            </div>
+            <div class="rounded-2xl bg-brand-50 border border-brand-200 p-3.5">
+              <div class="text-[11px] font-semibold text-brand-700">명목 최종 자산</div>
+              <div id="cNominal" class="text-base sm:text-lg font-extrabold text-brand-700 mt-0.5">0원</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5">
+              <div class="text-[11px] font-semibold text-amber-800">물가반영 실질가치</div>
+              <div id="cReal" class="text-base sm:text-lg font-extrabold text-amber-900 mt-0.5">0원</div>
+            </div>
+          </div>
+
+          <div class="h-64 w-full">
+            <canvas id="compoundChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: 커버드콜 ETF 시뮬레이터 (DRIP · 배당세 · 주가변동/원금잠식) -->
+    <!-- ================================================================ -->
+    <section id="panel-covered" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">커버드콜 ETF 가정 입력</h2>
+          <div class="flex gap-1">
+            <button type="button" data-cpreset="high" class="cpreset-btn px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-[10px] font-bold">고배당형(12%)</button>
+            <button type="button" data-cpreset="mid" class="cpreset-btn px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[10px] font-bold">완충형(8%)</button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="ccInitial" class="block text-xs font-bold text-slate-700 mb-1">초기 투자금 (만원)</label>
+              <input id="ccInitial" type="number" min="0" step="100" value="5000"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="ccMonthly" class="block text-xs font-bold text-slate-700 mb-1">월 추가 매수 (만원)</label>
+              <input id="ccMonthly" type="number" min="0" step="10" value="30"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="ccDivYield" class="block text-xs font-bold text-slate-700 mb-1">연 분배율 (%)</label>
+              <input id="ccDivYield" type="number" min="0" max="30" step="0.5" value="11"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="ccPriceGrowth" class="block text-xs font-bold text-slate-700 mb-1">연 주가 변동률 (%)</label>
+              <input id="ccPriceGrowth" type="number" min="-15" max="20" step="0.5" value="1.5"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="ccYears" class="block text-xs font-bold text-slate-700 mb-1">투자 기간 (년)</label>
+              <input id="ccYears" type="number" min="1" max="30" value="10"
+                class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="ccTax" class="block text-xs font-bold text-slate-700 mb-1">배당소득세율 (%)</label>
+              <select id="ccTax" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="15.4" selected>일반과세 (15.4%)</option>
+                <option value="9.9">ISA 비과세/저율 가정 (9.9%)</option>
+                <option value="0">세전 / 절세계좌 (0%)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 cursor-pointer text-xs">
+            <div>
+              <div class="font-bold text-indigo-950">배당 재투자 (DRIP) 활성화</div>
+              <div class="text-[11px] text-indigo-700/80">끄면 세후 월배당을 생활비·현금으로 수령합니다.</div>
+            </div>
+            <input id="ccDrip" type="checkbox" checked class="w-4 h-4 rounded text-brand-600" />
+          </label>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">커버드콜 총수익 · 월배당 시뮬레이션</h2>
+              <p id="ccSubMeta" class="text-xs text-slate-500 mt-0.5">세후 배당 반영 및 주가 변동 시나리오</p>
+            </div>
+            <span id="ccMonthlyPayBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700">최종 월배당 약 0원</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] font-semibold text-slate-500">총 투자 원금</div>
+              <div id="ccPrincipal" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">0원</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5">
+              <div class="text-[11px] font-semibold text-amber-800">누적 세후 배당</div>
+              <div id="ccCumDiv" class="text-base sm:text-lg font-extrabold text-amber-900 mt-0.5">0원</div>
+            </div>
+            <div class="rounded-2xl bg-brand-50 border border-brand-200 p-3.5">
+              <div class="text-[11px] font-semibold text-brand-700">최종 평가자산</div>
+              <div id="ccFinalAsset" class="text-base sm:text-lg font-extrabold text-brand-700 mt-0.5">0원</div>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5">
+              <div class="text-[11px] font-semibold text-emerald-700">총수익 (자산+배당)</div>
+              <div id="ccTotalReturn" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5">0원</div>
+            </div>
+          </div>
+
+          <div class="h-64 w-full">
+            <canvas id="coveredChart"></canvas>
+          </div>
+
+          <div id="ccRiskNote" class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs text-slate-600 leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·실무 팁 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 금융 계산기를 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    본 시뮬레이터는 입력된 가정치 기반 참고용 계산기이며, 실제 금융상품의 세법·수수료·원금 변동 위험을 보장하지 않습니다.
+  </footer>
+
+  <script>
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+
+    const charts = { saving: null, compound: null, covered: null };
+
+    function fmtManwon(man) {
+      const abs = Math.abs(man);
+      const sign = man < 0 ? '-' : '';
+      if (abs >= 10000) {
+        const uk = Math.floor(abs / 10000);
+        const rem = Math.round(abs % 10000);
+        return rem > 0 ? `${sign}${uk}억 ${rem.toLocaleString()}만` : `${sign}${uk}억`;
+      }
+      return `${sign}${Math.round(abs).toLocaleString()}만`;
+    }
+
+    function fmtWon(val) {
+      return `${Math.round(val).toLocaleString()}원`;
+    }
+
+    function upsertChart(key, canvasId, config) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (charts[key]) {
+        charts[key].data = config.data;
+        charts[key].options = config.options;
+        charts[key].update();
+      } else {
+        charts[key] = new Chart(ctx, config);
+      }
+    }
+
+    // ==================== TAB 1: 적금 계산 ====================
+    function calcSaving() {
+      const monthly = Math.max(0, parseFloat(document.getElementById('sMonthly').value) || 0);
+      const months = Math.max(1, Math.min(120, parseInt(document.getElementById('sMonths').value, 10) || 12));
+      const rate = Math.max(0, parseFloat(document.getElementById('sRate').value) || 0) / 100;
+      const taxType = document.getElementById('sTaxType').value;
+      const calcType = document.getElementById('sCalcType').value;
+      const taxRate = taxType === 'taxfree' ? 0 : (taxType === 'preferential' ? 0.095 : 0.154);
+
+      let balance = 0;
+      let principal = 0;
+      let grossInterest = 0;
+      const labels = [];
+      const pSeries = [];
+      const tSeries = [];
+
+      for (let m = 1; m <= months; m++) {
+        principal += monthly;
+        if (calcType === 'simple') {
+          balance += monthly;
+          grossInterest += monthly * rate * ((months - m + 1) / 12);
+        } else {
+          balance = (balance + monthly) * (1 + rate / 12);
+          grossInterest = balance - principal;
+        }
+        const curGross = calcType === 'simple'
+          ? (principal * rate * ((m + 1) / 24))
+          : (balance - principal);
+        const curNetTotal = principal + curGross * (1 - taxRate);
+        labels.push(`${m}개월`);
+        pSeries.push(Math.round(principal));
+        tSeries.push(Math.round(curNetTotal));
+      }
+
+      if (calcType === 'simple') {
+        grossInterest = monthly * rate * (months * (months + 1) / 24);
+        balance = principal + grossInterest;
+      }
+
+      const tax = grossInterest * taxRate;
+      const netInterest = grossInterest - tax;
+      const netTotal = principal + netInterest;
+
+      const avgPrincipal = principal / 2;
+      const effAnnual = avgPrincipal > 0 ? ((netInterest / avgPrincipal) / (months / 12)) * 100 : 0;
+
+      document.getElementById('sPrincipal').textContent = fmtWon(principal);
+      document.getElementById('sNetInterest').textContent = fmtWon(netInterest);
+      document.getElementById('sTax').textContent = fmtWon(tax);
+      document.getElementById('sTotal').textContent = fmtWon(netTotal);
+      document.getElementById('sEffRateBadge').textContent = `세후 체감 연 ${effAnnual.toFixed(2)}%`;
+      document.getElementById('sSubMeta').textContent = `세전 이자 ${fmtWon(grossInterest)} · 과세율 ${(taxRate * 100).toFixed(1)}%`;
+
+      tSeries[tSeries.length - 1] = Math.round(netTotal);
+
+      upsertChart('saving', 'savingChart', {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: '세후 누적액', data: tSeries, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.12)', fill: true, tension: 0.25 },
+            { label: '납입 원금', data: pSeries, borderColor: '#94a3b8', borderDash: [5, 5], fill: false, tension: 0.1 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { ticks: { callback: v => `${Math.round(v / 10000).toLocaleString()}만` } },
+          },
+        },
+      });
+    }
+
+    // ==================== TAB 2: 복리 시뮬레이터 ====================
+    function calcCompound() {
+      const initial = Math.max(0, parseFloat(document.getElementById('cInitial').value) || 0);
+      const monthly = Math.max(0, parseFloat(document.getElementById('cMonthly').value) || 0);
+      const rate = Math.max(0, parseFloat(document.getElementById('cRate').value) || 0) / 100;
+      const years = Math.max(1, Math.min(50, parseInt(document.getElementById('cYears').value, 10) || 10));
+      const freq = parseInt(document.getElementById('cFreq').value, 10) || 12;
+      const inf = Math.max(0, parseFloat(document.getElementById('cInflation').value) || 0) / 100;
+
+      let balance = initial;
+      let principal = initial;
+      const labels = ['시작'];
+      const pArr = [Math.round(initial)];
+      const nomArr = [Math.round(initial)];
+      const realArr = [Math.round(initial)];
+
+      for (let y = 1; y <= years; y++) {
+        for (let m = 1; m <= 12; m++) {
+          balance += monthly;
+          principal += monthly;
+          if (freq === 12) {
+            balance *= (1 + rate / 12);
+          } else if (freq === 4 && m % 3 === 0) {
+            balance *= (1 + rate / 4);
+          }
+        }
+        if (freq === 1) {
+          balance *= (1 + rate);
+        }
+        const realVal = balance / Math.pow(1 + inf, y);
+        labels.push(`${y}년`);
+        pArr.push(Math.round(principal));
+        nomArr.push(Math.round(balance));
+        realArr.push(Math.round(realVal));
+      }
+
+      const finalNom = nomArr[nomArr.length - 1];
+      const finalReal = realArr[realArr.length - 1];
+      const mult = principal > 0 ? (finalNom / principal) : 0;
+
+      document.getElementById('cPrincipal').textContent = fmtManwon(principal) + '원';
+      document.getElementById('cNominal').textContent = fmtManwon(finalNom) + '원';
+      document.getElementById('cReal').textContent = fmtManwon(finalReal) + '원';
+      document.getElementById('cMultipleBadge').textContent = `원금 대비 ${mult.toFixed(1)}배`;
+      document.getElementById('cSubMeta').textContent = `연 수익률 ${(rate * 100).toFixed(1)}% · 물가 ${(inf * 100).toFixed(1)}% 반영`;
+
+      upsertChart('compound', 'compoundChart', {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: '명목 자산', data: nomArr, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.12)', fill: true, tension: 0.25 },
+            { label: '실질가치(물가반영)', data: realArr, borderColor: '#f59e0b', fill: false, tension: 0.25 },
+            { label: '투자 원금', data: pArr, borderColor: '#94a3b8', borderDash: [5, 5], fill: false },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { ticks: { callback: v => fmtManwon(v) } },
+          },
+        },
+      });
+    }
+
+    // ==================== TAB 3: 커버드콜 ETF 시뮬레이터 ====================
+    function calcCovered() {
+      const initial = Math.max(0, parseFloat(document.getElementById('ccInitial').value) || 0);
+      const monthly = Math.max(0, parseFloat(document.getElementById('ccMonthly').value) || 0);
+      const divYield = Math.max(0, parseFloat(document.getElementById('ccDivYield').value) || 0) / 100;
+      const priceGrowth = (parseFloat(document.getElementById('ccPriceGrowth').value) || 0) / 100;
+      const years = Math.max(1, Math.min(30, parseInt(document.getElementById('ccYears').value, 10) || 10));
+      const taxRate = (parseFloat(document.getElementById('ccTax').value) || 0) / 100;
+      const drip = document.getElementById('ccDrip').checked;
+
+      let asset = initial;
+      let principal = initial;
+      let cumNetDiv = 0;
+      let lastMonthNetDiv = 0;
+
+      const labels = ['시작'];
+      const assetArr = [Math.round(initial)];
+      const totalArr = [Math.round(initial)];
+      const pArr = [Math.round(initial)];
+
+      for (let y = 1; y <= years; y++) {
+        for (let m = 1; m <= 12; m++) {
+          asset += monthly;
+          principal += monthly;
+          // 주가 변동
+          asset *= (1 + priceGrowth / 12);
+          // 월 분배금 (세후)
+          const grossDiv = asset * (divYield / 12);
+          const netDiv = grossDiv * (1 - taxRate);
+          cumNetDiv += netDiv;
+          lastMonthNetDiv = netDiv;
+          if (drip) {
+            asset += netDiv;
+          }
+        }
+        labels.push(`${y}년`);
+        assetArr.push(Math.round(asset));
+        totalArr.push(Math.round(asset + (drip ? 0 : cumNetDiv)));
+        pArr.push(Math.round(principal));
+      }
+
+      const finalAsset = asset;
+      const totalReturnVal = drip ? finalAsset : (finalAsset + cumNetDiv);
+
+      document.getElementById('ccPrincipal').textContent = fmtManwon(principal) + '원';
+      document.getElementById('ccCumDiv').textContent = fmtManwon(cumNetDiv) + '원';
+      document.getElementById('ccFinalAsset').textContent = fmtManwon(finalAsset) + '원';
+      document.getElementById('ccTotalReturn').textContent = fmtManwon(totalReturnVal) + '원';
+      document.getElementById('ccMonthlyPayBadge').textContent = `최종 월배당 약 ${fmtWon(lastMonthNetDiv * 10000)}`;
+      document.getElementById('ccSubMeta').textContent = `${drip ? 'DRIP 재투자' : '현금 수령'} · 배당세 ${(taxRate * 100).toFixed(1)}% 반영`;
+
+      const noteEl = document.getElementById('ccRiskNote');
+      if (priceGrowth < 0 && !drip) {
+        noteEl.innerHTML = `⚠️ <strong>원금 잠식 주의:</strong> 주가 하락 가정(${(priceGrowth * 100).toFixed(1)}%)에서 배당을 재투자하지 않으면 장기 평가자산이 원금 아래로 내려갈 수 있습니다.`;
+      } else if (drip) {
+        noteEl.innerHTML = `💡 <strong>DRIP 효과:</strong> 세후 분배금을 매월 재투자해 최종 월배당이 <strong>약 ${fmtWon(lastMonthNetDiv * 10000)}</strong> 수준으로 성장했습니다. (금융소득종합과세 2,000만 원 초과 여부 별도 점검 권장)`;
+      } else {
+        noteEl.innerHTML = `💡 <strong>현금흐름형:</strong> 누적 세후 배당 <strong>${fmtManwon(cumNetDiv)}원</strong>을 생활비로 수령하면서 최종 평가자산 <strong>${fmtManwon(finalAsset)}원</strong>을 유지하는 시나리오입니다.`;
+      }
+
+      upsertChart('covered', 'coveredChart', {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: drip ? '총자산(DRIP)' : '평가자산 + 누적배당', data: totalArr, borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.12)', fill: true, tension: 0.25 },
+            { label: '주가 평가자산', data: assetArr, borderColor: '#4f46e5', fill: false, tension: 0.25 },
+            { label: '투자 원금', data: pArr, borderColor: '#94a3b8', borderDash: [5, 5], fill: false },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { ticks: { callback: v => fmtManwon(v) } },
+          },
+        },
+      });
+    }
+
+    // ==================== 탭 전환 & 이벤트 ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const act = btn.getAttribute('data-tab') === tabId;
+        btn.setAttribute('aria-selected', String(act));
+        btn.className = act
+          ? 'main-tab-btn py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-brand-600 text-white shadow-sm flex items-center justify-center gap-1.5'
+          : 'main-tab-btn py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center gap-1.5';
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+      if (tabId === 'saving') calcSaving();
+      if (tabId === 'compound') calcCompound();
+      if (tabId === 'covered') calcCovered();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      ['sMonthly', 'sMonths', 'sRate', 'sTaxType', 'sCalcType'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcSaving);
+        document.getElementById(id).addEventListener('change', calcSaving);
+      });
+
+      ['cInitial', 'cMonthly', 'cRate', 'cYears', 'cFreq', 'cInflation'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcCompound);
+        document.getElementById(id).addEventListener('change', calcCompound);
+      });
+
+      ['ccInitial', 'ccMonthly', 'ccDivYield', 'ccPriceGrowth', 'ccYears', 'ccTax', 'ccDrip'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcCovered);
+        document.getElementById(id).addEventListener('change', calcCovered);
+      });
+
+      document.querySelectorAll('.cpreset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-cpreset');
+          if (p === 'high') {
+            document.getElementById('ccDivYield').value = '12';
+            document.getElementById('ccPriceGrowth').value = '-1.0';
+          } else {
+            document.getElementById('ccDivYield').value = '8';
+            document.getElementById('ccPriceGrowth').value = '3.5';
+          }
+          calcCovered();
+        });
+      });
+
+      calcSaving();
+    });
+  </script>
+</body>
+</html>
