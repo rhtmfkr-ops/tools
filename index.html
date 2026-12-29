@@ -84,8 +84,16 @@
         워크스마트 랩 무료 웹 도구
       </h1>
       <p class="mt-2 text-xs sm:text-sm text-slate-500">
-        업무 효율화와 일상에 바로 쓰는 실용 도구를 한곳에 모았습니다.
+        업무 효율화와 일상에 바로 쓰는 실용 도구 <strong id="totalCountText" class="text-slate-700">13</strong>종을 한곳에 모았습니다.
       </p>
+      <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-emerald-50/85 border border-emerald-200/80 text-xs text-emerald-900 shadow-xs">
+        <span>각 프로그램의 자세한 사용법과 상세 설명은</span>
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="font-bold text-emerald-700 underline decoration-emerald-400 underline-offset-2 hover:text-emerald-800">
+          워크스마트 랩 블로그
+        </a>
+        <span>에서 확인하실 수 있습니다.</span>
+      </div>
     </header>
 
     <!-- 카테고리 탭 & 검색 바 -->
@@ -306,6 +314,8 @@
 
     function renderCategoryTabs() {
       const container = document.getElementById('categoryTabs');
+      if (!container) return;
+
       container.innerHTML = CATEGORIES.map(cat => {
         const active = state.activeGroup === cat.id;
         const count = getGroupCount(cat.id);
@@ -336,6 +346,8 @@
     function renderTools() {
       const grid = document.getElementById('toolsGrid');
       const empty = document.getElementById('emptyState');
+      if (!grid) return;
+
       const q = state.query.trim().toLowerCase();
 
       const filtered = TOOLS.filter(tool => {
@@ -348,11 +360,11 @@
 
       if (!filtered.length) {
         grid.innerHTML = '';
-        empty.classList.remove('hidden');
+        if (empty) empty.classList.remove('hidden');
         return;
       }
 
-      empty.classList.add('hidden');
+      if (empty) empty.classList.add('hidden');
       grid.innerHTML = filtered.map(tool => `
         <a href="${tool.url}" target="_blank" rel="noopener noreferrer"
           class="tool-card group rounded-2xl p-5 flex flex-col justify-between h-full">
@@ -383,21 +395,29 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('totalCountText').textContent = TOOLS.length;
+      const totalCountEl = document.getElementById('totalCountText');
+      if (totalCountEl) {
+        totalCountEl.textContent = TOOLS.length;
+      }
 
       const searchInput = document.getElementById('searchInput');
-      searchInput.addEventListener('input', (e) => {
-        state.query = e.target.value;
-        renderTools();
-      });
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          state.query = e.target.value;
+          renderTools();
+        });
+      }
 
-      document.getElementById('btnResetFilter').addEventListener('click', () => {
-        state.activeGroup = 'all';
-        state.query = '';
-        searchInput.value = '';
-        renderCategoryTabs();
-        renderTools();
-      });
+      const btnResetFilter = document.getElementById('btnResetFilter');
+      if (btnResetFilter) {
+        btnResetFilter.addEventListener('click', () => {
+          state.activeGroup = 'all';
+          state.query = '';
+          if (searchInput) searchInput.value = '';
+          renderCategoryTabs();
+          renderTools();
+        });
+      }
 
       renderCategoryTabs();
       renderTools();
