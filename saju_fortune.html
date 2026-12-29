@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사주 간단 풀이 · 오늘의 운세 뽑기 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+            serif: ['Noto Serif KR', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(224, 231, 255, 0.55) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.48) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(219, 234, 254, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .font-hanja {
+      font-family: 'Noto Serif KR', serif;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s ease-out forwards;
+    }
+    .fortune-pick-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .fortune-pick-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 32px -12px rgba(79, 70, 229, 0.28);
+    }
+    .fortune-pick-card:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          🔮
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">사주 간단 풀이 · 오늘의 운세</h1>
+            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              만세력 간지 · 오행 분석 · 데일리 뽑기
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">생년월일 사주팔자·오행 풀이부터 매일 뽑는 오늘의 운세 카드까지 한 번에 확인하세요.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+        <button id="btnResetAll" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 메인 탭 -->
+    <section class="bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200 shadow-sm p-3">
+      <div class="grid grid-cols-2 gap-2" role="tablist">
+        <button type="button" data-tab="saju" role="tab" aria-selected="true"
+          class="main-tab-btn py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-2">
+          <span>📜</span>
+          <span>사주 간단 풀이</span>
+        </button>
+        <button type="button" data-tab="today" role="tab" aria-selected="false"
+          class="main-tab-btn py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center gap-2">
+          <span>🎴</span>
+          <span>오늘의 운세 뽑기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: 사주 간단 풀이 -->
+    <!-- ================================================================ -->
+    <section id="panel-saju" class="tab-panel space-y-5">
+
+      <!-- 생년월일 입력 카드 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">내 생년월일 입력 (양력 기준)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">입력한 정보는 외부로 전송되지 않고 현재 기기 브라우저에만 임시 저장됩니다.</p>
+          </div>
+          <span id="savedBadge" class="hidden self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            저장된 정보 불러옴
+          </span>
+        </div>
+
+        <form id="sajuForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="inpName" class="block text-xs font-bold text-slate-700 mb-1.5">이름 / 닉네임 (선택)</label>
+            <input id="inpName" type="text" maxlength="16" placeholder="예: 홍길동"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+          </div>
+
+          <div>
+            <label for="inpBirthDate" class="block text-xs font-bold text-slate-700 mb-1.5">생년월일 (양력) <span class="text-rose-500">*</span></label>
+            <input id="inpBirthDate" type="date" required min="1920-01-01" max="2035-12-31"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+          </div>
+
+          <div>
+            <label for="inpBirthHour" class="block text-xs font-bold text-slate-700 mb-1.5">태어난 시간 (시진)</label>
+            <select id="inpBirthHour"
+              class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+              <option value="unknown">모름 (삼주 6글자 풀이)</option>
+              <option value="0">자시 (23:30 ~ 01:29)</option>
+              <option value="1">축시 (01:30 ~ 03:29)</option>
+              <option value="2">인시 (03:30 ~ 05:29)</option>
+              <option value="3">묘시 (05:30 ~ 07:29)</option>
+              <option value="4">진시 (07:30 ~ 09:29)</option>
+              <option value="5">사시 (09:30 ~ 11:29)</option>
+              <option value="6">오시 (11:30 ~ 13:29)</option>
+              <option value="7">미시 (13:30 ~ 15:29)</option>
+              <option value="8">신시 (15:30 ~ 17:29)</option>
+              <option value="9">유시 (17:30 ~ 19:29)</option>
+              <option value="10">술시 (19:30 ~ 21:29)</option>
+              <option value="11">해시 (21:30 ~ 23:29)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inpGender" class="block text-xs font-bold text-slate-700 mb-1.5">성별 (선택)</label>
+            <select id="inpGender"
+              class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+              <option value="none">선택 안 함</option>
+              <option value="M">남성</option>
+              <option value="F">여성</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-4 pt-1 flex flex-col sm:flex-row gap-2.5">
+            <button type="submit"
+              class="flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+              🔮 내 사주 간단 풀이 보기
+            </button>
+            <button id="btnQuickSample" type="button"
+              class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+              예시 생년월일로 체험
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 사주 풀이 결과 영역 -->
+      <div id="sajuResultArea" class="hidden space-y-5 animate-pop">
+
+        <!-- 1. 핵심 요약 배너 -->
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-lg space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span id="resDayMasterBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-indigo-100 border border-white/15">
+                일간
+              </span>
+              <span id="resZodiacBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/25">
+                띠
+              </span>
+            </div>
+            <button id="btnCopySaju" type="button"
+              class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/15 transition">
+              📋 풀이 요약 복사
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div id="resSymbolEmoji" class="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-4xl shrink-0">
+              🌲
+            </div>
+            <div class="space-y-1">
+              <h3 id="resHeadline" class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                홍길동님의 사주 요약
+              </h3>
+              <p id="resSubline" class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed">
+                설명
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 사주 원국 8글자 (만세력 표) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">사주 원국표 (만세력 4기둥)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">오른쪽부터 년주(초년·가문) → 월주(청년·사회) → 일주(나 자신·배우자) → 시주(말년·자녀) 순으로 읽습니다.</p>
+            </div>
+            <span id="resBirthMeta" class="text-xs font-semibold text-slate-400"></span>
+          </div>
+
+          <!-- 4기둥 그리드 (시주 | 일주 | 월주 | 년주 - 전통 한국식 배치) -->
+          <div id="pillarsGrid" class="grid grid-cols-4 gap-2 sm:gap-3.5">
+            <!-- JS 동적 렌더링 -->
+          </div>
+
+          <!-- 오행 색상 범례 -->
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>목(木·나무)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>화(火·불)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>토(土·흙)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>금(金·쇠)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>수(水·물)</span>
+          </div>
+        </div>
+
+        <!-- 3. 오행 분포 분석 & 보완 팁 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">오행(五行) 기운 분포</h3>
+              <p class="text-xs text-slate-500 mt-0.5">내 사주에 담긴 다섯 가지 기운의 균형을 확인합니다.</p>
+            </div>
+            <div id="elementsChart" class="space-y-3">
+              <!-- JS 동적 렌더링 -->
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <h3 class="text-base font-bold text-slate-900">오행 균형 · 개운(開運) 보완 팁</h3>
+              <div id="elementBalanceText" class="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
+                <!-- JS 동적 렌더링 -->
+              </div>
+            </div>
+            <div id="luckyChips" class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
+              <!-- JS 동적 렌더링 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 일간(나) 상세 성향 풀이 4카드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">✨</span>
+              <h4 class="text-sm font-bold text-slate-900">타고난 기질 & 강점</h4>
+            </div>
+            <p id="resTraitMain" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">💼</span>
+              <h4 class="text-sm font-bold text-slate-900">직업 · 일하는 스타일</h4>
+            </div>
+            <p id="resTraitWork" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">💰</span>
+              <h4 class="text-sm font-bold text-slate-900">재물 · 소비 성향</h4>
+            </div>
+            <p id="resTraitWealth" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base">🤝</span>
+              <h4 class="text-sm font-bold text-slate-900">대인관계 & 주의할 점</h4>
+            </div>
+            <p id="resTraitCare" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- 오늘의 운세로 이어지는 CTA -->
+        <div class="bg-indigo-50/90 border border-indigo-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-center sm:text-left">
+            <h4 class="text-sm font-bold text-indigo-950">방금 확인한 내 사주로 오늘의 일진 운세도 확인해 볼까요?</h4>
+            <p class="text-xs text-indigo-700/80 mt-0.5">오늘 날짜의 간지와 내 일간의 상생·상극 관계로 맞춤 운세 점수를 계산해 드립니다.</p>
+          </div>
+          <button id="btnGoTodayFromSaju" type="button"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
+            🎴 내 사주 오늘의 운세 보기 →
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: 오늘의 운세 뽑기 -->
+    <!-- ================================================================ -->
+    <section id="panel-today" class="tab-panel hidden space-y-5">
+
+      <!-- 오늘 날짜 & 일진 헤더 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 text-center sm:text-left">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shrink-0">
+            ☀️
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <h2 id="todayDateLabel" class="text-base font-bold text-slate-900">오늘의 운세</h2>
+              <span id="todayIljinBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                오늘의 일진
+              </span>
+            </div>
+            <p id="todayIljinDesc" class="text-xs text-slate-500 mt-0.5">오늘 하루 흐르는 천간·지지의 기운을 바탕으로 운세를 확인합니다.</p>
+          </div>
+        </div>
+        <button id="btnRedrawCards" type="button"
+          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
+          🔀 운세 카드 다시 섞기
+        </button>
+      </div>
+
+      <!-- 1. 인터랙티브 오늘의 운세 카드 뽑기 (3장 중 1장 선택) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="text-center space-y-1">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            DAILY FORTUNE DRAW
+          </span>
+          <h3 class="text-lg font-bold text-slate-900">마음이 끌리는 운세 카드 1장을 뽑아보세요</h3>
+          <p class="text-xs text-slate-500">아래 3장의 카드 중 하나를 클릭하면 오늘의 메시지와 행운 미션이 공개됩니다.</p>
+        </div>
+
+        <!-- 3장 선택 그리드 -->
+        <div id="drawCardsGrid" class="grid grid-cols-3 gap-3 sm:gap-5 max-w-xl mx-auto">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <!-- 뽑힌 카드 결과 박스 -->
+        <div id="drawnCardResult" class="hidden rounded-3xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-amber-50/60 p-5 sm:p-6 space-y-4 animate-pop">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-indigo-100">
+            <div class="flex items-center gap-2.5">
+              <span id="drawEmoji" class="text-3xl">🌟</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="drawGradeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-600 text-white">대길</span>
+                  <h4 id="drawTitle" class="text-base sm:text-lg font-extrabold text-slate-900">카드 제목</h4>
+                </div>
+                <p id="drawKeyword" class="text-xs font-semibold text-indigo-600 mt-0.5">#키워드</p>
+              </div>
+            </div>
+            <button id="btnCopyDraw" type="button"
+              class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-600 transition">
+              📋 결과 복사
+            </button>
+          </div>
+
+          <p id="drawMessage" class="text-sm text-slate-700 leading-relaxed font-medium"></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <div class="bg-white/90 rounded-2xl border border-slate-200/80 p-3">
+              <div class="text-[11px] font-bold text-emerald-700 mb-1">✅ 오늘 추천 행동</div>
+              <div id="drawGoodAct" class="text-xs text-slate-700 leading-relaxed"></div>
+            </div>
+            <div class="bg-white/90 rounded-2xl border border-slate-200/80 p-3">
+              <div class="text-[11px] font-bold text-rose-700 mb-1">⚠️ 오늘 피할 행동</div>
+              <div id="drawAvoidAct" class="text-xs text-slate-700 leading-relaxed"></div>
+            </div>
+            <div class="bg-white/90 rounded-2xl border border-slate-200/80 p-3">
+              <div class="text-[11px] font-bold text-amber-700 mb-1">🍀 행운 아이템 · 메뉴</div>
+              <div id="drawLuckyItem" class="text-xs text-slate-700 leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 내 사주(생년월일) 기반 오늘의 일진 맞춤 운세 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">내 생년월일 맞춤 · 오늘의 일진 운세</h3>
+            <p class="text-xs text-slate-500 mt-0.5">내 일간(사주)과 오늘의 일진 기운이 만나 만들어내는 하루 흐름을 점수화했습니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="inpQuickBirth" type="date" min="1920-01-01" max="2035-12-31"
+              class="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btnCalcDailySaju" type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
+              확인
+            </button>
+          </div>
+        </div>
+
+        <!-- 미입력 안내 -->
+        <div id="dailySajuEmpty" class="py-8 text-center space-y-2 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+          <div class="text-3xl">🗓️</div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-700">우측 상단에 생년월일을 입력하거나 '사주 간단 풀이'를 먼저 실행해 주세요.</p>
+          <p class="text-[11px] text-slate-400">같은 생년월일은 오늘 하루 동안 일관된 맞춤 운세 점수가 제공됩니다.</p>
+        </div>
+
+        <!-- 맞춤 일진 운세 결과 -->
+        <div id="dailySajuResult" class="hidden space-y-4 animate-pop">
+          <!-- 총운 점수 & 관계 배지 -->
+          <div class="rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="space-y-1.5 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span id="dailyUserTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 text-indigo-100">내 일간</span>
+                <span id="dailyRelTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-200">오늘의 기운</span>
+              </div>
+              <h4 id="dailyMainTitle" class="text-base sm:text-lg font-bold">오늘의 핵심 흐름</h4>
+              <p id="dailyMainSummary" class="text-xs text-slate-300 leading-relaxed"></p>
+            </div>
+            <div class="shrink-0 text-center bg-white/10 border border-white/15 rounded-2xl px-5 py-3 min-w-[116px]">
+              <div class="text-[10px] font-semibold text-indigo-200">오늘의 총운</div>
+              <div class="text-3xl font-black text-amber-300 leading-tight"><span id="dailyTotalScore">85</span><span class="text-sm font-bold text-white/80">점</span></div>
+            </div>
+          </div>
+
+          <!-- 4대 영역 점수 -->
+          <div id="dailyCategoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- JS 동적 렌더링 -->
+          </div>
+
+          <!-- 오늘의 행운 포인트 4종 -->
+          <div id="dailyLuckyRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·실무 팁 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 일상 유용 도구를 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    본 사주 풀이 및 오늘의 운세는 전통 만세력 간지·오행 원리를 바탕으로 구성한 참고·재미용 콘텐츠입니다. 절기 경계일(입춘 등) 출생자는 정확한 출생 시각에 따라 년·월주가 달라질 수 있습니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    // =========================================================
+    // [배포 설정] 워크스마트 랩 네이버 블로그 주소
+    // =========================================================
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+
+    // ==================== 10천간 & 12지지 데이터 ====================
+    const STEMS = [
+      { ko: '갑', hj: '甲', el: '목', yy: '양' },
+      { ko: '을', hj: '乙', el: '목', yy: '음' },
+      { ko: '병', hj: '丙', el: '화', yy: '양' },
+      { ko: '정', hj: '丁', el: '화', yy: '음' },
+      { ko: '무', hj: '戊', el: '토', yy: '양' },
+      { ko: '기', hj: '己', el: '토', yy: '음' },
+      { ko: '경', hj: '庚', el: '금', yy: '양' },
+      { ko: '신', hj: '辛', el: '금', yy: '음' },
+      { ko: '임', hj: '壬', el: '수', yy: '양' },
+      { ko: '계', hj: '癸', el: '수', yy: '음' },
+    ];
+
+    const BRANCHES = [
+      { ko: '자', hj: '子', el: '수', yy: '양', animal: '쥐', emoji: '🐭' },
+      { ko: '축', hj: '丑', el: '토', yy: '음', animal: '소', emoji: '🐮' },
+      { ko: '인', hj: '寅', el: '목', yy: '양', animal: '호랑이', emoji: '🐯' },
+      { ko: '묘', hj: '卯', el: '목', yy: '음', animal: '토끼', emoji: '🐰' },
+      { ko: '진', hj: '辰', el: '토', yy: '양', animal: '용', emoji: '🐲' },
+      { ko: '사', hj: '巳', el: '화', yy: '음', animal: '뱀', emoji: '🐍' },
+      { ko: '오', hj: '午', el: '화', yy: '양', animal: '말', emoji: '🐴' },
+      { ko: '미', hj: '未', el: '토', yy: '음', animal: '양', emoji: '🐑' },
+      { ko: '신', hj: '申', el: '금', yy: '양', animal: '원숭이', emoji: '🐵' },
+      { ko: '유', hj: '酉', el: '금', yy: '음', animal: '닭', emoji: '🐔' },
+      { ko: '술', hj: '戌', el: '토', yy: '양', animal: '개', emoji: '🐶' },
+      { ko: '해', hj: '亥', el: '수', yy: '음', animal: '돼지', emoji: '🐷' },
+    ];
+
+    const EL_ORDER = ['목', '화', '토', '금', '수'];
+
+    const EL_META = {
+      '목': {
+        name: '목(木)',
+        ko: '나무 · 성장',
+        bg: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+        bar: 'bg-emerald-500',
+        luckyColor: '초록 · 민트색',
+        luckyDir: '동쪽',
+        luckyHabit: '아침 산책 · 식물 키우기 · 새 계획 세우기',
+        short: '추진력과 성장, 시작의 에너지',
+      },
+      '화': {
+        name: '화(火)',
+        ko: '불 · 열정',
+        bg: 'bg-rose-50 border-rose-200 text-rose-800',
+        bar: 'bg-rose-500',
+        luckyColor: '레드 · 코랄 · 오렌지',
+        luckyDir: '남쪽',
+        luckyHabit: '햇볕 쬐기 · 밝은 표현 · 운동으로 땀 흘리기',
+        short: '열정과 표현력, 확산의 에너지',
+      },
+      '토': {
+        name: '토(土)',
+        ko: '흙 · 안정',
+        bg: 'bg-amber-50 border-amber-200 text-amber-800',
+        bar: 'bg-amber-400',
+        luckyColor: '베이지 · 옐로우 · 브라운',
+        luckyDir: '중앙 · 남서쪽',
+        luckyHabit: '규칙적인 식사 · 정리정돈 · 기록 습관',
+        short: '신뢰와 중재, 중심을 잡는 에너지',
+      },
+      '금': {
+        name: '금(金)',
+        ko: '쇠 · 결단',
+        bg: 'bg-slate-100 border-slate-300 text-slate-800',
+        bar: 'bg-slate-500',
+        luckyColor: '화이트 · 실버 · 그레이',
+        luckyDir: '서쪽',
+        luckyHabit: '불필요한 것 비우기 · 우선순위 정리 · 단호한 마감',
+        short: '결단력과 원칙, 결실의 에너지',
+      },
+      '수': {
+        name: '수(水)',
+        ko: '물 · 지혜',
+        bg: 'bg-sky-50 border-sky-200 text-sky-800',
+        bar: 'bg-sky-600',
+        luckyColor: '네이비 · 블루 · 블랙',
+        luckyDir: '북쪽',
+        luckyHabit: '충분한 수분 섭취 · 독서·사색 · 조용한 휴식',
+        short: '지혜와 유연함, 깊은 통찰의 에너지',
+      },
+    };
+
+    // 10천간(일간) 상세 풀이
+    const DAY_MASTER_INFO = {
+      0: {
+        title: '곧게 뻗은 큰 소나무 (갑목 · 甲木)',
+        emoji: '🌲',
+        summary: '정직하고 추진력이 강한 리더형 기질입니다. 한 번 방향을 정하면 꺾이지 않고 성장해 나가는 힘이 큽니다.',
+        trait: '자존심과 책임감이 강하고, 남의 눈치를 보기보다 스스로 옳다고 믿는 길을 묵묵히 개척합니다. 새로운 일을 기획하고 시작하는 에너지가 뛰어납니다.',
+        work: '독립적인 프로젝트 리딩, 기획·창업·교육·관리 분야에서 두각을 나타냅니다. 지시만 따르는 환경보다 자율권이 주어질 때 성과가 큽니다.',
+        wealth: '큰 그림을 보고 투자하거나 장기적으로 자산을 키워가는 성향입니다. 체면 소비만 줄이면 안정적인 기반을 다질 수 있습니다.',
+        care: '고집이 세 보이거나 융통성이 부족하다는 오해를 살 수 있습니다. 가끔은 주변의 조언을 부드럽게 수용하는 여유가 복을 키웁니다.',
+      },
+      1: {
+        title: '유연하게 피어나는 들꽃과 덩굴 (을목 · 乙木)',
+        emoji: '🌿',
+        summary: '부드러운 외면 속에 놀라운 생명력과 적응력을 품은 외유내강형입니다. 어떤 환경에서도 살아남는 끈기가 강점입니다.',
+        trait: '섬세하고 눈치가 빠르며, 사람들과 자연스럽게 어우러지는 친화력이 좋습니다. 위기 상황에서도 유연하게 우회로를 찾는 현실 감각이 뛰어납니다.',
+        work: '소통·협업, 디자인·콘텐츠·마케팅, 상담·인사·네트워킹 분야에서 능력을 발휘합니다. 팀의 윤활유 역할을 톡톡히 해냅니다.',
+        wealth: '작은 수익도 꾸준히 모아 알차게 불리는 실속파입니다. 주변 인맥이나 정보를 통해 좋은 기회를 얻는 경우가 많습니다.',
+        care: '타인의 시선이나 감정에 지나치게 신경 쓰다 에너지를 소진할 수 있습니다. 나만의 기준선과 거절하는 연습이 필요합니다.',
+      },
+      2: {
+        title: '세상을 밝히는 뜨거운 태양 (병화 · 丙火)',
+        emoji: '☀️',
+        summary: '밝고 에너지가 넘치며 주변을 환하게 만드는 존재감의 소유자입니다. 뒤끝이 없고 솔직담백한 매력이 있습니다.',
+        trait: '낙천적이고 열정적이며, 숨기는 것 없이 투명하게 행동합니다. 사람들의 시선을 자연스럽게 모으고 분위기를 주도하는 힘이 큽니다.',
+        work: '발표·강연·방송·영업·브랜딩·마케팅처럼 자신을 드러내고 에너지를 전달하는 일에서 최고의 시너지가 납니다.',
+        wealth: '통 크게 벌고 시원하게 쓰는 편입니다. 기분에 따른 충동 지출만 자동저축으로 분리해 두면 재물 흐름이 훨씬 탄탄해집니다.',
+        care: '감정 기복이나 성급한 결정으로 뒷심이 약해질 수 있습니다. 시작의 열정을 마무리 단계까지 차분히 이어가는 루틴이 도움이 됩니다.',
+      },
+      3: {
+        title: '어둠을 밝히는 따뜻한 촛불 (정화 · 丁火)',
+        emoji: '🕯️',
+        summary: '차분하고 섬세하지만 내면에 깊은 열정과 집중력을 지닌 탐구형입니다. 타인을 배려하는 온기가 매력입니다.',
+        trait: '관찰력과 직관이 뛰어나며, 한 가지에 몰입하면 전문성을 끝까지 파고듭니다. 겉으로는 조용해도 속마음은 단단하고 분명합니다.',
+        work: '연구·개발·IT·분석·글쓰기·예술·전문직처럼 깊이 있는 집중과 디테일이 필요한 분야에서 높은 평가를 받습니다.',
+        wealth: '안정적이고 계획적인 자산 관리를 선호합니다. 전문 기술이나 본인만의 지식 콘텐츠가 장기적인 재물 창구가 됩니다.',
+        care: '속으로 고민을 오래 쌓아두거나 예민해질 수 있습니다. 믿을 수 있는 사람과 대화하거나 규칙적인 휴식으로 마음의 열기를 식혀주세요.',
+      },
+      4: {
+        title: '묵직하고 든든한 큰 산 (무토 · 戊土)',
+        emoji: '⛰️',
+        summary: '신뢰감과 포용력이 뛰어나 주변 사람들이 자연스럽게 기대는 든든한 버팀목형입니다. 쉽게 흔들리지 않는 뚝심이 강점입니다.',
+        trait: '스케일이 크고 신용을 중시합니다. 급하게 움직이기보다 상황을 충분히 살핀 뒤 묵직하게 한 걸음을 내딛는 신중함이 있습니다.',
+        work: '총괄 관리·부동산·금융·컨설팅·조직 운영·중재 역할에서 신뢰를 얻습니다. 장기 프로젝트의 중심을 잡는 데 탁월합니다.',
+        wealth: '단기 투기보다는 부동산·장기 투자처럼 묵직하고 안정적인 자산 축적과 잘 맞습니다. 신용이 곧 재물로 이어지는 타입입니다.',
+        care: '변화를 받아들이는 속도가 다소 느리거나 무뚝뚝해 보일 수 있습니다. 새로운 트렌드에 가볍게 발을 담가보는 유연함이 운을 트여줍니다.',
+      },
+      5: {
+        title: '만물을 길러내는 비옥한 대지 (기토 · 己土)',
+        emoji: '🌾',
+        summary: '실속 있고 꼼꼼하며 주변을 알뜰하게 챙기는 실무형 인재입니다. 꾸준함과 성실함으로 신뢰를 쌓습니다.',
+        trait: '현실 감각이 뛰어나고 디테일을 놓치지 않습니다. 겉으로 과시하기보다 내실을 다지며, 타인의 필요를 세심하게 파악하는 능력이 좋습니다.',
+        work: '재무·회계·운영·교육·기획·데이터 관리·서비스 기획 등 꼼꼼한 정리와 실무 완성도가 중요한 분야에서 빛납니다.',
+        wealth: '가계부·예산 관리에 강하고 알뜰하게 종잣돈을 모으는 재주가 있습니다. 작은 습관이 큰 자산으로 이어지는 타입입니다.',
+        care: '지나친 완벽주의나 걱정으로 스스로를 피곤하게 만들 수 있습니다. 80%만 되어도 먼저 실행해 보는 과감함이 필요합니다.',
+      },
+      6: {
+        title: '단단하게 벼려진 강철과 원석 (경금 · 庚金)',
+        emoji: '⚔️',
+        summary: '의리와 결단력이 뚜렷하고 공과 사가 분명한 원칙주의자입니다. 단련될수록 빛이 나는 강한 멘탈을 지녔습니다.',
+        trait: '군더더기를 싫어하고 핵심을 정확히 짚어냅니다. 옳고 그름에 대한 기준이 명확하며, 어려운 문제일수록 정면 돌파하는 추진력이 있습니다.',
+        work: '엔지니어링·IT 아키텍처·법무·감사·금융·의사결정·위기 관리 분야에서 탁월한 문제 해결 능력을 보여줍니다.',
+        wealth: '정당한 노력과 실력으로 확실한 보상을 얻는 구조가 잘 맞습니다. 기준이 명확해 불필요한 손실을 잘 방어합니다.',
+        care: '직설적인 화법이 상대에게 차갑게 들릴 수 있습니다. 결론을 말하기 전 따뜻한 공감 한 마디를 더하면 인복이 크게 늘어납니다.',
+      },
+      7: {
+        title: '정교하게 세공된 빛나는 보석 (신금 · 辛金)',
+        emoji: '💎',
+        summary: '깔끔하고 예리한 감각과 높은 미적·지적 기준을 지닌 완성도 추구형입니다. 자신만의 고유한 품격과 색깔이 뚜렷합니다.',
+        trait: '디테일에 강하고 사물의 본질과 약점을 빠르게 간파합니다. 깔끔한 일 처리와 세련된 취향으로 주변의 시선을 끕니다.',
+        work: '브랜딩·디자인·품질관리·데이터 분석·전문 자격·보석/뷰티/라이프스타일·정밀 기획 분야에서 높은 가치를 인정받습니다.',
+        wealth: '가치 있는 것에 선별적으로 투자하는 안목이 좋습니다. 퀄리티를 높여 단가를 올리는 전략이 재물운과 잘 맞습니다.',
+        care: '자신과 타인에게 엄격해 스트레스를 받기 쉽습니다. 완벽하지 않은 순간도 자연스럽게 받아들이는 여유가 운을 부드럽게 만듭니다.',
+      },
+      8: {
+        title: '넓고 깊게 흐르는 큰 바다 (임수 · 壬水)',
+        emoji: '🌊',
+        summary: '지혜롭고 스케일이 크며 어떤 그릇에도 담길 수 있는 유연한 전략가입니다. 통찰력과 임기응변이 뛰어납니다.',
+        trait: '머리가 빠르게 돌아가고 정보 수집·종합 능력이 탁월합니다. 겉으로는 차분해 보여도 속으로는 큰 구상과 야망을 품고 있습니다.',
+        work: '전략 기획·무역·유통·IT/AI·플랫폼·미디어·글로벌 비즈니스처럼 흐름을 읽고 넓게 확장하는 분야에서 크게 성장합니다.',
+        wealth: '돈의 흐름과 트렌드를 읽는 감각이 뛰어납니다. 한 곳에 묶이기보다 다양한 파이프라인을 만드는 구조가 유리합니다.',
+        care: '생각이 너무 많아 실행이 지연되거나 마음이 분산될 수 있습니다. 지금 당장 집중할 1~2가지 목표를 명확히 고정해 두세요.',
+      },
+      9: {
+        title: '만물을 적시는 맑은 단비와 샘물 (계수 · 癸水)',
+        emoji: '💧',
+        summary: '총명하고 감수성이 풍부하며 조용히 스며들어 결과를 만들어내는 지혜형입니다. 섬세한 직관과 기획력이 강점입니다.',
+        trait: '상대의 마음을 읽는 공감 능력과 창의적 아이디어가 뛰어납니다. 크게 티 내지 않고도 필요한 곳에 정확히 도움을 주는 현명함이 있습니다.',
+        work: '기획·콘텐츠·연구·상담·교육·디자인·심리·아이디어 기반 비즈니스에서 남다른 감각을 발휘합니다.',
+        wealth: '아이디어와 지식, 꾸준한 소액 누적이 모여 큰 흐름을 만듭니다. 안정적인 현금흐름과 비상금 관리에 강점이 있습니다.',
+        care: '주변 분위기에 영향을 받거나 생각이 깊어져 우울감에 빠질 수 있습니다. 몸을 움직이는 가벼운 운동과 햇볕이 좋은 처방입니다.',
+      },
+    };
+
+    // ==================== 오늘의 운세 뽑기 카드 18종 ====================
+    const FORTUNE_CARDS = [
+      { grade: '대길', emoji: '🌟', title: '뜻밖의 순풍이 부는 날', keyword: '#순조로운진행 #좋은소식 #자신감', msg: '막혀 있던 일에 시원한 돌파구가 열립니다. 망설이던 연락이나 미뤄둔 업무를 오늘 처리하면 기대 이상의 긍정적인 반응을 얻을 수 있습니다.', good: '미뤄둔 연락 먼저 보내기, 중요한 결정 마무리하기', avoid: '지나친 겸손으로 좋은 기회를 사양하는 것', lucky: '따뜻한 아메리카노 · 네이비 계열 소품' },
+      { grade: '대길', emoji: '💰', title: '작은 실속이 큰 복으로 쌓이는 날', keyword: '#재물운상승 #알뜰한이득 #보상', msg: '금전적·물질적으로 기분 좋은 소식이나 혜택이 따르기 좋은 하루입니다. 그동안 성실히 쌓아온 노력이 눈에 보이는 결과로 돌아오기 시작합니다.', good: '지출 내역 정리, 쿠폰·혜택 챙기기, 업무 성과 기록', avoid: '확인 없이 서둘러 결제하거나 충동구매하기', lucky: '든든한 국밥/덮밥 · 골드 또는 베이지 아이템' },
+      { grade: '상길', emoji: '🤝', title: '귀인의 한마디가 빛나는 날', keyword: '#인복 #협업시너지 #좋은대화', msg: '혼자 고민하던 문제의 실마리를 주변 사람과의 짧은 대화에서 발견하게 됩니다. 먼저 건네는 밝은 인사가 뜻밖의 도움으로 이어집니다.', good: '동료·지인에게 안부 묻기, 의견 경청하기', avoid: '혼자 모든 짐을 떠안고 끙끙 앓는 태도', lucky: '달콤한 디저트 나누기 · 화이트 톤 아이템' },
+      { grade: '상길', emoji: '🚀', title: '실행력이 행운을 부르는 날', keyword: '#추진력 #스타트 #집중몰입', msg: '완벽한 준비보다 가벼운 첫걸음이 훨씬 큰 결과를 만드는 날입니다. 오전 중에 가장 중요한 일 하나만 끝내두면 하루 전체가 가벼워집니다.', good: '가장 중요한 일 1가지를 오전에 먼저 착수하기', avoid: '완벽주의 때문에 시작을 계속 미루는 것', lucky: '시원한 탄산수 · 깔끔한 메모장/펜' },
+      { grade: '상길', emoji: '💡', title: '번뜩이는 아이디어가 찾아오는 날', keyword: '#영감 #창의력 #문제해결', msg: '평소와 다른 시각에서 사물을 바라보면 의외의 해답이 보입니다. 산책이나 이동 중에 떠오른 작은 생각을 놓치지 말고 꼭 메모해 두세요.', good: '떠오른 아이디어 즉시 메모하기, 새로운 루트 산책', avoid: '늘 하던 방식만 고집하며 변화를 거부하는 것', lucky: '향긋한 허브티 · 민트/초록색 포인트' },
+      { grade: '길', emoji: '🌿', title: '차분한 정리가 복을 부르는 날', keyword: '#정돈 #리셋 #마음의여유', msg: '속도를 내기보다 주변과 생각을 정돈할수록 운의 흐름이 맑아집니다. 책상 위나 스마트폰 파일을 가볍게 정리하면 막혔던 기분도 함께 풀립니다.', good: '책상·파일 10분 정리, 할 일 목록 3개로 압축하기', avoid: '여러 일을 한꺼번에 벌려놓고 산만해지기', lucky: '가벼운 샐러드/포케 · 우드 톤 소품' },
+      { grade: '길', emoji: '🍀', title: '소소한 행운이 톡톡 터지는 날', keyword: '#소확행 #타이밍 #기분전환', msg: '거창한 사건은 없지만 신호가 잘 맞거나 먹고 싶던 메뉴를 즐기는 등 작은 행운이 이어집니다. 가벼운 마음으로 하루를 즐길수록 운이 더 좋아집니다.', good: '좋아하는 음악 듣기, 나만의 작은 보상 챙기기', avoid: '사소한 일에 예민하게 반응하며 기분 망치기', lucky: '바삭한 간식/베이커리 · 노란색 포인트' },
+      { grade: '길', emoji: '📚', title: '배움과 기록이 자산이 되는 날', keyword: '#성장 #자기계발 #인사이트', msg: '오늘 읽은 글이나 새로 익힌 작은 지식이 머지않아 유용하게 쓰입니다. 15분만 투자해 관심 분야를 공부하거나 기록으로 남겨보세요.', good: '책·아티클 1편 읽기, 오늘 배운 점 3줄 기록', avoid: '목적 없이 스마트폰 숏폼만 오래 보기', lucky: '따뜻한 라떼 · 독서/학습 앱' },
+      { grade: '길', emoji: '🛡️', title: '단단한 중심이 나를 지키는 날', keyword: '#평정심 #신뢰 #꾸준함', msg: '주변이 다소 분주하더라도 내 페이스를 지키면 결국 가장 안정적인 결과를 얻습니다. 오늘의 성실한 태도가 주변에 깊은 신뢰를 남깁니다.', good: '정해진 루틴 지키기, 약속 시간 5분 일찍 도착하기', avoid: '남의 속도에 휘둘려 무리하게 따라가는 것', lucky: '따뜻한 보리차 · 단정한 시계/액세서리' },
+      { grade: '중길', emoji: '🌤️', title: '오후부터 서서히 풀리는 날', keyword: '#대기만성 #전환점 #인내', msg: '오전에는 다소 컨디션이 무겁거나 일이 더딜 수 있지만, 점심 이후부터 흐름이 매끄러워집니다. 초반에 조급해하지 않는 것이 오늘의 핵심입니다.', good: '점심시간 10분 바깥 공기 쐬기, 천천히 호흡하기', avoid: '오전 컨디션만으로 하루 전체를 비관하기', lucky: '따뜻한 면 요리 · 밝은 하늘색 아이템' },
+      { grade: '중길', emoji: '🎯', title: '선택과 집중이 필요한 날', keyword: '#우선순위 #효율 #핵심집중', msg: '모든 일을 다 잘하려 하기보다 꼭 필요한 20%에 힘을 쏟아야 성과가 납니다. 불필요한 요청은 정중하게 조율해 내 시간을 확보하세요.', good: '오늘 반드시 끝낼 핵심 업무 1~2개만 선별하기', avoid: '거절하지 못해 내 할 일을 뒤로 미루는 것', lucky: '깔끔한 한식 백반 · 블랙/그레이 아이템' },
+      { grade: '중길', emoji: '🧭', title: '한 번 더 확인하면 완벽한 날', keyword: '#꼼꼼함 #점검 #실수방지', msg: '속도전보다 정확성이 빛을 발하는 날입니다. 숫자·일정·오탈자처럼 사소한 디테일을 한 번만 더 점검하면 큰 실수를 깔끔하게 예방할 수 있습니다.', good: '전송 전 10초 재확인, 일정표 미리 체크하기', avoid: '대충 짐작하고 넘기거나 급하게 답변 보내기', lucky: '고소한 견과류 · 체크리스트 메모' },
+      { grade: '소길', emoji: '☕', title: '잠시 멈춤이 약이 되는 날', keyword: '#휴식 #재충전 #컨디션관리', msg: '지금은 무리해서 달리기보다 에너지를 채워야 다음 도약이 가능합니다. 오늘 저녁만큼은 일 걱정을 내려놓고 충분한 휴식을 선물하세요.', good: '따뜻한 샤워, 30분 일찍 잠자리에 들기', avoid: '늦은 밤 카페인 섭취와 과도한 야근/고민', lucky: '따뜻한 유자차/캐모마일 · 편안한 홈웨어' },
+      { grade: '소길', emoji: '🗣️', title: '말 한마디에 복이 깃드는 날', keyword: '#부드러운화법 #경청 #배려', msg: '똑같은 내용도 어떻게 전하느냐에 따라 결과가 크게 달라집니다. 직설적인 지적보다 칭찬과 공감을 먼저 건네면 관계가 한결 부드러워집니다.', good: '상대의 노고를 먼저 인정해 주는 말 건네기', avoid: '감정이 앞선 즉흥적인 반박이나 날 선 말투', lucky: '상큼한 과일/주스 · 부드러운 파스텔 톤' },
+      { grade: '소길', emoji: '🔍', title: '기다림 속에서 기회가 익는 날', keyword: '#관망 #신중함 #때를기다림', msg: '당장 결론이 나지 않는 일에 애태우지 않아도 됩니다. 한 발 물러서서 상황을 지켜보면 오히려 더 유리한 조건과 타이밍이 찾아옵니다.', good: '큰 결정은 하루만 숙고하기, 정보 충분히 모으기', avoid: '조바심 때문에 불리한 조건에 성급히 합의하기', lucky: '담백한 국물 요리 · 차분한 브라운 계열' },
+      { grade: '평길', emoji: '🌊', title: '물 흐르듯 유연하게 넘기는 날', keyword: '#유연함 #스트레스프리 #적응력', msg: '예상치 못한 작은 일정 변경이 생길 수 있지만, 유연하게 받아들이면 오히려 더 편한 방향으로 흘러갑니다. 힘을 빼고 흐름에 맡겨보세요.', good: '계획이 틀어져도 웃어넘기기, 플랜 B 가볍게 쓰기', avoid: '예상 밖의 변수에 화를 내거나 고집부리기', lucky: '시원한 물 한 잔 · 편안한 운동화' },
+    ];
+
+    // ==================== 오행 상생·상극(십신 그룹) 계산 ====================
+    // 목(0) -> 화(1) -> 토(2) -> 금(3) -> 수(4) -> 목(0)
+    const EL_INDEX = { '목': 0, '화': 1, '토': 2, '금': 3, '수': 4 };
+
+    function getTenGodGroup(dayEl, targetEl) {
+      const d = EL_INDEX[dayEl];
+      const t = EL_INDEX[targetEl];
+      const diff = (t - d + 5) % 5;
+      if (diff === 0) return { group: '비겁', label: '비겁(나와 같은 기운)', desc: '주체성과 자신감이 높아지는 기운' };
+      if (diff === 1) return { group: '식상', label: '식상(표현·창의의 기운)', desc: '아이디어와 말솜씨, 실행력이 살아나는 기운' };
+      if (diff === 2) return { group: '재성', label: '재성(재물·결실의 기운)', desc: '현실 감각과 성과, 재물 흐름이 활발한 기운' };
+      if (diff === 3) return { group: '관성', label: '관성(명예·책임의 기운)', desc: '질서와 집중력, 사회적 평가가 높아지는 기운' };
+      return { group: '인성', label: '인성(지혜·도움의 기운)', desc: '학업·문서운과 주변의 응원이 따르는 기운' };
+    }
+
+    // ==================== 만세력 간지 계산 로직 ====================
+    // 절기 근사일 (월별 절입일: 1월 소한 6일, 2월 입춘 4일, 3월 경칩 6일, ...)
+    const SOLAR_TERM_DAY = [0, 6, 4, 6, 5, 6, 6, 7, 8, 8, 8, 7, 7];
+
+    function getDayPillarIdx(y, m, d) {
+      // UTC 기준 일수 차이 (2024-01-01 = 甲子 = 0)
+      const baseUtc = Date.UTC(2024, 0, 1);
+      const targetUtc = Date.UTC(y, m - 1, d);
+      const diffDays = Math.round((targetUtc - baseUtc) / 86400000);
+      return ((diffDays % 60) + 60) % 60;
+    }
+
+    function calculateSaju(y, m, d, hourIdx) {
+      // 1. 년주 (입춘 2/4 기준)
+      const sajuYear = (m < 2 || (m === 2 && d < 4)) ? y - 1 : y;
+      const yearIdx = ((sajuYear - 4) % 60 + 60) % 60;
+      const yearStem = yearIdx % 10;
+      const yearBranch = yearIdx % 12;
+
+      // 2. 월주 (절기 기준: 2월 입춘=인월(2) ... 1월 소한=축월(1))
+      // solarMonthOrder: 0=인(2월), 1=묘(3월), ..., 10=자(12월), 11=축(1월)
+      let adjMonth = m;
+      if (d < SOLAR_TERM_DAY[m]) {
+        adjMonth = m === 1 ? 12 : m - 1;
+      }
+      const monthOrderFromIn = (adjMonth + 10) % 12; // Feb(2)->0(인), Mar(3)->1(묘), ..., Jan(1)->11(축)
+      const monthBranch = (monthOrderFromIn + 2) % 12;
+      // 오호둔월법: 연간(yearStem % 5) -> 인월 천간 = (yearStem % 5) * 2 + 2
+      const firstMonthStem = ((yearStem % 5) * 2 + 2) % 10;
+      const monthStem = (firstMonthStem + monthOrderFromIn) % 10;
+
+      // 3. 일주
+      const dayIdx = getDayPillarIdx(y, m, d);
+      const dayStem = dayIdx % 10;
+      const dayBranch = dayIdx % 12;
+
+      // 4. 시주 (오서둔시법: 일간(dayStem % 5) -> 자시 천간 = (dayStem % 5) * 2)
+      let hourPillar = null;
+      if (hourIdx !== 'unknown' && hourIdx !== null && hourIdx !== undefined) {
+        const hBranch = parseInt(hourIdx, 10);
+        const firstHourStem = ((dayStem % 5) * 2) % 10;
+        const hStem = (firstHourStem + hBranch) % 10;
+        hourPillar = { stem: hStem, branch: hBranch };
+      }
+
+      return {
+        sajuYear,
+        year: { stem: yearStem, branch: yearBranch },
+        month: { stem: monthStem, branch: monthBranch },
+        day: { stem: dayStem, branch: dayBranch },
+        hour: hourPillar,
+      };
+    }
+
+    function countElements(saju) {
+      const counts = { '목': 0, '화': 0, '토': 0, '금': 0, '수': 0 };
+      const pillars = [saju.year, saju.month, saju.day];
+      if (saju.hour) pillars.push(saju.hour);
+      pillars.forEach(p => {
+        counts[STEMS[p.stem].el]++;
+        counts[BRANCHES[p.branch].el]++;
+      });
+      return { counts, total: pillars.length * 2 };
+    }
+
+    // ==================== 상태 및 유틸 ====================
+    const state = {
+      activeTab: 'saju',
+      lastSajuSummary: '',
+      lastDrawSummary: '',
+      deckIndices: [],
+      pickedSlot: null,
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    function copyText(text, label = '복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function seededHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function saveBirthInfo(data) {
+      try {
+        localStorage.setItem('worksmart_saju_profile_v1', JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function loadBirthInfo() {
+      try {
+        const raw = localStorage.getItem('worksmart_saju_profile_v1');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    // ==================== TAB 1 렌더링: 사주 간단 풀이 ====================
+    function renderSajuResult(name, dateStr, hourVal, gender) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!y || !m || !d) return;
+
+      const saju = calculateSaju(y, m, d, hourVal);
+      const dayStemObj = STEMS[saju.day.stem];
+      const dayBranchObj = BRANCHES[saju.day.branch];
+      const yearBranchObj = BRANCHES[saju.year.branch];
+      const dmInfo = DAY_MASTER_INFO[saju.day.stem];
+      const displayName = name.trim() ? `${name.trim()}님` : '회원님';
+
+      // 1. 요약 배너
+      document.getElementById('resDayMasterBadge').textContent = `일간: ${dayStemObj.ko}${dayStemObj.el}(${dayStemObj.hj}) · ${dayStemObj.ko}${dayBranchObj.ko}일주`;
+      document.getElementById('resZodiacBadge').textContent = `${yearBranchObj.emoji} ${STEMS[saju.year.stem].ko}${yearBranchObj.ko}년 (${yearBranchObj.animal}띠)`;
+      document.getElementById('resSymbolEmoji').textContent = dmInfo.emoji;
+      document.getElementById('resHeadline').textContent = `${displayName}은 "${dmInfo.title}"`;
+      document.getElementById('resSubline').textContent = dmInfo.summary;
+
+      const hourLabel = hourVal === 'unknown' ? '시간 모름' : document.getElementById('inpBirthHour').selectedOptions[0]?.textContent || '';
+      const genderLabel = gender === 'M' ? ' · 남성' : gender === 'F' ? ' · 여성' : '';
+      document.getElementById('resBirthMeta').textContent = `양력 ${y}.${String(m).padStart(2,'0')}.${String(d).padStart(2,'0')} (${hourLabel})${genderLabel}`;
+
+      // 2. 4기둥 원국표 (전통 배치: 시주 | 일주 | 월주 | 년주)
+      const cols = [
+        { title: '시주 (말년)', data: saju.hour, isDay: false },
+        { title: '일주 (나)', data: saju.day, isDay: true },
+        { title: '월주 (사회)', data: saju.month, isDay: false },
+        { title: '년주 (초년)', data: saju.year, isDay: false },
+      ];
+
+      document.getElementById('pillarsGrid').innerHTML = cols.map(col => {
+        if (!col.data) {
+          return `
+            <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-3 flex flex-col items-center justify-center text-center min-h-[168px]">
+              <span class="text-[11px] font-bold text-slate-400 mb-2">${col.title}</span>
+              <span class="text-2xl text-slate-300 font-bold">?</span>
+              <span class="text-[10px] text-slate-400 mt-1">시간 미입력</span>
+            </div>
+          `;
+        }
+        const st = STEMS[col.data.stem];
+        const br = BRANCHES[col.data.branch];
+        const stMeta = EL_META[st.el];
+        const brMeta = EL_META[br.el];
+        const stRel = col.isDay ? '나(일간)' : getTenGodGroup(dayStemObj.el, st.el).group;
+        const brRel = getTenGodGroup(dayStemObj.el, br.el).group;
+
+        return `
+          <div class="rounded-2xl border-2 ${col.isDay ? 'border-indigo-400 bg-indigo-50/20 shadow-xs' : 'border-slate-200 bg-white'} p-2.5 sm:p-3.5 flex flex-col items-center text-center space-y-2">
+            <span class="text-[11px] font-bold ${col.isDay ? 'text-indigo-700' : 'text-slate-500'}">${col.title}</span>
+            <div class="w-full rounded-xl border ${stMeta.bg} py-2 px-1">
+              <div class="text-[10px] font-semibold opacity-75">${stRel}</div>
+              <div class="font-hanja text-2xl sm:text-3xl font-bold leading-tight">${st.hj}</div>
+              <div class="text-xs font-bold">${st.ko} (${st.yy}${st.el})</div>
+            </div>
+            <div class="w-full rounded-xl border ${brMeta.bg} py-2 px-1">
+              <div class="font-hanja text-2xl sm:text-3xl font-bold leading-tight">${br.hj}</div>
+              <div class="text-xs font-bold">${br.ko} (${br.yy}${br.el})</div>
+              <div class="text-[10px] font-semibold opacity-75">${brRel} · ${br.animal}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. 오행 분포 차트
+      const { counts, total } = countElements(saju);
+      document.getElementById('elementsChart').innerHTML = EL_ORDER.map(el => {
+        const cnt = counts[el];
+        const pct = Math.round((cnt / total) * 100);
+        const meta = EL_META[el];
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">${meta.name} <span class="font-normal text-slate-400">· ${meta.ko}</span></span>
+              <span class="font-bold text-slate-800">${cnt}개 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${meta.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 가장 강한 오행 / 부족한 오행 찾기
+      const sortedDesc = [...EL_ORDER].sort((a, b) => counts[b] - counts[a]);
+      const sortedAsc = [...EL_ORDER].sort((a, b) => counts[a] - counts[b]);
+      const strongEl = sortedDesc[0];
+      const weakEl = sortedAsc[0];
+      const zeroEls = EL_ORDER.filter(e => counts[e] === 0);
+
+      const weakText = zeroEls.length > 0
+        ? `현재 원국에 <strong>${zeroEls.map(e => EL_META[e].name).join(', ')}</strong> 기운이 비어 있습니다. 부족한 <strong>${EL_META[weakEl].name}</strong>(${EL_META[weakEl].short})을 일상에서 의식적으로 채워주면 전체적인 운의 균형이 좋아집니다.`
+        : `다섯 가지 오행이 고르게 분포되어 기본 균형이 좋은 편입니다. 그중 상대적으로 비중이 적은 <strong>${EL_META[weakEl].name}</strong> 기운을 보태주면 더욱 안정적입니다.`;
+
+      document.getElementById('elementBalanceText').innerHTML = `
+        <p>• <strong>가장 두드러진 기운:</strong> <span class="font-bold text-indigo-700">${EL_META[strongEl].name} (${counts[strongEl]}개)</span> — ${EL_META[strongEl].short}이 강하게 작용합니다.</p>
+        <p>• <strong>보완 추천 기운:</strong> ${weakText}</p>
+      `;
+
+      const weakMeta = EL_META[weakEl];
+      document.getElementById('luckyChips').innerHTML = `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-center">
+          <div class="text-[10px] font-bold text-slate-400">보완 행운색</div>
+          <div class="text-xs font-bold text-slate-800 mt-0.5">${weakMeta.luckyColor}</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-center">
+          <div class="text-[10px] font-bold text-slate-400">행운 방향</div>
+          <div class="text-xs font-bold text-slate-800 mt-0.5">${weakMeta.luckyDir}</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-center">
+          <div class="text-[10px] font-bold text-slate-400">개운 습관</div>
+          <div class="text-[11px] font-bold text-slate-800 mt-0.5 leading-snug">${weakMeta.luckyHabit.split(' · ')[0]}</div>
+        </div>
+      `;
+
+      // 4. 4대 성향 카드
+      document.getElementById('resTraitMain').textContent = dmInfo.trait;
+      document.getElementById('resTraitWork').textContent = dmInfo.work;
+      document.getElementById('resTraitWealth').textContent = dmInfo.wealth;
+      document.getElementById('resTraitCare').textContent = dmInfo.care;
+
+      document.getElementById('sajuResultArea').classList.remove('hidden');
+
+      // 복사 텍스트 구성
+      const pillarStr = [
+        `${STEMS[saju.year.stem].ko}${BRANCHES[saju.year.branch].ko}년`,
+        `${STEMS[saju.month.stem].ko}${BRANCHES[saju.month.branch].ko}월`,
+        `${dayStemObj.ko}${dayBranchObj.ko}일`,
+        saju.hour ? `${STEMS[saju.hour.stem].ko}${BRANCHES[saju.hour.branch].ko}시` : '시간모름',
+      ].join(' / ');
+
+      state.lastSajuSummary = `[사주 간단 풀이 - ${displayName}]\n` +
+        `• 만세력: ${pillarStr} (${yearBranchObj.animal}띠)\n` +
+        `• 일간 성향: ${dmInfo.title}\n` +
+        `• 핵심 요약: ${dmInfo.summary}\n` +
+        `• 오행 분포: 목${counts['목']} 화${counts['화']} 토${counts['토']} 금${counts['금']} 수${counts['수']} (보완 추천: ${weakMeta.name} / ${weakMeta.luckyColor})\n` +
+        `👉 무료 사주 풀이: https://rhtmfkr-ops.github.io/tools/saju_fortune.html`;
+
+      // 오늘의 운세 탭의 빠른 생년월일 입력칸에도 동기화
+      const quickBirth = document.getElementById('inpQuickBirth');
+      if (quickBirth) quickBirth.value = dateStr;
+      renderDailySajuFortune(dateStr, name);
+    }
+
+    // ==================== TAB 2 렌더링: 오늘의 운세 뽑기 ====================
+    function getTodayInfo() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const daysKo = ['일', '월', '화', '수', '목', '금', '토'];
+      const dayIdx = getDayPillarIdx(y, m, d);
+      const st = STEMS[dayIdx % 10];
+      const br = BRANCHES[dayIdx % 12];
+      return {
+        y, m, d,
+        dateKey: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,
+        label: `${y}년 ${m}월 ${d}일 (${daysKo[now.getDay()]})`,
+        stem: st,
+        branch: br,
+        dayIdx,
+      };
+    }
+
+    function initDrawCards(forceRandom = false) {
+      const today = getTodayInfo();
+      document.getElementById('todayDateLabel').textContent = `${today.label} 오늘의 운세`;
+      document.getElementById('todayIljinBadge').textContent =
+        `오늘의 일진: ${today.stem.ko}${today.branch.ko}일 (${today.stem.hj}${today.branch.hj} · ${today.stem.el}/${today.branch.el})`;
+      document.getElementById('todayIljinDesc').textContent =
+        `오늘은 ${EL_META[today.stem.el].name}(${EL_META[today.stem.el].short})과 ${EL_META[today.branch.el].name}의 기운이 함께 흐르는 날입니다.`;
+
+      // 3장의 서로 다른 운세 카드 인덱스 뽑기
+      const pool = FORTUNE_CARDS.map((_, i) => i);
+      if (!forceRandom) {
+        // 기본은 날짜 기반 셔플
+        let seed = seededHash(`draw-${today.dateKey}`);
+        for (let i = pool.length - 1; i > 0; i--) {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          const j = seed % (i + 1);
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      } else {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      }
+
+      state.deckIndices = pool.slice(0, 3);
+      state.pickedSlot = null;
+      document.getElementById('drawnCardResult').classList.add('hidden');
+      renderDrawCardDeck();
+    }
+
+    function renderDrawCardDeck() {
+      const labels = ['첫 번째 카드', '두 번째 카드', '세 번째 카드'];
+      const symbols = ['🌙', '✨', '☀️'];
+
+      document.getElementById('drawCardsGrid').innerHTML = [0, 1, 2].map(slot => {
+        const isPicked = state.pickedSlot === slot;
+        const isOther = state.pickedSlot !== null && !isPicked;
+        const cardData = FORTUNE_CARDS[state.deckIndices[slot]];
+
+        if (isPicked) {
+          return `
+            <button type="button" data-pick-slot="${slot}"
+              class="rounded-2xl border-2 border-indigo-500 bg-gradient-to-b from-indigo-50 to-white p-4 min-h-[150px] sm:min-h-[170px] flex flex-col items-center justify-center text-center shadow-md animate-pop">
+              <span class="text-4xl mb-2">${cardData.emoji}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white">${cardData.grade}</span>
+              <span class="text-xs font-bold text-slate-800 mt-2 leading-snug">${cardData.title}</span>
+            </button>
+          `;
+        }
+
+        return `
+          <button type="button" data-pick-slot="${slot}"
+            class="fortune-pick-card rounded-2xl border-2 ${isOther ? 'border-slate-200 opacity-45' : 'border-indigo-200 hover:border-indigo-400'} bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 text-white p-4 min-h-[150px] sm:min-h-[170px] flex flex-col items-center justify-center text-center shadow-sm">
+            <div class="w-11 h-11 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-2xl mb-2.5">
+              ${symbols[slot]}
+            </div>
+            <span class="text-xs font-bold text-indigo-100">${labels[slot]}</span>
+            <span class="text-[10px] text-indigo-300/80 mt-1">클릭하여 뽑기</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-pick-slot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const slot = parseInt(btn.getAttribute('data-pick-slot'), 10);
+          state.pickedSlot = slot;
+          const card = FORTUNE_CARDS[state.deckIndices[slot]];
+          renderDrawCardDeck();
+
+          document.getElementById('drawEmoji').textContent = card.emoji;
+          document.getElementById('drawGradeBadge').textContent = card.grade;
+          document.getElementById('drawTitle').textContent = card.title;
+          document.getElementById('drawKeyword').textContent = card.keyword;
+          document.getElementById('drawMessage').textContent = card.msg;
+          document.getElementById('drawGoodAct').textContent = card.good;
+          document.getElementById('drawAvoidAct').textContent = card.avoid;
+          document.getElementById('drawLuckyItem').textContent = card.lucky;
+
+          const box = document.getElementById('drawnCardResult');
+          box.classList.remove('hidden');
+
+          const today = getTodayInfo();
+          state.lastDrawSummary = `[${today.label} 오늘의 운세 카드]\n` +
+            `• 결과: [${card.grade}] ${card.title} (${card.keyword})\n` +
+            `• 조언: ${card.msg}\n` +
+            `• 추천 행동: ${card.good}\n` +
+            `• 행운 아이템: ${card.lucky}`;
+        });
+      });
+    }
+
+    // ==================== 내 사주 맞춤 오늘의 일진 운세 ====================
+    const REL_DAILY_COPY = {
+      '비겁': {
+        title: '내 페이스가 살아나는 주도적인 하루',
+        summary: '오늘의 일진이 내 일간과 같은 기운을 이루어 추진력과 집중력이 좋습니다. 주도적으로 일을 이끌되, 주변과의 의견 조율만 부드럽게 챙기면 완벽합니다.',
+        work: '혼자 맡은 과제나 밀린 실무를 속도감 있게 처리하기 좋은 날입니다.',
+        wealth: '평소 기준대로 지출하면 무리 없으나, 지인과의 즉흥 지출은 한 번만 점검하세요.',
+        love: '솔직한 대화가 통하는 날입니다. 먼저 가볍게 안부를 건네보세요.',
+        health: '에너지가 좋은 편이나 과욕으로 무리하지 않도록 스트레칭을 곁들이세요.',
+      },
+      '식상': {
+        title: '아이디어와 표현력이 빛나는 활기찬 하루',
+        summary: '내 기운이 자연스럽게 밖으로 뻗어 나가는 날입니다. 기획·발표·글쓰기·소통에서 좋은 아이디어가 떠오르며 주변의 호응을 얻기 쉽습니다.',
+        work: '새로운 제안이나 개선 아이디어를 꺼내기에 아주 좋은 타이밍입니다.',
+        wealth: '부수입 아이디어나 실속 있는 정보가 들어오기 좋은 흐름입니다.',
+        love: '유쾌한 대화로 분위기가 밝아집니다. 칭찬 한마디가 큰 호감을 부릅니다.',
+        health: '말과 활동이 많아질 수 있으니 목 관리와 충분한 수분 섭취를 챙기세요.',
+      },
+      '재성': {
+        title: '현실적인 성과와 실속을 챙기는 하루',
+        summary: '목표가 뚜렷해지고 눈에 보이는 결과물을 만들기 좋은 날입니다. 금전 관리, 업무 마감, 실질적인 협상에서 유리한 흐름이 들어옵니다.',
+        work: '마무리가 필요한 업무나 수치·정산 관련 작업에서 높은 완성도를 냅니다.',
+        wealth: '재물운이 활발합니다. 꼭 필요한 소비와 알뜰한 혜택을 구분해 챙겨보세요.',
+        love: '상대방의 실질적인 필요를 챙겨주는 세심한 배려가 신뢰를 높여줍니다.',
+        health: '집중력이 높아 피로를 잊기 쉬우니 식사 시간을 놓치지 마세요.',
+      },
+      '관성': {
+        title: '신뢰와 책임감이 돋보이는 단정한 하루',
+        summary: '원칙과 집중력이 살아나 주변에서 믿음직하다는 평가를 듣기 좋은 날입니다. 중요한 일정이나 공식적인 자리에서 차분한 태도가 빛을 발합니다.',
+        work: '보고·면접·중요 미팅처럼 신뢰도가 중요한 일정에 유리한 기운입니다.',
+        wealth: '계획된 예산 안에서 안정적으로 관리하기 좋은 날입니다.',
+        love: '약속을 지키는 성실한 태도가 관계의 믿음을 한층 단단하게 합니다.',
+        health: '긴장감이 쌓일 수 있으니 퇴근 후 따뜻한 휴식으로 어깨 힘을 풀어주세요.',
+      },
+      '인성': {
+        title: '지혜와 주변의 응원이 따르는 편안한 하루',
+        summary: '오늘의 기운이 나를 생(生)해 주는 날로, 마음이 한결 안정되고 주변의 도움이나 유익한 정보를 얻기 쉽습니다. 학습·문서·계획 수립에 최적입니다.',
+        work: '문서 정리, 자료 조사, 새로운 기술이나 지식을 익히는 일에 성과가 큽니다.',
+        wealth: '큰 지출 없이 안정적인 흐름이며, 장기적인 재테크 공부에 좋은 날입니다.',
+        love: '편안하고 따뜻한 교감이 이루어집니다. 가족이나 가까운 지인과 시간을 보내보세요.',
+        health: '컨디션 회복에 좋은 날입니다. 충분한 수면으로 에너지를 보충하세요.',
+      },
+    };
+
+    function renderDailySajuFortune(dateStr, name = '') {
+      const emptyBox = document.getElementById('dailySajuEmpty');
+      const resBox = document.getElementById('dailySajuResult');
+      if (!dateStr) {
+        emptyBox.classList.remove('hidden');
+        resBox.classList.add('hidden');
+        return;
+      }
+
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!y || !m || !d) return;
+
+      const userSaju = calculateSaju(y, m, d, 'unknown');
+      const userDayStem = STEMS[userSaju.day.stem];
+      const today = getTodayInfo();
+      const rel = getTenGodGroup(userDayStem.el, today.stem.el);
+      const copy = REL_DAILY_COPY[rel.group];
+
+      // 날짜 + 생년월일 고정 시드로 일관된 오늘의 점수 산출
+      const h1 = seededHash(`${dateStr}|${today.dateKey}|total`);
+      const h2 = seededHash(`${dateStr}|${today.dateKey}|work`);
+      const h3 = seededHash(`${dateStr}|${today.dateKey}|wealth`);
+      const h4 = seededHash(`${dateStr}|${today.dateKey}|love`);
+      const h5 = seededHash(`${dateStr}|${today.dateKey}|health`);
+
+      // 상생(인성/식상/재성)에 소폭 가중치
+      const baseBonus = (rel.group === '인성' || rel.group === '재성' || rel.group === '식상') ? 6 : 2;
+      const sWork = Math.min(98, 70 + (h2 % 24) + baseBonus);
+      const sWealth = Math.min(98, 68 + (h3 % 25) + (rel.group === '재성' ? 6 : 0));
+      const sLove = Math.min(98, 70 + (h4 % 24) + (rel.group === '식상' ? 4 : 0));
+      const sHealth = Math.min(98, 72 + (h5 % 22));
+      const totalScore = Math.round((sWork + sWealth + sLove + sHealth) / 4);
+
+      const userLabel = name && name.trim() ? `${name.trim()}님` : `${y}.${m}.${d}생`;
+      document.getElementById('dailyUserTag').textContent = `${userLabel} · 일간 ${userDayStem.ko}${userDayStem.el}(${userDayStem.hj})`;
+      document.getElementById('dailyRelTag').textContent = `오늘의 기운: ${rel.label}`;
+      document.getElementById('dailyMainTitle').textContent = copy.title;
+      document.getElementById('dailyMainSummary').textContent = copy.summary;
+      document.getElementById('dailyTotalScore').textContent = totalScore;
+
+      const cats = [
+        { icon: '💼', name: '직장 · 학업운', score: sWork, text: copy.work, bar: 'bg-indigo-500' },
+        { icon: '💰', name: '재물 · 실속운', score: sWealth, text: copy.wealth, bar: 'bg-emerald-500' },
+        { icon: '🤝', name: '대인 · 애정운', score: sLove, text: copy.love, bar: 'bg-rose-500' },
+        { icon: '🔋', name: '건강 · 컨디션', score: sHealth, text: copy.health, bar: 'bg-amber-500' },
+      ];
+
+      document.getElementById('dailyCategoriesGrid').innerHTML = cats.map(c => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">${c.icon} ${c.name}</span>
+            <span class="text-xs font-extrabold text-indigo-600">${c.score}점</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${c.bar} rounded-full" style="width: ${c.score}%"></div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${c.text}</p>
+        </div>
+      `).join('');
+
+      // 행운 요소
+      const luckyNums = `${(h1 % 9) + 1}, ${((h2 % 35) + 10)}`;
+      const luckyEl = EL_ORDER[(EL_INDEX[userDayStem.el] + 4) % 5]; // 나를 돕는 인성 오행
+      const luckyMeta = EL_META[luckyEl];
+      const luckyTimes = ['오전 9~11시', '낮 12~2시', '오후 3~5시', '저녁 7~9시'];
+      const luckyTime = luckyTimes[h1 % luckyTimes.length];
+
+      document.getElementById('dailyLuckyRow').innerHTML = `
+        <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3 text-center">
+          <div class="text-[10px] font-bold text-indigo-400">행운의 숫자</div>
+          <div class="text-xs sm:text-sm font-extrabold text-indigo-900 mt-0.5">${luckyNums}</div>
+        </div>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-100 p-3 text-center">
+          <div class="text-[10px] font-bold text-amber-500">행운의 색상</div>
+          <div class="text-xs sm:text-sm font-extrabold text-amber-900 mt-0.5">${luckyMeta.luckyColor.split(' · ')[0]}</div>
+        </div>
+        <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-3 text-center">
+          <div class="text-[10px] font-bold text-emerald-500">행운의 방향</div>
+          <div class="text-xs sm:text-sm font-extrabold text-emerald-900 mt-0.5">${luckyMeta.luckyDir}</div>
+        </div>
+        <div class="rounded-xl bg-sky-50/70 border border-sky-100 p-3 text-center">
+          <div class="text-[10px] font-bold text-sky-500">행운 시간대</div>
+          <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5">${luckyTime}</div>
+        </div>
+      `;
+
+      emptyBox.classList.add('hidden');
+      resBox.classList.remove('hidden');
+    }
+
+    // ==================== 탭 전환 & 이벤트 바인딩 ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const act = btn.getAttribute('data-tab') === tabName;
+        btn.setAttribute('aria-selected', String(act));
+        btn.className = act
+          ? 'main-tab-btn py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-2'
+          : 'main-tab-btn py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center gap-2';
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) {
+        blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+      }
+
+      // 탭 전환
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      // 사주 폼 제출
+      document.getElementById('sajuForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('inpName').value.trim();
+        const birthDate = document.getElementById('inpBirthDate').value;
+        const birthHour = document.getElementById('inpBirthHour').value;
+        const gender = document.getElementById('inpGender').value;
+        if (!birthDate) {
+          showToast('양력 생년월일을 입력해 주세요.');
+          return;
+        }
+        saveBirthInfo({ name, birthDate, birthHour, gender });
+        renderSajuResult(name, birthDate, birthHour, gender);
+        showToast('사주 간단 풀이가 완료되었습니다.');
+      });
+
+      // 예시 생년월일 체험
+      document.getElementById('btnQuickSample').addEventListener('click', () => {
+        document.getElementById('inpName').value = '워크스마트';
+        document.getElementById('inpBirthDate').value = '1992-05-15';
+        document.getElementById('inpBirthHour').value = '4';
+        document.getElementById('inpGender').value = 'none';
+        renderSajuResult('워크스마트', '1992-05-15', '4', 'none');
+        showToast('예시 사주(1992.05.15 진시)를 불러왔습니다.');
+      });
+
+      // 사주 -> 오늘의 운세 이동 버튼
+      document.getElementById('btnGoTodayFromSaju').addEventListener('click', () => {
+        switchTab('today');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // 복사 버튼들
+      document.getElementById('btnCopySaju').addEventListener('click', () => {
+        copyText(state.lastSajuSummary, '사주 풀이 요약이 클립보드에 복사되었습니다.');
+      });
+      document.getElementById('btnCopyDraw').addEventListener('click', () => {
+        copyText(state.lastDrawSummary, '오늘의 운세 카드가 클립보드에 복사되었습니다.');
+      });
+
+      // 오늘의 운세 카드 다시 섞기
+      document.getElementById('btnRedrawCards').addEventListener('click', () => {
+        initDrawCards(true);
+        showToast('운세 카드를 새로 섞었습니다. 1장을 뽑아보세요!');
+      });
+
+      // 오늘의 운세 탭 내 빠른 생년월일 확인
+      document.getElementById('btnCalcDailySaju').addEventListener('click', () => {
+        const dStr = document.getElementById('inpQuickBirth').value;
+        if (!dStr) {
+          showToast('생년월일을 선택해 주세요.');
+          return;
+        }
+        const name = document.getElementById('inpName').value.trim();
+        renderDailySajuFortune(dStr, name);
+        showToast('오늘의 맞춤 일진 운세가 업데이트되었습니다.');
+      });
+
+      // 초기화
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        if (!confirm('입력한 생년월일과 저장된 정보를 초기화할까요?')) return;
+        try { localStorage.removeItem('worksmart_saju_profile_v1'); } catch (e) {}
+        document.getElementById('sajuForm').reset();
+        document.getElementById('inpQuickBirth').value = '';
+        document.getElementById('savedBadge').classList.add('hidden');
+        document.getElementById('sajuResultArea').classList.add('hidden');
+        document.getElementById('dailySajuResult').classList.add('hidden');
+        document.getElementById('dailySajuEmpty').classList.remove('hidden');
+        initDrawCards(false);
+        showToast('초기화되었습니다.');
+      });
+
+      // 오늘의 운세 카드 초기화
+      initDrawCards(false);
+
+      // 저장된 프로필 자동 복원
+      const saved = loadBirthInfo();
+      if (saved && saved.birthDate) {
+        document.getElementById('inpName').value = saved.name || '';
+        document.getElementById('inpBirthDate').value = saved.birthDate;
+        document.getElementById('inpBirthHour').value = saved.birthHour || 'unknown';
+        document.getElementById('inpGender').value = saved.gender || 'none';
+        document.getElementById('savedBadge').classList.remove('hidden');
+        renderSajuResult(saved.name || '', saved.birthDate, saved.birthHour || 'unknown', saved.gender || 'none');
+      }
+    });
+  </script>
+</body>
+</html>
