@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>더치페이 · N분의 1 올인원 정산기 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          🧾
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">더치페이 · N분의 1 올인원 정산기</h1>
+            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              술값 차등 · 최소 송금 · 카톡 공지
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">회식 음주/비음주 차등 정산부터 1~3차·여행 다중 결제자 최소 송금 계산까지 한 번에 해결합니다.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 2대 메인 탭 -->
+    <section class="bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200 shadow-sm p-3">
+      <div class="grid grid-cols-2 gap-2" role="tablist">
+        <button type="button" data-tab="quick" role="tab" aria-selected="true"
+          class="main-tab-btn py-3 px-4 rounded-xl text-xs sm:text-base font-bold transition bg-brand-600 text-white shadow-sm flex items-center justify-center gap-2">
+          <span>🍻</span>
+          <span>빠른 회식 · 술값 차등 정산</span>
+        </button>
+        <button type="button" data-tab="multi" role="tab" aria-selected="false"
+          class="main-tab-btn py-3 px-4 rounded-xl text-xs sm:text-base font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center gap-2">
+          <span>✈️</span>
+          <span>다중 결제 · 여행 최소 송금</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: 빠른 회식 · 술값 차등 정산 -->
+    <!-- ================================================================ -->
+    <section id="panel-quick" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 좌측: 입력 폼 -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">회식 · 모임 금액 입력</h2>
+            <p class="text-xs text-slate-500 mt-0.5">식사비(공통)와 주류비(음주자)를 나누어 공정하게 정산합니다.</p>
+          </div>
+          <button id="btnQuickReset" type="button" class="text-xs font-bold text-slate-400 hover:text-rose-600">초기화</button>
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label for="qTitle" class="block text-xs font-bold text-slate-700 mb-1">모임 / 회식 이름</label>
+            <input id="qTitle" type="text" value="오늘 저녁 모임" placeholder="예: 팀 회식, 동기 모임"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="qFoodCost" class="block text-xs font-bold text-slate-700 mb-1">식사·공통 비용 (원)</label>
+              <input id="qFoodCost" type="number" min="0" step="100" value="120000"
+                class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="qDrinkCost" class="block text-xs font-bold text-slate-700 mb-1">주류·술값 (원, 선택)</label>
+              <input id="qDrinkCost" type="number" min="0" step="100" value="45000"
+                class="w-full px-3.5 py-2.5 text-sm font-bold bg-amber-50/70 border border-amber-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="qTotalPeople" class="block text-xs font-bold text-slate-700 mb-1">총 인원 (명)</label>
+              <input id="qTotalPeople" type="number" min="1" max="100" value="5"
+                class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="qDrinkPeople" class="block text-xs font-bold text-slate-700 mb-1">그중 음주 인원 (명)</label>
+              <input id="qDrinkPeople" type="number" min="0" max="100" value="3"
+                class="w-full px-3.5 py-2.5 text-sm font-bold bg-amber-50/70 border border-amber-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="qRoundUnit" class="block text-xs font-bold text-slate-700 mb-1">금액 절사 단위</label>
+              <select id="qRoundUnit" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="1">1원 단위 (정확히)</option>
+                <option value="100" selected>100원 단위</option>
+                <option value="1000">1,000원 단위</option>
+              </select>
+            </div>
+            <div>
+              <label for="qRoundMode" class="block text-xs font-bold text-slate-700 mb-1">절사 방식</label>
+              <select id="qRoundMode" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="ceil" selected>올림 (총무 손해 방지)</option>
+                <option value="round">반올림</option>
+                <option value="floor">내림 (깔끔하게 버림)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 총무 계좌 정보 (자동 저장) -->
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">총무 입금 계좌 (선택 · 브라우저 자동 저장)</span>
+              <span class="text-[10px] text-slate-400">카톡 공지문에 자동 포함</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="accBank" type="text" placeholder="은행 (예: 토스)"
+                class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <input id="accNumber" type="text" placeholder="계좌번호"
+                class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <input id="accHolder" type="text" placeholder="예금주"
+                class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측: 실시간 정산 결과 & 카톡 공지 미리보기 -->
+      <div class="lg:col-span-6 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">1인당 정산 결과</h2>
+              <p id="qTotalSummary" class="text-xs text-slate-500 mt-0.5">총 지출 165,000원</p>
+            </div>
+            <button id="btnCopyQuick" type="button"
+              class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition">
+              📋 카톡 공지 복사
+            </button>
+          </div>
+
+          <div id="qResultCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- JS 동적 렌더링 -->
+          </div>
+
+          <div id="qRemainderInfo" class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs text-slate-600 leading-relaxed">
+            <!-- 자투리 안내 -->
+          </div>
+
+          <!-- 카톡 공지문 미리보기 -->
+          <div class="space-y-1.5 pt-1">
+            <div class="text-xs font-bold text-slate-600">카톡 단톡방 공지 미리보기</div>
+            <pre id="qNoticePreview" class="w-full p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs leading-relaxed whitespace-pre-wrap font-sans"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: 다중 결제 · 여행 최소 송금 정산 -->
+    <!-- ================================================================ -->
+    <section id="panel-multi" class="tab-panel hidden space-y-5">
+
+      <!-- 상단: 참가자 관리 & 샘플 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">1. 정산 참가자 관리</h2>
+            <p class="text-xs text-slate-500 mt-0.5">1·2·3차 또는 여행 중 여러 명이 나눠 결제했을 때 최소 송금 횟수로 자동 정리합니다.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="btnSampleTrip" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">✈️ 여행 샘플</button>
+            <button id="btnSampleParty" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">🍻 1~3차 회식 샘플</button>
+            <button id="btnMultiReset" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">초기화</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2 max-w-md">
+          <input id="inpNewMember" type="text" maxlength="12" placeholder="참가자 이름 입력 (쉼표로 여러 명 가능)"
+            class="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <button id="btnAddMember" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+            + 추가
+          </button>
+        </div>
+
+        <div id="memberChipList" class="flex flex-wrap gap-1.5">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 중단: 지출 내역 추가 + 목록 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 지출 추가 폼 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+          <h3 class="text-sm font-bold text-slate-900">2. 지출 내역 추가</h3>
+
+          <div>
+            <label for="mExpTitle" class="block text-xs font-bold text-slate-700 mb-1">항목명</label>
+            <input id="mExpTitle" type="text" placeholder="예: 1차 삼겹살, 숙소, 렌터카, 카페"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-7">
+              <label for="mExpAmount" class="block text-xs font-bold text-slate-700 mb-1">결제 금액</label>
+              <input id="mExpAmount" type="number" min="1" step="any" placeholder="금액 입력"
+                class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div class="col-span-5">
+              <label for="mExpCurrency" class="block text-xs font-bold text-slate-700 mb-1">통화</label>
+              <select id="mExpCurrency" class="w-full px-2.5 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="KRW">🇰🇷 원 (KRW)</option>
+                <option value="JPY">🇯🇵 엔 (JPY)</option>
+                <option value="USD">🇺🇸 달러 (USD)</option>
+                <option value="EUR">🇪🇺 유로 (EUR)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 외화 환율 입력 (외화 선택 시 노출) -->
+          <div id="fxRateRow" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 flex items-center justify-between gap-2 text-xs">
+            <span id="fxRateLabel" class="font-bold text-sky-900">1 JPY 당 원화(KRW):</span>
+            <input id="mFxRate" type="number" step="0.01" value="9.2"
+              class="w-24 px-2.5 py-1 text-right font-bold bg-white border border-sky-300 rounded-lg" />
+          </div>
+
+          <div>
+            <label for="mExpPayer" class="block text-xs font-bold text-slate-700 mb-1">결제한 사람</label>
+            <select id="mExpPayer" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl"></select>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700">함께 나눌 인원 (참여자 선택)</label>
+              <button id="btnToggleAllParticipants" type="button" class="text-[11px] font-bold text-brand-600 hover:underline">전체 선택/해제</button>
+            </div>
+            <div id="mParticipantsChecks" class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <!-- JS 동적 렌더링 -->
+            </div>
+          </div>
+
+          <button id="btnAddExpense" type="button"
+            class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-xs transition">
+            + 지출 내역 추가
+          </button>
+        </div>
+
+        <!-- 우측: 지출 목록 & 최소 송금 결과 -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- 지출 내역 리스트 -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h3 class="text-sm font-bold text-slate-900">등록된 지출 내역</h3>
+              <span id="mTotalExpenseBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700">총 0원</span>
+            </div>
+            <div id="mExpenseList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              <!-- JS 동적 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 최소 송금 정산 결과 -->
+          <div class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">3. 최소 송금 정산 결과</h3>
+                <p class="text-xs text-slate-500 mt-0.5">복잡한 채무 관계를 최소 횟수의 송금으로 자동 압축했습니다.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="mRoundUnit" class="px-2.5 py-1.5 text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg">
+                  <option value="1">1원 단위</option>
+                  <option value="100" selected>100원 반올림</option>
+                  <option value="1000">1,000원 반올림</option>
+                </select>
+                <button id="btnCopyMulti" type="button" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition">
+                  📋 정산표 복사
+                </button>
+              </div>
+            </div>
+
+            <!-- 송금 리스트 -->
+            <div id="mTransferList" class="space-y-2">
+              <!-- JS 동적 렌더링 -->
+            </div>
+
+            <!-- 개인별 정산 요약표 -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="text-xs font-bold text-slate-600">개인별 결제 · 부담 요약</div>
+              <div id="mPersonSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- JS 동적 렌더링 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·실무 팁 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 일상 유용 도구를 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    입력한 계좌번호와 정산 내역은 외부 서버로 전송되지 않으며 본인 브라우저에만 임시 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    // =========================================================
+    // [배포 설정] 워크스마트 랩 네이버 블로그 주소
+    // =========================================================
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+
+    const ACCOUNT_KEY = 'worksmart_dutch_account_v1';
+    const MULTI_KEY = 'worksmart_dutch_multi_v1';
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2100);
+    }
+
+    function copyText(text, label = '클립보드에 복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function fmtWon(n) {
+      return `${Math.round(n).toLocaleString()}원`;
+    }
+
+    function applyRound(val, unit, mode) {
+      if (unit <= 1) return Math.round(val);
+      if (mode === 'ceil') return Math.ceil(val / unit) * unit;
+      if (mode === 'floor') return Math.floor(val / unit) * unit;
+      return Math.round(val / unit) * unit;
+    }
+
+    function getAccountLine() {
+      const bank = document.getElementById('accBank').value.trim();
+      const num = document.getElementById('accNumber').value.trim();
+      const holder = document.getElementById('accHolder').value.trim();
+      if (!bank && !num && !holder) return '';
+      return `🏦 입금 계좌: ${[bank, num, holder ? `(${holder})` : ''].filter(Boolean).join(' ')}`;
+    }
+
+    function saveAccount() {
+      try {
+        localStorage.setItem(ACCOUNT_KEY, JSON.stringify({
+          bank: document.getElementById('accBank').value,
+          num: document.getElementById('accNumber').value,
+          holder: document.getElementById('accHolder').value,
+        }));
+      } catch (e) {}
+    }
+
+    function loadAccount() {
+      try {
+        const raw = localStorage.getItem(ACCOUNT_KEY);
+        if (!raw) return;
+        const a = JSON.parse(raw);
+        document.getElementById('accBank').value = a.bank || '';
+        document.getElementById('accNumber').value = a.num || '';
+        document.getElementById('accHolder').value = a.holder || '';
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // TAB 1: 빠른 회식 · 술값 차등 정산
+    // =========================================================================
+    let lastQuickNotice = '';
+
+    function calcQuickSplit() {
+      const title = document.getElementById('qTitle').value.trim() || '모임 정산';
+      const food = Math.max(0, parseFloat(document.getElementById('qFoodCost').value) || 0);
+      const drink = Math.max(0, parseFloat(document.getElementById('qDrinkCost').value) || 0);
+      const totalP = Math.max(1, parseInt(document.getElementById('qTotalPeople').value, 10) || 1);
+      let drinkP = Math.max(0, parseInt(document.getElementById('qDrinkPeople').value, 10) || 0);
+      if (drinkP > totalP) {
+        drinkP = totalP;
+        document.getElementById('qDrinkPeople').value = totalP;
+      }
+      const nonDrinkP = totalP - drinkP;
+
+      const unit = parseInt(document.getElementById('qRoundUnit').value, 10) || 1;
+      const mode = document.getElementById('qRoundMode').value;
+
+      const totalCost = food + drink;
+      const foodPer = food / totalP;
+      const drinkPer = (drink > 0 && drinkP > 0) ? (drink / drinkP) : 0;
+
+      const nonDrinkerRaw = foodPer;
+      const drinkerRaw = foodPer + drinkPer;
+
+      const nonDrinkerPay = applyRound(nonDrinkerRaw, unit, mode);
+      const drinkerPay = applyRound(drinkerRaw, unit, mode);
+
+      const collected = (drink > 0 && drinkP > 0)
+        ? (drinkerPay * drinkP + nonDrinkerPay * nonDrinkP)
+        : (applyRound(totalCost / totalP, unit, mode) * totalP);
+      const diff = collected - totalCost;
+
+      document.getElementById('qTotalSummary').textContent =
+        `총 지출 ${fmtWon(totalCost)} (공통 ${fmtWon(food)} + 주류 ${fmtWon(drink)}) · 총 ${totalP}명`;
+
+      const cards = document.getElementById('qResultCards');
+      if (drink > 0 && drinkP > 0 && nonDrinkP > 0) {
+        cards.innerHTML = `
+          <div class="rounded-2xl border-2 border-amber-300 bg-amber-50/60 p-4 space-y-1">
+            <div class="text-xs font-bold text-amber-800">🍺 음주자 (${drinkP}명)</div>
+            <div class="text-2xl font-extrabold text-slate-900">${fmtWon(drinkerPay)}</div>
+            <div class="text-[11px] text-slate-500">식사 ${fmtWon(foodPer)} + 술값 ${fmtWon(drinkPer)}</div>
+          </div>
+          <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 p-4 space-y-1">
+            <div class="text-xs font-bold text-indigo-700">🥤 비음주자 (${nonDrinkP}명)</div>
+            <div class="text-2xl font-extrabold text-slate-900">${fmtWon(nonDrinkerPay)}</div>
+            <div class="text-[11px] text-slate-500">식사·공통비만 부담</div>
+          </div>
+        `;
+      } else {
+        const equalPay = applyRound(totalCost / totalP, unit, mode);
+        cards.innerHTML = `
+          <div class="sm:col-span-2 rounded-2xl border-2 border-brand-200 bg-brand-50/50 p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-brand-700">전원 균등 1/N (${totalP}명)</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">${fmtWon(equalPay)}</div>
+            </div>
+            <span class="text-3xl">🧾</span>
+          </div>
+        `;
+      }
+
+      const remEl = document.getElementById('qRemainderInfo');
+      if (diff === 0) {
+        remEl.innerHTML = `✅ 절사 차액 없이 <strong>딱 떨어지게</strong> 정산됩니다. (예상 수금액 ${fmtWon(collected)})`;
+      } else if (diff > 0) {
+        remEl.innerHTML = `💡 예상 수금액 <strong>${fmtWon(collected)}</strong> — 실제 결제액보다 <strong class="text-emerald-700">+${fmtWon(diff)}</strong> 남습니다. (총무 수고비 또는 2차/간식 보탬)`;
+      } else {
+        remEl.innerHTML = `⚠️ 예상 수금액 <strong>${fmtWon(collected)}</strong> — 실제 결제액보다 <strong class="text-rose-600">${fmtWon(Math.abs(diff))}</strong> 부족합니다. (올림 절사 선택 시 총무 손해를 방지할 수 있습니다)`;
+      }
+
+      // 카톡 공지문 생성
+      const lines = [`[${title} 정산 안내]`, `• 총 금액: ${fmtWon(totalCost)} (${totalP}명)`];
+      if (drink > 0 && drinkP > 0 && nonDrinkP > 0) {
+        lines.push(`• 🍺 음주자 (${drinkP}명): 1인 ${fmtWon(drinkerPay)}`);
+        lines.push(`• 🥤 비음주자 (${nonDrinkP}명): 1인 ${fmtWon(nonDrinkerPay)}`);
+      } else {
+        const equalPay = applyRound(totalCost / totalP, unit, mode);
+        lines.push(`• 1인당 정산 금액: ${fmtWon(equalPay)}`);
+      }
+      const accLine = getAccountLine();
+      if (accLine) lines.push(accLine);
+      lines.push('확인 후 편하실 때 송금 부탁드립니다! 😊');
+
+      lastQuickNotice = lines.join('\n');
+      document.getElementById('qNoticePreview').textContent = lastQuickNotice;
+    }
+
+    // =========================================================================
+    // TAB 2: 다중 결제 · 여행 최소 송금 정산
+    // =========================================================================
+    const DEFAULT_FX = { KRW: 1, JPY: 9.2, USD: 1420, EUR: 1520 };
+
+    const multiState = {
+      members: ['민수', '서연', '지훈', '유진'],
+      expenses: [
+        { id: 1, title: '1차 삼겹살', amount: 112000, currency: 'KRW', fx: 1, krw: 112000, payer: '민수', participants: ['민수', '서연', '지훈', '유진'] },
+        { id: 2, title: '2차 이자카야', amount: 66000, currency: 'KRW', fx: 1, krw: 66000, payer: '서연', participants: ['민수', '서연', '지훈'] },
+        { id: 3, title: '커피·디저트', amount: 24000, currency: 'KRW', fx: 1, krw: 24000, payer: '지훈', participants: ['민수', '서연', '지훈', '유진'] },
+      ],
+    };
+
+    let lastMultiNotice = '';
+
+    function saveMulti() {
+      try {
+        localStorage.setItem(MULTI_KEY, JSON.stringify(multiState));
+      } catch (e) {}
+    }
+
+    function loadMulti() {
+      try {
+        const raw = localStorage.getItem(MULTI_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.members) && Array.isArray(parsed.expenses)) {
+            multiState.members = parsed.members;
+            multiState.expenses = parsed.expenses;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function renderMultiMembers() {
+      const chipWrap = document.getElementById('memberChipList');
+      chipWrap.innerHTML = multiState.members.map(m => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+          <span>${m}</span>
+          <button type="button" data-del-member="${m}" class="text-indigo-400 hover:text-rose-600 font-bold">×</button>
+        </span>
+      `).join('') || `<span class="text-xs text-slate-400">참가자를 2명 이상 추가해 주세요.</span>`;
+
+      chipWrap.querySelectorAll('[data-del-member]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.getAttribute('data-del-member');
+          multiState.members = multiState.members.filter(x => x !== name);
+          multiState.expenses = multiState.expenses
+            .filter(e => e.payer !== name)
+            .map(e => ({ ...e, participants: e.participants.filter(p => p !== name) }))
+            .filter(e => e.participants.length > 0);
+          saveMulti();
+          renderMultiAll();
+        });
+      });
+
+      // 결제자 셀렉트 & 참여자 체크박스 갱신
+      const payerSel = document.getElementById('mExpPayer');
+      const prevPayer = payerSel.value;
+      payerSel.innerHTML = multiState.members.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (multiState.members.includes(prevPayer)) payerSel.value = prevPayer;
+
+      const partWrap = document.getElementById('mParticipantsChecks');
+      partWrap.innerHTML = multiState.members.map(m => `
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer select-none">
+          <input type="checkbox" class="m-part-chk rounded text-brand-600" value="${m}" checked />
+          <span>${m}</span>
+        </label>
+      `).join('');
+    }
+
+    function renderMultiExpenses() {
+      const wrap = document.getElementById('mExpenseList');
+      const totalKrw = multiState.expenses.reduce((s, e) => s + e.krw, 0);
+      document.getElementById('mTotalExpenseBadge').textContent = `총 ${fmtWon(totalKrw)}`;
+
+      if (!multiState.expenses.length) {
+        wrap.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">등록된 지출 내역이 없습니다. 좌측에서 지출을 추가해 보세요.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = multiState.expenses.map(e => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs sm:text-sm font-bold text-slate-900">${e.title}</span>
+              <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-indigo-700">결제: ${e.payer}</span>
+              ${e.currency !== 'KRW' ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">${e.amount.toLocaleString()} ${e.currency}</span>` : ''}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5 truncate">참여(${e.participants.length}명): ${e.participants.join(', ')}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs sm:text-sm font-extrabold text-slate-900">${fmtWon(e.krw)}</span>
+            <button type="button" data-del-exp="${e.id}" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('[data-del-exp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = parseFloat(btn.getAttribute('data-del-exp'));
+          multiState.expenses = multiState.expenses.filter(e => e.id !== id);
+          saveMulti();
+          renderMultiExpenses();
+          renderMultiSettlement();
+        });
+      });
+    }
+
+    function renderMultiSettlement() {
+      const tWrap = document.getElementById('mTransferList');
+      const pWrap = document.getElementById('mPersonSummary');
+      const unit = parseInt(document.getElementById('mRoundUnit').value, 10) || 1;
+
+      if (multiState.members.length < 2 || multiState.expenses.length === 0) {
+        tWrap.innerHTML = `<div class="py-5 text-center text-xs text-slate-400">참가자 2명 이상과 지출 내역을 등록하면 최소 송금 내역이 자동 계산됩니다.</div>`;
+        pWrap.innerHTML = '';
+        lastMultiNotice = '';
+        return;
+      }
+
+      const paid = {};
+      const owed = {};
+      multiState.members.forEach(m => { paid[m] = 0; owed[m] = 0; });
+
+      multiState.expenses.forEach(e => {
+        if (paid[e.payer] !== undefined) paid[e.payer] += e.krw;
+        const share = e.krw / e.participants.length;
+        e.participants.forEach(p => {
+          if (owed[p] !== undefined) owed[p] += share;
+        });
+      });
+
+      // 순정산액 = 결제액 - 부담액 (+: 받을 돈, -: 보낼 돈)
+      const creditors = [];
+      const debtors = [];
+      multiState.members.forEach(m => {
+        const net = paid[m] - owed[m];
+        if (net > 0.5) creditors.push({ name: m, amount: net });
+        else if (net < -0.5) debtors.push({ name: m, amount: -net });
+      });
+
+      creditors.sort((a, b) => b.amount - a.amount);
+      debtors.sort((a, b) => b.amount - a.amount);
+
+      // 최소 송금 매칭 (Greedy)
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const d = debtors[i];
+        const c = creditors[j];
+        const amt = Math.min(d.amount, c.amount);
+        const roundedAmt = applyRound(amt, unit, 'round');
+        if (roundedAmt > 0) {
+          transfers.push({ from: d.name, to: c.name, amount: roundedAmt });
+        }
+        d.amount -= amt;
+        c.amount -= amt;
+        if (d.amount < 0.5) i++;
+        if (c.amount < 0.5) j++;
+      }
+
+      if (!transfers.length) {
+        tWrap.innerHTML = `<div class="py-4 text-center text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl">🎉 모두 동일하게 부담해 추가로 송금할 내역이 없습니다!</div>`;
+      } else {
+        tWrap.innerHTML = transfers.map(t => `
+          <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 px-4 py-3 flex items-center justify-between gap-2 animate-pop">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900">
+              <span class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-rose-600">${t.from}</span>
+              <span class="text-slate-400">→</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-emerald-700">${t.to}</span>
+            </div>
+            <span class="text-sm sm:text-base font-extrabold text-brand-700">${fmtWon(t.amount)}</span>
+          </div>
+        `).join('');
+      }
+
+      pWrap.innerHTML = multiState.members.map(m => {
+        const net = paid[m] - owed[m];
+        const netCls = net > 1 ? 'text-emerald-700' : net < -1 ? 'text-rose-600' : 'text-slate-500';
+        const netTxt = net > 1 ? `+${fmtWon(net)} 받음` : net < -1 ? `-${fmtWon(Math.abs(net))} 보냄` : '정산 완료';
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 flex items-center justify-between text-xs">
+            <div>
+              <div class="font-bold text-slate-900">${m}</div>
+              <div class="text-[10px] text-slate-400">결제 ${fmtWon(paid[m])} · 부담 ${fmtWon(owed[m])}</div>
+            </div>
+            <span class="font-extrabold ${netCls}">${netTxt}</span>
+          </div>
+        `;
+      }).join('');
+
+      // 복사용 정산 공지문
+      const totalKrw = multiState.expenses.reduce((s, e) => s + e.krw, 0);
+      const lines = [
+        `[다중 결제 정산 안내 · 총 ${fmtWon(totalKrw)}]`,
+        ...multiState.expenses.map(e => `• ${e.title}: ${fmtWon(e.krw)} (결제: ${e.payer})`),
+        '',
+        '💸 최종 최소 송금 내역:',
+        ...(transfers.length ? transfers.map(t => `- ${t.from} → ${t.to} : ${fmtWon(t.amount)}`) : ['- 추가 송금 없음']),
+      ];
+      const accLine = getAccountLine();
+      if (accLine) lines.push('', accLine);
+      lastMultiNotice = lines.join('\n');
+    }
+
+    function renderMultiAll() {
+      renderMultiMembers();
+      renderMultiExpenses();
+      renderMultiSettlement();
+    }
+
+    // ==================== 탭 전환 & 이벤트 ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const act = btn.getAttribute('data-tab') === tabId;
+        btn.setAttribute('aria-selected', String(act));
+        btn.className = act
+          ? 'main-tab-btn py-3 px-4 rounded-xl text-xs sm:text-base font-bold transition bg-brand-600 text-white shadow-sm flex items-center justify-center gap-2'
+          : 'main-tab-btn py-3 px-4 rounded-xl text-xs sm:text-base font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center gap-2';
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+
+      loadAccount();
+      loadMulti();
+      calcQuickSplit();
+      renderMultiAll();
+
+      // 메인 탭
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      // TAB 1 입력 실시간 계산
+      ['qTitle', 'qFoodCost', 'qDrinkCost', 'qTotalPeople', 'qDrinkPeople', 'qRoundUnit', 'qRoundMode'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcQuickSplit);
+        document.getElementById(id).addEventListener('change', calcQuickSplit);
+      });
+
+      ['accBank', 'accNumber', 'accHolder'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          saveAccount();
+          calcQuickSplit();
+          renderMultiSettlement();
+        });
+      });
+
+      document.getElementById('btnQuickReset').addEventListener('click', () => {
+        document.getElementById('qTitle').value = '오늘 저녁 모임';
+        document.getElementById('qFoodCost').value = 0;
+        document.getElementById('qDrinkCost').value = 0;
+        document.getElementById('qTotalPeople').value = 4;
+        document.getElementById('qDrinkPeople').value = 0;
+        calcQuickSplit();
+      });
+
+      document.getElementById('btnCopyQuick').addEventListener('click', () => {
+        copyText(lastQuickNotice, '카톡 정산 공지가 복사되었습니다.');
+      });
+
+      // TAB 2 참가자 추가
+      function addMembersFromInput() {
+        const inp = document.getElementById('inpNewMember');
+        const names = (inp.value || '').split(',').map(s => s.trim()).filter(Boolean);
+        if (!names.length) return;
+        names.forEach(n => {
+          if (!multiState.members.includes(n)) multiState.members.push(n);
+        });
+        inp.value = '';
+        saveMulti();
+        renderMultiAll();
+      }
+      document.getElementById('btnAddMember').addEventListener('click', addMembersFromInput);
+      document.getElementById('inpNewMember').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addMembersFromInput(); }
+      });
+
+      // 통화 변경 시 환율 입력 표시
+      document.getElementById('mExpCurrency').addEventListener('change', (e) => {
+        const cur = e.target.value;
+        const row = document.getElementById('fxRateRow');
+        if (cur === 'KRW') {
+          row.classList.add('hidden');
+        } else {
+          row.classList.remove('hidden');
+          document.getElementById('fxRateLabel').textContent = `1 ${cur} 당 원화(KRW):`;
+          document.getElementById('mFxRate').value = DEFAULT_FX[cur] || 1000;
+        }
+      });
+
+      document.getElementById('btnToggleAllParticipants').addEventListener('click', () => {
+        const chks = Array.from(document.querySelectorAll('.m-part-chk'));
+        const allChecked = chks.every(c => c.checked);
+        chks.forEach(c => { c.checked = !allChecked; });
+      });
+
+      document.getElementById('btnAddExpense').addEventListener('click', () => {
+        const title = document.getElementById('mExpTitle').value.trim() || '지출 항목';
+        const amount = parseFloat(document.getElementById('mExpAmount').value);
+        const currency = document.getElementById('mExpCurrency').value;
+        const fx = currency === 'KRW' ? 1 : (parseFloat(document.getElementById('mFxRate').value) || 1);
+        const payer = document.getElementById('mExpPayer').value;
+        const participants = Array.from(document.querySelectorAll('.m-part-chk:checked')).map(c => c.value);
+
+        if (!amount || amount <= 0) {
+          showToast('결제 금액을 입력해 주세요.');
+          return;
+        }
+        if (!payer || !participants.length) {
+          showToast('결제자와 참여자를 1명 이상 선택해 주세요.');
+          return;
+        }
+
+        multiState.expenses.push({
+          id: Date.now() + Math.random(),
+          title,
+          amount,
+          currency,
+          fx,
+          krw: Math.round(amount * fx),
+          payer,
+          participants,
+        });
+
+        document.getElementById('mExpTitle').value = '';
+        document.getElementById('mExpAmount').value = '';
+        saveMulti();
+        renderMultiExpenses();
+        renderMultiSettlement();
+        showToast(`'${title}' 지출이 추가되었습니다.`);
+      });
+
+      document.getElementById('mRoundUnit').addEventListener('change', renderMultiSettlement);
+      document.getElementById('btnCopyMulti').addEventListener('click', () => {
+        copyText(lastMultiNotice, '최소 송금 정산표가 복사되었습니다.');
+      });
+
+      // 샘플 버튼들
+      document.getElementById('btnSampleTrip').addEventListener('click', () => {
+        multiState.members = ['민수', '서연', '지훈', '유진'];
+        multiState.expenses = [
+          { id: 101, title: '숙소 예약', amount: 280000, currency: 'KRW', fx: 1, krw: 280000, payer: '민수', participants: ['민수', '서연', '지훈', '유진'] },
+          { id: 102, title: '렌터카·주유', amount: 120000, currency: 'KRW', fx: 1, krw: 120000, payer: '지훈', participants: ['민수', '서연', '지훈', '유진'] },
+          { id: 103, title: '현지 저녁·라멘', amount: 12000, currency: 'JPY', fx: 9.2, krw: 110400, payer: '서연', participants: ['민수', '서연', '지훈', '유진'] },
+          { id: 104, title: '야식·맥주', amount: 36000, currency: 'KRW', fx: 1, krw: 36000, payer: '유진', participants: ['민수', '지훈', '유진'] },
+        ];
+        saveMulti();
+        renderMultiAll();
+        showToast('여행 정산 샘플(외화 포함)을 불러왔습니다.');
+      });
+
+      document.getElementById('btnSampleParty').addEventListener('click', () => {
+        multiState.members = ['민수', '서연', '지훈', '유진', '현우'];
+        multiState.expenses = [
+          { id: 201, title: '1차 고깃집', amount: 185000, currency: 'KRW', fx: 1, krw: 185000, payer: '민수', participants: ['민수', '서연', '지훈', '유진', '현우'] },
+          { id: 202, title: '2차 호프집', amount: 92000, currency: 'KRW', fx: 1, krw: 92000, payer: '서연', participants: ['민수', '서연', '지훈', '현우'] },
+          { id: 203, title: '3차 아이스크림·해장', amount: 27000, currency: 'KRW', fx: 1, krw: 27000, payer: '현우', participants: ['민수', '지훈', '현우'] },
+        ];
+        saveMulti();
+        renderMultiAll();
+        showToast('1~3차 회식 정산 샘플을 불러왔습니다.');
+      });
+
+      document.getElementById('btnMultiReset').addEventListener('click', () => {
+        if (!confirm('등록된 참가자와 지출 내역을 모두 초기화할까요?')) return;
+        multiState.members = ['참가자1', '참가자2', '참가자3'];
+        multiState.expenses = [];
+        saveMulti();
+        renderMultiAll();
+        showToast('다중 정산 내역이 초기화되었습니다.');
+      });
+    });
+  </script>
+</body>
+</html>
