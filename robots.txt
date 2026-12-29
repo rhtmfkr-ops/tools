@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rhtmfkr-ops.github.io/tools/sitemap.xml
