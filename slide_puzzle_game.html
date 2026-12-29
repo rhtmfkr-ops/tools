@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>슬라이드 퍼즐 (3×3 · 4×4 · 5×5 · 6×6) | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .puzzle-tile {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .puzzle-tile:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          🔢
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">슬라이드 퍼즐 (멀티 크기)</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              3×3 · 4×4 · 5×5 · 6×6
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">빈칸을 활용해 숫자를 순서대로 정렬하는 클래식 슬라이드 퍼즐입니다.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 크기 선택 및 컨트롤 바 -->
+    <section class="bg-white/90 rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-size="3" class="size-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            입문 (3×3)
+          </button>
+          <button type="button" data-size="4" class="size-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition">
+            표준 (4×4)
+          </button>
+          <button type="button" data-size="5" class="size-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            어려움 (5×5)
+          </button>
+          <button type="button" data-size="6" class="size-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            달인 (6×6)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnHintToggle" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+            💡 제자리 표시 ON
+          </button>
+          <button id="btnRestart" type="button"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition">
+            🔄 다시 섞기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 상단 스탯 바 -->
+    <section class="grid grid-cols-3 gap-3">
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">이동 횟수</div>
+        <div class="text-xl sm:text-2xl font-black text-brand-600 mt-0.5"><span id="statMoves">0</span>회</div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">경과 시간</div>
+        <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5"><span id="statTime">0</span>s</div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">최고 기록</div>
+        <div class="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5"><span id="statBest">-</span></div>
+      </div>
+    </section>
+
+    <!-- 퍼즐 보드 -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6">
+      <div id="puzzleBoard" class="grid gap-2 bg-slate-800 p-3 sm:p-4 rounded-2xl max-w-md mx-auto aspect-square shadow-inner">
+        <!-- JS 동적 렌더링 -->
+      </div>
+      <p class="text-center text-xs text-slate-400 mt-4">
+        빈칸과 인접한 타일(또는 같은 행/열의 타일)을 클릭/터치하거나 PC <strong>방향키</strong>로 밀어서 1부터 순서대로 정렬하세요.
+      </p>
+    </section>
+
+    <!-- 클리어 결과 배너 -->
+    <section id="resultBanner" class="hidden bg-white rounded-3xl border-2 border-indigo-200 shadow-sm p-5 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span id="resTag" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">🎉 클리어!</span>
+          <span id="resNewBest" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">NEW BEST!</span>
+        </div>
+        <h2 id="resTitle" class="text-xl font-extrabold text-slate-900">퍼즐 완성!</h2>
+        <p id="resMeta" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button id="btnShare" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+          📋 기록 복사
+        </button>
+        <button id="btnRetry" type="button" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition">
+          🔄 다시 도전
+        </button>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·게임 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 1분 미니게임을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    크기별 최고 기록은 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+    const BEST_KEY = 'worksmart_slide_puzzle_best_v1';
+
+    let size = 4;            // 3, 4, 5, 6
+    let tiles = [];          // length = size * size, 0 is empty
+    let moves = 0;
+    let elapsedSec = 0;
+    let timerId = null;
+    let started = false;
+    let solved = false;
+    let showCorrectHint = true;
+    let bestMap = {};
+    let lastShareText = '';
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function copyText(text, label = '기록이 복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function loadBest() {
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (raw) bestMap = JSON.parse(raw) || {};
+      } catch (e) {}
+      updateBestUI();
+    }
+
+    function updateBestUI() {
+      const b = bestMap[String(size)];
+      document.getElementById('statBest').textContent = b ? `${b.moves}회 · ${b.time}s` : '-';
+    }
+
+    // 항상 풀 수 있는(Solvable) 셔플: 정답 상태에서 유효한 빈칸 이동을 충분히 수행
+    function generateSolvableBoard(n) {
+      const arr = Array.from({ length: n * n }, (_, i) => (i + 1) % (n * n));
+      let emptyIdx = n * n - 1;
+      let prevIdx = -1;
+      const shuffleSteps = n * n * 18;
+
+      for (let step = 0; step < shuffleSteps; step++) {
+        const er = Math.floor(emptyIdx / n);
+        const ec = emptyIdx % n;
+        const neighbors = [];
+        if (er > 0) neighbors.push(emptyIdx - n);
+        if (er < n - 1) neighbors.push(emptyIdx + n);
+        if (ec > 0) neighbors.push(emptyIdx - 1);
+        if (ec < n - 1) neighbors.push(emptyIdx + 1);
+
+        const filtered = neighbors.filter(idx => idx !== prevIdx);
+        const pick = filtered[Math.floor(Math.random() * filtered.length)] ?? neighbors[0];
+        arr[emptyIdx] = arr[pick];
+        arr[pick] = 0;
+        prevIdx = emptyIdx;
+        emptyIdx = pick;
+      }
+
+      // 이미 완성된 상태라면 한 번 더 섞음
+      if (isSolvedArray(arr)) return generateSolvableBoard(n);
+      return arr;
+    }
+
+    function isSolvedArray(arr) {
+      for (let i = 0; i < arr.length - 1; i++) {
+        if (arr[i] !== i + 1) return false;
+      }
+      return arr[arr.length - 1] === 0;
+    }
+
+    function startTimerIfNeeded() {
+      if (started) return;
+      started = true;
+      const t0 = performance.now();
+      timerId = setInterval(() => {
+        if (solved) return;
+        elapsedSec = Math.floor((performance.now() - t0) / 1000);
+        document.getElementById('statTime').textContent = String(elapsedSec);
+      }, 250);
+    }
+
+    function initGame() {
+      clearInterval(timerId);
+      timerId = null;
+      started = false;
+      solved = false;
+      moves = 0;
+      elapsedSec = 0;
+      document.getElementById('statMoves').textContent = '0';
+      document.getElementById('statTime').textContent = '0';
+      document.getElementById('resultBanner').classList.add('hidden');
+      updateBestUI();
+
+      tiles = generateSolvableBoard(size);
+      renderBoard();
+    }
+
+    // 같은 행/열의 여러 타일을 한 번에 밀기 지원
+    function moveTileAt(idx) {
+      if (solved) return;
+      const emptyIdx = tiles.indexOf(0);
+      if (idx === emptyIdx) return;
+
+      const r = Math.floor(idx / size), c = idx % size;
+      const er = Math.floor(emptyIdx / size), ec = emptyIdx % size;
+
+      if (r === er) {
+        startTimerIfNeeded();
+        const step = c < ec ? 1 : -1;
+        for (let col = ec; col !== c; col -= step) {
+          tiles[er * size + col] = tiles[er * size + (col - step)];
+        }
+        tiles[idx] = 0;
+        moves++;
+      } else if (c === ec) {
+        startTimerIfNeeded();
+        const step = r < er ? 1 : -1;
+        for (let row = er; row !== r; row -= step) {
+          tiles[row * size + ec] = tiles[(row - step) * size + ec];
+        }
+        tiles[idx] = 0;
+        moves++;
+      } else {
+        return;
+      }
+
+      document.getElementById('statMoves').textContent = String(moves);
+      renderBoard();
+
+      if (isSolvedArray(tiles)) {
+        finishGame();
+      }
+    }
+
+    function moveByKey(dir) {
+      if (solved) return;
+      const emptyIdx = tiles.indexOf(0);
+      const er = Math.floor(emptyIdx / size);
+      const ec = emptyIdx % size;
+      let targetIdx = -1;
+
+      if (dir === 'up' && er < size - 1) targetIdx = (er + 1) * size + ec;
+      if (dir === 'down' && er > 0) targetIdx = (er - 1) * size + ec;
+      if (dir === 'left' && ec < size - 1) targetIdx = er * size + (ec + 1);
+      if (dir === 'right' && ec > 0) targetIdx = er * size + (ec - 1);
+
+      if (targetIdx >= 0) moveTileAt(targetIdx);
+    }
+
+    function finishGame() {
+      solved = true;
+      clearInterval(timerId);
+      const key = String(size);
+      const prev = bestMap[key];
+      let isNewBest = false;
+      if (!prev || moves < prev.moves || (moves === prev.moves && elapsedSec < prev.time)) {
+        bestMap[key] = { moves, time: elapsedSec };
+        try { localStorage.setItem(BEST_KEY, JSON.stringify(bestMap)); } catch (e) {}
+        isNewBest = true;
+      }
+      updateBestUI();
+
+      document.getElementById('resNewBest').classList.toggle('hidden', !isNewBest);
+      document.getElementById('resTitle').textContent = `${size}×${size} 슬라이드 퍼즐 완성!`;
+      document.getElementById('resMeta').textContent = `${moves}회 이동 · ${elapsedSec}초 완료`;
+      document.getElementById('resultBanner').classList.remove('hidden');
+
+      lastShareText = `[슬라이드 퍼즐 클리어 · ${size}×${size}]\n• ${moves}회 이동 · ${elapsedSec}초\n👉 도전하기: https://rhtmfkr-ops.github.io/tools/slide_puzzle_game.html`;
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('puzzleBoard');
+      board.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+
+      const fontCls = size === 3
+        ? 'text-3xl sm:text-4xl'
+        : size === 4
+          ? 'text-2xl sm:text-3xl'
+          : size === 5
+            ? 'text-xl sm:text-2xl'
+            : 'text-base sm:text-xl';
+
+      board.innerHTML = tiles.map((val, idx) => {
+        if (val === 0) {
+          return `<div class="rounded-xl bg-slate-900/50 border border-slate-700/60 aspect-square"></div>`;
+        }
+        const isCorrect = (val === idx + 1);
+        const cls = (showCorrectHint && isCorrect)
+          ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm'
+          : 'bg-white hover:bg-indigo-50 text-slate-900 border-slate-200 shadow-sm';
+
+        return `
+          <button type="button" data-idx="${idx}"
+            class="puzzle-tile aspect-square rounded-xl border-2 ${cls} ${fontCls} font-black flex items-center justify-center cursor-pointer">
+            ${val}
+          </button>
+        `;
+      }).join('');
+
+      board.querySelectorAll('[data-idx]').forEach(btn => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          moveTileAt(parseInt(btn.getAttribute('data-idx'), 10));
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+
+      loadBest();
+      initGame();
+
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          size = parseInt(btn.getAttribute('data-size'), 10);
+          document.querySelectorAll('.size-btn').forEach(b => {
+            const act = parseInt(b.getAttribute('data-size'), 10) === size;
+            b.className = act
+              ? 'size-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition'
+              : 'size-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+          });
+          initGame();
+        });
+      });
+
+      const hintBtn = document.getElementById('btnHintToggle');
+      hintBtn.addEventListener('click', () => {
+        showCorrectHint = !showCorrectHint;
+        hintBtn.textContent = showCorrectHint ? '💡 제자리 표시 ON' : '💡 제자리 표시 OFF';
+        renderBoard();
+      });
+
+      document.getElementById('btnRestart').addEventListener('click', initGame);
+      document.getElementById('btnRetry').addEventListener('click', initGame);
+      document.getElementById('btnShare').addEventListener('click', () => {
+        copyText(lastShareText, '기록이 클립보드에 복사되었습니다.');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const keyMap = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+        const dir = keyMap[e.key];
+        if (dir) {
+          e.preventDefault();
+          moveByKey(dir);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사이먼 (색상 순서 기억) 게임 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .simon-pad {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+    .simon-pad:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .simon-pad.is-lit {
+      filter: brightness(1.32) saturate(1.15);
+      transform: scale(0.97);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.9), 0 0 18px currentColor;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          🎨
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">사이먼 (색상 순서 기억)</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              빛 · 사운드 패턴 기억
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">깜빡이는 색상 순서를 기억해 그대로 따라 누르는 두뇌·집중력 게임입니다.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 스탯 바 -->
+    <section class="grid grid-cols-3 gap-3">
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">현재 단계</div>
+        <div class="text-xl sm:text-2xl font-black text-brand-600 mt-0.5"><span id="statLevel">0</span>단계</div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">입력 진행</div>
+        <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5"><span id="statInputProgress">0 / 0</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">최고 단계</div>
+        <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5"><span id="statBest">-</span></div>
+      </div>
+    </section>
+
+    <!-- 컨트롤 바 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+          시작 버튼을 눌러주세요
+        </span>
+        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer select-none ml-1">
+          <input id="chkSound" type="checkbox" checked class="rounded text-brand-600 focus:ring-brand-500" />
+          <span>🔊 효과음</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer select-none">
+          <input id="chkStrict" type="checkbox" class="rounded text-brand-600 focus:ring-brand-500" />
+          <span>⚡ 빠른 속도</span>
+        </label>
+      </div>
+      <button id="btnStart" type="button"
+        class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+        ▶ 게임 시작
+      </button>
+    </section>
+
+    <!-- 2x2 사이먼 패드 보드 -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+      <div class="grid grid-cols-2 gap-3.5 sm:gap-5 max-w-md mx-auto">
+        <button type="button" data-pad="0" aria-label="초록색 패드"
+          class="simon-pad aspect-square rounded-3xl bg-emerald-500 hover:bg-emerald-400 text-emerald-500 border-4 border-emerald-600/30 shadow-md flex flex-col items-center justify-center">
+          <span class="text-white/95 font-black text-2xl sm:text-3xl tracking-tight">1</span>
+          <span class="text-white/80 text-xs font-bold mt-1">초록</span>
+        </button>
+
+        <button type="button" data-pad="1" aria-label="빨간색 패드"
+          class="simon-pad aspect-square rounded-3xl bg-rose-500 hover:bg-rose-400 text-rose-500 border-4 border-rose-600/30 shadow-md flex flex-col items-center justify-center">
+          <span class="text-white/95 font-black text-2xl sm:text-3xl tracking-tight">2</span>
+          <span class="text-white/80 text-xs font-bold mt-1">빨강</span>
+        </button>
+
+        <button type="button" data-pad="2" aria-label="노란색 패드"
+          class="simon-pad aspect-square rounded-3xl bg-amber-400 hover:bg-amber-300 text-amber-400 border-4 border-amber-500/30 shadow-md flex flex-col items-center justify-center">
+          <span class="text-amber-950/90 font-black text-2xl sm:text-3xl tracking-tight">3</span>
+          <span class="text-amber-950/75 text-xs font-bold mt-1">노랑</span>
+        </button>
+
+        <button type="button" data-pad="3" aria-label="파란색 패드"
+          class="simon-pad aspect-square rounded-3xl bg-sky-500 hover:bg-sky-400 text-sky-500 border-4 border-sky-600/30 shadow-md flex flex-col items-center justify-center">
+          <span class="text-white/95 font-black text-2xl sm:text-3xl tracking-tight">4</span>
+          <span class="text-white/80 text-xs font-bold mt-1">파랑</span>
+        </button>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 mt-5">
+        패턴이 끝난 뒤 같은 순서로 클릭/터치하세요. PC 키보드 숫자키 <strong class="text-slate-600">1 · 2 · 3 · 4</strong>로도 플레이할 수 있습니다.
+      </p>
+    </section>
+
+    <!-- 게임 종료 결과 카드 -->
+    <section id="resultCard" class="hidden bg-white rounded-3xl border-2 border-indigo-200 shadow-sm p-6 space-y-4 animate-pop">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-3xl shrink-0">
+            🧠
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="resGradeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-brand-600 text-white">기억력 우수</span>
+              <span id="resNewBest" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">NEW BEST!</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">도달 기록: <span id="resLevel" class="text-brand-600">0</span>단계</h2>
+            <p id="resMeta" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btnShare" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+            📋 기록 복사
+          </button>
+          <button id="btnRetry" type="button" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition">
+            🔄 다시 도전
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·게임 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 1분 미니게임을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    최고 기록은 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+    const BEST_KEY = 'worksmart_simon_best_level_v1';
+    const PAD_FREQS = [329.63, 261.63, 220.00, 164.81]; // E4, C4, A3, E3
+
+    let audioCtx = null;
+    let sequence = [];
+    let userIndex = 0;
+    let level = 0;
+    let phase = 'idle'; // 'idle' | 'showing' | 'input' | 'gameover'
+    let bestLevel = 0;
+    let lastShareText = '';
+    let playTimers = [];
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function copyText(text, label = '기록이 복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function playTone(freq, duration = 0.25) {
+      if (!document.getElementById('chkSound').checked) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function clearTimers() {
+      playTimers.forEach(id => clearTimeout(id));
+      playTimers = [];
+    }
+
+    function loadBest() {
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (raw) bestLevel = Math.max(0, parseInt(raw, 10) || 0);
+      } catch (e) {}
+      document.getElementById('statBest').textContent = bestLevel > 0 ? `${bestLevel}단계` : '-';
+    }
+
+    function saveBest(val) {
+      bestLevel = val;
+      try { localStorage.setItem(BEST_KEY, String(val)); } catch (e) {}
+      document.getElementById('statBest').textContent = `${bestLevel}단계`;
+    }
+
+    function setStatus(text, tone = 'indigo') {
+      const el = document.getElementById('statusBadge');
+      el.textContent = text;
+      const styles = {
+        indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        amber: 'bg-amber-50 text-amber-800 border-amber-200',
+        emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        rose: 'bg-rose-50 text-rose-700 border-rose-200',
+      };
+      el.className = `px-3 py-1 rounded-full text-xs font-extrabold border ${styles[tone] || styles.indigo}`;
+    }
+
+    function updateProgressUI() {
+      document.getElementById('statLevel').textContent = String(level);
+      document.getElementById('statInputProgress').textContent = `${userIndex} / ${sequence.length}`;
+    }
+
+    function flashPad(padIdx, durationMs = 340) {
+      const btn = document.querySelector(`[data-pad="${padIdx}"]`);
+      if (!btn) return;
+      btn.classList.add('is-lit');
+      playTone(PAD_FREQS[padIdx], Math.max(0.18, durationMs / 1000));
+      const t = setTimeout(() => btn.classList.remove('is-lit'), durationMs);
+      playTimers.push(t);
+    }
+
+    function startGame() {
+      clearTimers();
+      sequence = [];
+      userIndex = 0;
+      level = 0;
+      document.getElementById('resultCard').classList.add('hidden');
+      document.getElementById('btnStart').textContent = '🔄 다시 시작';
+      nextRound();
+    }
+
+    function nextRound() {
+      phase = 'showing';
+      level++;
+      userIndex = 0;
+      sequence.push(Math.floor(Math.random() * 4));
+      updateProgressUI();
+      setStatus(`👀 ${level}단계 패턴을 잘 보세요...`, 'amber');
+
+      const isFast = document.getElementById('chkStrict').checked;
+      const stepGap = isFast ? 430 : 620;
+      const litDur = isFast ? 260 : 380;
+
+      sequence.forEach((padIdx, i) => {
+        const t = setTimeout(() => {
+          flashPad(padIdx, litDur);
+        }, 480 + i * stepGap);
+        playTimers.push(t);
+      });
+
+      const endTimer = setTimeout(() => {
+        phase = 'input';
+        setStatus('👆 같은 순서로 눌러보세요!', 'emerald');
+      }, 480 + sequence.length * stepGap);
+      playTimers.push(endTimer);
+    }
+
+    function getGradeLabel(clearedLevel) {
+      if (clearedLevel >= 12) return '⚡ 기억력 천재';
+      if (clearedLevel >= 8) return '🏆 상위권';
+      if (clearedLevel >= 5) return '👍 준수함';
+      return '🙂 워밍업';
+    }
+
+    function handlePadPress(padIdx) {
+      if (phase !== 'input') return;
+      flashPad(padIdx, 220);
+
+      if (padIdx === sequence[userIndex]) {
+        userIndex++;
+        updateProgressUI();
+        if (userIndex >= sequence.length) {
+          phase = 'showing';
+          setStatus(`✅ ${level}단계 성공!`, 'emerald');
+          const t = setTimeout(nextRound, 700);
+          playTimers.push(t);
+        }
+      } else {
+        phase = 'gameover';
+        playTone(130.81, 0.45);
+        setStatus('❌ 순서가 틀렸습니다!', 'rose');
+
+        const cleared = Math.max(0, level - 1);
+        let isNewBest = false;
+        if (cleared > bestLevel) {
+          saveBest(cleared);
+          isNewBest = true;
+        }
+
+        const grade = getGradeLabel(cleared);
+        document.getElementById('resGradeBadge').textContent = grade;
+        document.getElementById('resNewBest').classList.toggle('hidden', !isNewBest);
+        document.getElementById('resLevel').textContent = String(cleared);
+        document.getElementById('resMeta').textContent = `${level}단계에서 실수 · 최고 기록 ${bestLevel}단계`;
+        document.getElementById('resultCard').classList.remove('hidden');
+
+        lastShareText = `[사이먼 색상 순서 기억 기록]\n• 성공: ${cleared}단계 (${grade})\n👉 도전하기: https://rhtmfkr-ops.github.io/tools/simon_memory_game.html`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+
+      loadBest();
+
+      document.getElementById('btnStart').addEventListener('click', startGame);
+      document.getElementById('btnRetry').addEventListener('click', startGame);
+      document.getElementById('btnShare').addEventListener('click', () => {
+        copyText(lastShareText, '기록이 클립보드에 복사되었습니다.');
+      });
+
+      document.querySelectorAll('[data-pad]').forEach(btn => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          handlePadPress(parseInt(btn.getAttribute('data-pad'), 10));
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          handlePadPress(parseInt(e.key, 10) - 1);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

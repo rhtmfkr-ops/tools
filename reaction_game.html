@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>반응속도 테스트 (5회 평균 · 등급 측정) | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .game-arena {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: background-color 0.12s ease, transform 0.08s ease;
+    }
+    .game-arena:active {
+      transform: scale(0.995);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          ⚡
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">반응속도 테스트</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              5회 평균 · 등급 측정
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">화면이 초록색으로 바뀌는 순간 클릭/터치해 순발력(ms)을 측정합니다.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 스탯 바 -->
+    <section class="grid grid-cols-3 gap-3">
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">현재 진행</div>
+        <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5"><span id="statRound">0</span> / 5회</div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">현재 평균</div>
+        <div class="text-lg sm:text-xl font-extrabold text-brand-600 mt-0.5"><span id="statCurrentAvg">-</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">내 최고기록 (평균)</div>
+        <div class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-0.5"><span id="statBestAvg">-</span></div>
+      </div>
+    </section>
+
+    <!-- 메인 게임 영역 -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="arena" role="button" tabindex="0" aria-label="반응속도 테스트 영역"
+        class="game-arena w-full min-h-[300px] sm:min-h-[360px] px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer bg-indigo-600 text-white">
+        <div id="arenaIcon" class="text-5xl sm:text-6xl mb-4">⚡</div>
+        <h2 id="arenaTitle" class="text-2xl sm:text-4xl font-extrabold tracking-tight">반응속도 테스트 시작</h2>
+        <p id="arenaDesc" class="mt-3 text-sm sm:text-base text-white/90 max-w-md leading-relaxed">
+          화면을 클릭하거나 터치하면 시작됩니다.<br />
+          배경이 <strong class="underline decoration-2 underline-offset-2">초록색</strong>으로 바뀌는 순간 최대한 빠르게 누르세요!
+        </p>
+        <div id="arenaSubBadge" class="mt-5 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold">
+          PC: 클릭 또는 스페이스바 · 모바일: 터치
+        </div>
+      </div>
+
+      <!-- 회차별 기록 칩 -->
+      <div class="px-5 py-4 bg-slate-50/80 border-t border-slate-200">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-600">회차별 기록 (ms)</span>
+          <button id="btnResetGame" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition">
+            기록 초기화
+          </button>
+        </div>
+        <div id="roundChips" class="grid grid-cols-5 gap-2">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5회 완료 최종 결과 카드 -->
+    <section id="resultCard" class="hidden bg-white rounded-3xl border-2 border-indigo-200 shadow-sm p-6 space-y-5 animate-pop">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3.5">
+          <div id="resGradeEmoji" class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-3xl shrink-0">
+            🏆
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="resGradeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-brand-600 text-white">상위권</span>
+              <span id="resNewBestBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">NEW BEST!</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+              평균 <span id="resAvgMs" class="text-brand-600">0</span> ms
+            </h3>
+            <p id="resGradeComment" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btnShareResult" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+            📋 결과 복사해서 공유
+          </button>
+          <button id="btnRetryAll" type="button" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition">
+            🔄 다시 도전하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 세부 지표 -->
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-[11px] font-semibold text-slate-500">가장 빠른 기록</div>
+          <div id="resMinMs" class="text-base font-extrabold text-emerald-600 mt-0.5">-</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-[11px] font-semibold text-slate-500">가장 느린 기록</div>
+          <div id="resMaxMs" class="text-base font-extrabold text-slate-700 mt-0.5">-</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-[11px] font-semibold text-slate-500">예상 등급</div>
+          <div id="resTierText" class="text-base font-extrabold text-brand-600 mt-0.5">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 등급 기준표 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+      <h3 class="text-sm font-bold text-slate-900">📊 반응속도 등급 기준표 (5회 평균 기준)</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5">
+          <div class="font-extrabold text-amber-800">⚡ 신의 손</div>
+          <div class="text-[11px] text-amber-700 mt-0.5">180ms 미만</div>
+        </div>
+        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2.5">
+          <div class="font-extrabold text-indigo-800">🏆 프로게이머급</div>
+          <div class="text-[11px] text-indigo-700 mt-0.5">180 ~ 219ms</div>
+        </div>
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
+          <div class="font-extrabold text-emerald-800">👍 상위권</div>
+          <div class="text-[11px] text-emerald-700 mt-0.5">220 ~ 259ms</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+          <div class="font-extrabold text-slate-700">🙂 평균</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">260 ~ 319ms</div>
+        </div>
+        <div class="rounded-xl bg-rose-50 border border-rose-200 p-2.5 col-span-2 sm:col-span-1">
+          <div class="font-extrabold text-rose-700">🐢 여유로움</div>
+          <div class="text-[11px] text-rose-600 mt-0.5">320ms 이상</div>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400">
+        * 모니터 주사율(60Hz/120Hz), 마우스/터치 입력 지연에 따라 실제보다 약 20~60ms 정도 높게 측정될 수 있습니다.
+      </p>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·게임 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 1분 미니게임을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    최고 기록은 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+    const BEST_KEY = 'worksmart_reaction_best_ms_v1';
+    const TOTAL_ROUNDS = 5;
+
+    // 상태: 'idle' | 'waiting' | 'ready' | 'early' | 'roundResult' | 'finished'
+    let phase = 'idle';
+    let waitTimer = null;
+    let readyAt = 0;
+    let records = [];
+    let bestAvg = null;
+    let lastShareText = '';
+
+    const arena = document.getElementById('arena');
+    const arenaIcon = document.getElementById('arenaIcon');
+    const arenaTitle = document.getElementById('arenaTitle');
+    const arenaDesc = document.getElementById('arenaDesc');
+    const arenaSubBadge = document.getElementById('arenaSubBadge');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2100);
+    }
+
+    function copyText(text, label = '클립보드에 복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function loadBest() {
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (raw) {
+          const v = parseInt(raw, 10);
+          if (v > 0) bestAvg = v;
+        }
+      } catch (e) {}
+      updateStats();
+    }
+
+    function saveBest(val) {
+      bestAvg = val;
+      try {
+        localStorage.setItem(BEST_KEY, String(val));
+      } catch (e) {}
+    }
+
+    function getTier(avg) {
+      if (avg < 180) return { label: '신의 손', emoji: '⚡', comment: '놀라운 반사신경입니다! 최상위 1% 수준의 순발력이에요.' };
+      if (avg < 220) return { label: '프로게이머급', emoji: '🏆', comment: '반응 속도가 매우 빠릅니다. 집중력이 아주 뛰어나네요!' };
+      if (avg < 260) return { label: '상위권', emoji: '👍', comment: '일반 성인 평균보다 훨씬 빠른 좋은 반응속도입니다.' };
+      if (avg < 320) return { label: '평균', emoji: '🙂', comment: '자연스럽고 안정적인 일반 평균 수준의 반응속도입니다.' };
+      return { label: '여유로움', emoji: '🐢', comment: '한 번 더 집중해서 도전해 보세요. 기록이 금방 줄어듭니다!' };
+    }
+
+    function setArenaView(bgClass, icon, title, descHtml, badgeText) {
+      arena.className = `game-arena w-full min-h-[300px] sm:min-h-[360px] px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer text-white ${bgClass}`;
+      arenaIcon.textContent = icon;
+      arenaTitle.textContent = title;
+      arenaDesc.innerHTML = descHtml;
+      arenaSubBadge.textContent = badgeText;
+    }
+
+    function updateStats() {
+      document.getElementById('statRound').textContent = records.length;
+      if (records.length > 0) {
+        const avg = Math.round(records.reduce((a, b) => a + b, 0) / records.length);
+        document.getElementById('statCurrentAvg').textContent = `${avg} ms`;
+      } else {
+        document.getElementById('statCurrentAvg').textContent = '-';
+      }
+      document.getElementById('statBestAvg').textContent = bestAvg ? `${bestAvg} ms` : '-';
+
+      const chips = document.getElementById('roundChips');
+      chips.innerHTML = Array.from({ length: TOTAL_ROUNDS }, (_, i) => {
+        const val = records[i];
+        if (val !== undefined) {
+          return `
+            <div class="rounded-xl bg-white border-2 border-indigo-200 py-2 px-1 text-center shadow-xs">
+              <div class="text-[10px] font-bold text-slate-400">${i + 1}회</div>
+              <div class="text-xs sm:text-sm font-extrabold text-brand-600">${val}ms</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-xl bg-slate-100 border border-dashed border-slate-300 py-2 px-1 text-center">
+            <div class="text-[10px] font-bold text-slate-400">${i + 1}회</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-300">-</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startWaitPhase() {
+      clearTimeout(waitTimer);
+      phase = 'waiting';
+      setArenaView(
+        'bg-rose-600',
+        '⏳',
+        '초록색으로 바뀔 때까지 대기...',
+        '아직 누르지 마세요!<br />색이 변하는 즉시 클릭하거나 터치하세요.',
+        `${records.length + 1} / ${TOTAL_ROUNDS}회차 대기 중`
+      );
+      const delay = 1500 + Math.floor(Math.random() * 3000); // 1.5 ~ 4.5초 랜덤 대기
+      waitTimer = setTimeout(() => {
+        phase = 'ready';
+        readyAt = performance.now();
+        setArenaView(
+          'bg-emerald-500',
+          '🟢',
+          '지금 누르세요!',
+          '클릭! 터치! 스페이스바!',
+          '측정 중...'
+        );
+      }, delay);
+    }
+
+    function finishAllRounds() {
+      phase = 'finished';
+      const avg = Math.round(records.reduce((a, b) => a + b, 0) / records.length);
+      const minMs = Math.min(...records);
+      const maxMs = Math.max(...records);
+      const tier = getTier(avg);
+
+      let isNewBest = false;
+      if (bestAvg === null || avg < bestAvg) {
+        saveBest(avg);
+        isNewBest = true;
+      }
+      updateStats();
+
+      setArenaView(
+        'bg-slate-900',
+        tier.emoji,
+        `테스트 완료! 평균 ${avg} ms`,
+        `등급: <strong>${tier.label}</strong><br />아래에서 세부 기록을 확인하거나 다시 도전해 보세요.`,
+        '클릭하면 처음부터 다시 시작합니다'
+      );
+
+      document.getElementById('resGradeEmoji').textContent = tier.emoji;
+      document.getElementById('resGradeBadge').textContent = tier.label;
+      document.getElementById('resNewBestBadge').classList.toggle('hidden', !isNewBest);
+      document.getElementById('resAvgMs').textContent = avg;
+      document.getElementById('resGradeComment').textContent = tier.comment;
+      document.getElementById('resMinMs').textContent = `${minMs} ms`;
+      document.getElementById('resMaxMs').textContent = `${maxMs} ms`;
+      document.getElementById('resTierText').textContent = tier.label;
+
+      document.getElementById('resultCard').classList.remove('hidden');
+
+      lastShareText = `[반응속도 테스트 결과]\n` +
+        `• 5회 평균: ${avg}ms (${tier.label} ${tier.emoji})\n` +
+        `• 최고: ${minMs}ms / 기록: ${records.join('ms, ')}ms\n` +
+        `👉 워크스마트 랩에서 도전하기: https://rhtmfkr-ops.github.io/tools/reaction_game.html`;
+    }
+
+    function handleArenaTrigger() {
+      if (phase === 'idle' || phase === 'finished') {
+        records = [];
+        document.getElementById('resultCard').classList.add('hidden');
+        updateStats();
+        startWaitPhase();
+      } else if (phase === 'waiting') {
+        clearTimeout(waitTimer);
+        phase = 'early';
+        setArenaView(
+          'bg-amber-500',
+          '😅',
+          '너무 일찍 눌렀어요!',
+          '초록색으로 바뀌기 전에 누르셨습니다.<br />클릭해서 이 회차를 다시 시작하세요.',
+          '반칙 / 재도전'
+        );
+      } else if (phase === 'early' || phase === 'roundResult') {
+        startWaitPhase();
+      } else if (phase === 'ready') {
+        const diff = Math.max(1, Math.round(performance.now() - readyAt));
+        records.push(diff);
+        updateStats();
+
+        if (records.length >= TOTAL_ROUNDS) {
+          finishAllRounds();
+        } else {
+          phase = 'roundResult';
+          setArenaView(
+            'bg-sky-600',
+            '⏱️',
+            `${diff} ms`,
+            `잘하셨어요! 지금까지 ${records.length}회 완료.<br />클릭하면 다음 회차(${records.length + 1}/${TOTAL_ROUNDS})가 시작됩니다.`,
+            '클릭해서 계속하기'
+          );
+        }
+      }
+    }
+
+    function resetGame() {
+      clearTimeout(waitTimer);
+      phase = 'idle';
+      records = [];
+      document.getElementById('resultCard').classList.add('hidden');
+      updateStats();
+      setArenaView(
+        'bg-indigo-600',
+        '⚡',
+        '반응속도 테스트 시작',
+        '화면을 클릭하거나 터치하면 시작됩니다.<br />배경이 <strong class="underline decoration-2 underline-offset-2">초록색</strong>으로 바뀌는 순간 최대한 빠르게 누르세요!',
+        'PC: 클릭 또는 스페이스바 · 모바일: 터치'
+      );
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+
+      loadBest();
+
+      // 모바일 터치 지연 제거를 위해 pointerdown 사용
+      arena.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleArenaTrigger();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
+          e.preventDefault();
+          handleArenaTrigger();
+        }
+      });
+
+      document.getElementById('btnResetGame').addEventListener('click', () => {
+        resetGame();
+        showToast('현재 진행 기록이 초기화되었습니다.');
+      });
+
+      document.getElementById('btnRetryAll').addEventListener('click', () => {
+        records = [];
+        document.getElementById('resultCard').classList.add('hidden');
+        updateStats();
+        startWaitPhase();
+      });
+
+      document.getElementById('btnShareResult').addEventListener('click', () => {
+        copyText(lastShareText, '테스트 결과가 클립보드에 복사되었습니다.');
+      });
+    });
+  </script>
+</body>
+</html>

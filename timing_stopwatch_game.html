@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>타이밍 스톱워치 게임 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .game-arena {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          ⏱️
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">타이밍 스톱워치</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              블라인드 모드 · 오차 측정
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">목표 초를 감으로 맞춰 멈추는 집중력·시간감각 미니게임입니다.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 스탯 바 -->
+    <section class="grid grid-cols-3 gap-3">
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">목표 시간</div>
+        <div class="text-xl sm:text-2xl font-black text-brand-600 mt-0.5 tabular-nums"><span id="statTarget">3.00</span>s</div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">최근 오차</div>
+        <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="statLastDiff">-</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">최소 오차 기록</div>
+        <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5 tabular-nums"><span id="statBestDiff">-</span></div>
+      </div>
+    </section>
+
+    <!-- 난이도·목표 선택 + 블라인드 옵션 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-bold text-slate-600 mr-1">목표:</span>
+        <button type="button" data-target="3.00" class="target-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition">3.00초</button>
+        <button type="button" data-target="5.00" class="target-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">5.00초</button>
+        <button type="button" data-target="7.77" class="target-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">7.77초</button>
+        <button type="button" data-target="10.00" class="target-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">10.00초</button>
+      </div>
+      <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+        <input id="chkBlind" type="checkbox" checked class="rounded text-brand-600 focus:ring-brand-500" />
+        <span>🙈 1.00초 이후 숫자 숨기기 (블라인드)</span>
+      </label>
+    </section>
+
+    <!-- 메인 스톱워치 아레나 -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="arena" role="button" tabindex="0" aria-label="타이밍 스톱워치 영역"
+        class="game-arena w-full min-h-[290px] sm:min-h-[340px] px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer bg-slate-900 text-white">
+        <div id="arenaTag" class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-indigo-100 border border-white/15 mb-4">
+          목표 3.00초 맞추기
+        </div>
+        <div id="clockDisplay" class="text-5xl sm:text-7xl font-black tracking-tight tabular-nums leading-none">
+          0.00<span class="text-2xl sm:text-3xl font-bold text-white/70 ml-1">s</span>
+        </div>
+        <p id="arenaHint" class="mt-4 text-sm text-white/85 max-w-md leading-relaxed">
+          클릭·터치 또는 스페이스바로 시작하세요.<br />
+          1.00초 뒤 숫자가 가려지면 속으로 초를 세다가 목표 시점에 멈추세요!
+        </p>
+        <button id="btnPrimaryAction" type="button"
+          class="mt-6 px-7 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm sm:text-base font-extrabold shadow-lg transition">
+          ▶ 시작하기
+        </button>
+      </div>
+
+      <!-- 최근 시도 기록 -->
+      <div class="px-5 py-4 bg-slate-50/80 border-t border-slate-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-600">최근 시도 기록 (최대 10회)</span>
+          <div class="flex items-center gap-3">
+            <button id="btnShare" type="button" class="text-[11px] font-bold text-brand-600 hover:underline">기록 복사</button>
+            <button id="btnClearHistory" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">초기화</button>
+          </div>
+        </div>
+        <div id="historyList" class="text-xs text-slate-400">아직 시도한 기록이 없습니다.</div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·게임 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 1분 미니게임을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    최소 오차 기록은 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+    const BEST_KEY = 'worksmart_timing_best_diff_v1';
+
+    let targetSec = 3.00;
+    let status = 'idle'; // 'idle' | 'running' | 'stopped'
+    let startTime = 0;
+    let rafId = null;
+    let bestDiff = null;
+    let history = [];
+    let lastShareText = '';
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 1900);
+    }
+
+    function copyText(text, label = '클립보드에 복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function loadBest() {
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (raw !== null) {
+          const v = parseFloat(raw);
+          if (!Number.isNaN(v) && v >= 0) bestDiff = v;
+        }
+      } catch (e) {}
+      document.getElementById('statBestDiff').textContent = bestDiff !== null ? `±${bestDiff.toFixed(2)}s` : '-';
+    }
+
+    function saveBest(diff) {
+      bestDiff = diff;
+      try { localStorage.setItem(BEST_KEY, String(diff)); } catch (e) {}
+      document.getElementById('statBestDiff').textContent = `±${bestDiff.toFixed(2)}s`;
+    }
+
+    function getGrade(diff) {
+      if (diff <= 0.03) return '🎯 인간 메트로놈';
+      if (diff <= 0.10) return '⚡ 초정밀 감각';
+      if (diff <= 0.25) return '👍 훌륭함';
+      if (diff <= 0.50) return '🙂 무난함';
+      return '😅 워밍업 필요';
+    }
+
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      if (!history.length) {
+        el.innerHTML = '아직 시도한 기록이 없습니다.';
+        return;
+      }
+      el.innerHTML = `<div class="flex flex-wrap gap-1.5">` +
+        history.slice(0, 10).map((h, i) => `
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${i === 0 ? 'bg-indigo-100 text-indigo-900' : 'bg-white border border-slate-200 text-slate-600'}">
+            ${h.target.toFixed(2)}s → <strong>${h.actual.toFixed(2)}s</strong> (${h.signedDiff})
+          </span>
+        `).join('') + `</div>`;
+    }
+
+    function tick() {
+      if (status !== 'running') return;
+      const elapsed = (performance.now() - startTime) / 1000;
+      const blind = document.getElementById('chkBlind').checked;
+      const disp = document.getElementById('clockDisplay');
+      const arena = document.getElementById('arena');
+
+      if (blind && elapsed >= 1.0) {
+        disp.innerHTML = `??.??<span class="text-2xl sm:text-3xl font-bold text-white/70 ml-1">s</span>`;
+        arena.className = 'game-arena w-full min-h-[290px] sm:min-h-[340px] px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer bg-indigo-950 text-white';
+        document.getElementById('arenaHint').textContent = `속으로 세는 중... 목표 ${targetSec.toFixed(2)}초에서 멈추세요!`;
+      } else {
+        disp.innerHTML = `${elapsed.toFixed(2)}<span class="text-2xl sm:text-3xl font-bold text-white/70 ml-1">s</span>`;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function toggleClock() {
+      const btn = document.getElementById('btnPrimaryAction');
+      const arena = document.getElementById('arena');
+      const disp = document.getElementById('clockDisplay');
+
+      if (status === 'idle' || status === 'stopped') {
+        status = 'running';
+        startTime = performance.now();
+        arena.className = 'game-arena w-full min-h-[290px] sm:min-h-[340px] px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer bg-indigo-600 text-white';
+        btn.textContent = '⏹ 지금 멈추기';
+        btn.className = 'mt-6 px-7 py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-sm sm:text-base font-extrabold shadow-lg transition';
+        document.getElementById('arenaHint').textContent = '타이머가 흐르고 있습니다. 목표 시간에 맞춰 멈추세요!';
+        rafId = requestAnimationFrame(tick);
+      } else if (status === 'running') {
+        cancelAnimationFrame(rafId);
+        status = 'stopped';
+        const actual = Number(((performance.now() - startTime) / 1000).toFixed(2));
+        const rawDiff = Number((actual - targetSec).toFixed(2));
+        const absDiff = Math.abs(rawDiff);
+        const signedDiff = rawDiff > 0 ? `+${rawDiff.toFixed(2)}s` : `${rawDiff.toFixed(2)}s`;
+
+        disp.innerHTML = `${actual.toFixed(2)}<span class="text-2xl sm:text-3xl font-bold text-white/70 ml-1">s</span>`;
+        document.getElementById('statLastDiff').textContent = signedDiff;
+
+        let isNewBest = false;
+        if (bestDiff === null || absDiff < bestDiff) {
+          saveBest(absDiff);
+          isNewBest = true;
+        }
+
+        const grade = getGrade(absDiff);
+        arena.className = `game-arena w-full min-h-[290px] sm:min-h-[340px] px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer ${absDiff <= 0.15 ? 'bg-emerald-600' : 'bg-slate-900'} text-white`;
+        document.getElementById('arenaHint').innerHTML =
+          `<strong>${grade}</strong> · 오차 <strong>${signedDiff}</strong>${isNewBest ? ' · <span class="text-amber-300 font-extrabold">NEW BEST!</span>' : ''}`;
+
+        btn.textContent = '🔄 다시 도전';
+        btn.className = 'mt-6 px-7 py-3 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 text-sm sm:text-base font-extrabold shadow-lg transition';
+
+        history.unshift({ target: targetSec, actual, signedDiff });
+        renderHistory();
+
+        lastShareText = `[타이밍 스톱워치 기록]\n• 목표 ${targetSec.toFixed(2)}s → ${actual.toFixed(2)}s (오차 ${signedDiff} · ${grade})\n👉 도전하기: https://rhtmfkr-ops.github.io/tools/timing_stopwatch_game.html`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+
+      loadBest();
+
+      document.querySelectorAll('.target-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (status === 'running') return;
+          targetSec = parseFloat(btn.getAttribute('data-target'));
+          document.getElementById('statTarget').textContent = targetSec.toFixed(2);
+          document.getElementById('arenaTag').textContent = `목표 ${targetSec.toFixed(2)}초 맞추기`;
+          document.querySelectorAll('.target-btn').forEach(b => {
+            const act = parseFloat(b.getAttribute('data-target')) === targetSec;
+            b.className = act
+              ? 'target-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition'
+              : 'target-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+          });
+        });
+      });
+
+      document.getElementById('btnPrimaryAction').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleClock();
+      });
+
+      document.getElementById('arena').addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        toggleClock();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
+          e.preventDefault();
+          toggleClock();
+        }
+      });
+
+      document.getElementById('btnShare').addEventListener('click', () => {
+        copyText(lastShareText, '스톱워치 기록이 복사되었습니다.');
+      });
+
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        history = [];
+        renderHistory();
+        document.getElementById('statLastDiff').textContent = '-';
+      });
+    });
+  </script>
+</body>
+</html>

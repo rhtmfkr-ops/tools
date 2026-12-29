@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1 to 50 숫자 광클 게임 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .num-tile {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.06s ease, background-color 0.1s ease, border-color 0.1s ease;
+    }
+    .num-tile:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: wrongShake 0.18s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          🔢
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">1 to 50 숫자 광클</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              1~25 → 26~50 · 0.01초 기록
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">1부터 50까지 순서대로 가장 빠르게 터치해 최단 기록을 세워보세요.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 스탯 바 -->
+    <section class="grid grid-cols-3 gap-3">
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">다음 숫자</div>
+        <div class="text-2xl font-black text-brand-600 mt-0.5"><span id="statNext">1</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">경과 시간</div>
+        <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5"><span id="statTime">0.00</span>s</div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">내 최고기록</div>
+        <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5"><span id="statBest">-</span></div>
+      </div>
+    </section>
+
+    <!-- 5x5 숫자 그리드 보드 -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="phaseBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            1단계: 1 ~ 25
+          </span>
+          <span id="mistakeBadge" class="text-xs font-semibold text-slate-400">오답 0회</span>
+        </div>
+        <button id="btnRestart" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          🔄 다시 시작
+        </button>
+      </div>
+
+      <div id="gridBoard" class="grid grid-cols-5 gap-2 sm:gap-2.5 max-w-lg mx-auto">
+        <!-- JS 동적 렌더링 25칸 -->
+      </div>
+
+      <p class="text-center text-xs text-slate-400">
+        1을 누르는 순간 타이머가 시작됩니다. 1~25를 모두 누르면 빈칸에 26~50이 차례로 등장합니다.
+      </p>
+    </section>
+
+    <!-- 완료 결과 카드 -->
+    <section id="resultCard" class="hidden bg-white rounded-3xl border-2 border-indigo-200 shadow-sm p-6 space-y-4 animate-pop">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-3xl shrink-0">
+            🏅
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="resRankBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-brand-600 text-white">상위권</span>
+              <span id="resNewBest" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">NEW BEST!</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">완주 기록: <span id="resTime" class="text-brand-600">0.00</span>초</h2>
+            <p id="resMeta" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btnShare" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+            📋 기록 복사
+          </button>
+          <button id="btnRetry" type="button" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition">
+            🔄 다시 도전
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·게임 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 1분 미니게임을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    최고 기록은 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+    const BEST_KEY = 'worksmart_1to50_best_sec_v1';
+
+    let board = [];       // 25 slots: { val, done }
+    let nextQueue = [];   // 26..50 shuffled
+    let currentTarget = 1;
+    let mistakes = 0;
+    let status = 'ready'; // 'ready' | 'running' | 'finished'
+    let startTime = 0;
+    let rafId = null;
+    let bestSec = null;
+    let lastShareText = '';
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function copyText(text, label = '복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function loadBest() {
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (raw) {
+          const v = parseFloat(raw);
+          if (v > 0) bestSec = v;
+        }
+      } catch (e) {}
+      document.getElementById('statBest').textContent = bestSec ? `${bestSec.toFixed(2)}s` : '-';
+    }
+
+    function saveBest(val) {
+      bestSec = val;
+      try { localStorage.setItem(BEST_KEY, String(val)); } catch (e) {}
+      document.getElementById('statBest').textContent = `${bestSec.toFixed(2)}s`;
+    }
+
+    function getRankLabel(sec) {
+      if (sec < 22) return '⚡ 초인급';
+      if (sec < 30) return '🏆 상위권';
+      if (sec < 42) return '👍 준수함';
+      return '🙂 입문';
+    }
+
+    function updateTimerTick() {
+      if (status !== 'running') return;
+      const elapsed = (performance.now() - startTime) / 1000;
+      document.getElementById('statTime').textContent = elapsed.toFixed(2);
+      rafId = requestAnimationFrame(updateTimerTick);
+    }
+
+    function initBoard() {
+      cancelAnimationFrame(rafId);
+      status = 'ready';
+      currentTarget = 1;
+      mistakes = 0;
+      document.getElementById('statNext').textContent = '1';
+      document.getElementById('statTime').textContent = '0.00';
+      document.getElementById('mistakeBadge').textContent = '오답 0회';
+      document.getElementById('phaseBadge').textContent = '1단계: 1 ~ 25';
+      document.getElementById('resultCard').classList.add('hidden');
+
+      const first25 = shuffle(Array.from({ length: 25 }, (_, i) => i + 1));
+      nextQueue = shuffle(Array.from({ length: 25 }, (_, i) => i + 26));
+      board = first25.map(val => ({ val, done: false }));
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('gridBoard');
+      grid.innerHTML = board.map((cell, idx) => {
+        if (cell.done) {
+          return `<div class="num-tile aspect-square rounded-2xl bg-slate-100/80 border border-slate-200/70 flex items-center justify-center text-slate-300 font-bold text-sm">✓</div>`;
+        }
+        const isHigh = cell.val >= 26;
+        const cls = isHigh
+          ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-indigo-200'
+          : 'bg-white hover:bg-slate-50 text-slate-900 border-slate-200 shadow-xs';
+        return `
+          <button type="button" data-idx="${idx}"
+            class="num-tile aspect-square rounded-2xl border-2 ${cls} font-black text-xl sm:text-2xl flex items-center justify-center cursor-pointer">
+            ${cell.val}
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-idx]').forEach(btn => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const idx = parseInt(btn.getAttribute('data-idx'), 10);
+          handleTilePress(idx, btn);
+        });
+      });
+    }
+
+    function handleTilePress(idx, btnEl) {
+      if (status === 'finished') return;
+      const cell = board[idx];
+      if (!cell || cell.done) return;
+
+      if (cell.val !== currentTarget) {
+        mistakes++;
+        document.getElementById('mistakeBadge').textContent = `오답 ${mistakes}회`;
+        btnEl.classList.remove('animate-shake');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('animate-shake', 'border-rose-400', 'bg-rose-50');
+        setTimeout(() => btnEl.classList.remove('border-rose-400', 'bg-rose-50'), 180);
+        return;
+      }
+
+      if (currentTarget === 1 && status === 'ready') {
+        status = 'running';
+        startTime = performance.now();
+        rafId = requestAnimationFrame(updateTimerTick);
+      }
+
+      if (nextQueue.length > 0) {
+        cell.val = nextQueue.shift();
+      } else {
+        cell.done = true;
+      }
+
+      currentTarget++;
+      document.getElementById('statNext').textContent = currentTarget <= 50 ? String(currentTarget) : '완료';
+      if (currentTarget === 26) {
+        document.getElementById('phaseBadge').textContent = '2단계: 26 ~ 50';
+        document.getElementById('phaseBadge').className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300';
+      }
+
+      if (currentTarget > 50) {
+        finishGame();
+      } else {
+        renderBoard();
+      }
+    }
+
+    function finishGame() {
+      cancelAnimationFrame(rafId);
+      status = 'finished';
+      const elapsed = Math.max(0.01, (performance.now() - startTime) / 1000);
+      const secRounded = Number(elapsed.toFixed(2));
+      document.getElementById('statTime').textContent = secRounded.toFixed(2);
+      renderBoard();
+
+      let isNewBest = false;
+      if (bestSec === null || secRounded < bestSec) {
+        saveBest(secRounded);
+        isNewBest = true;
+      }
+
+      const rank = getRankLabel(secRounded);
+      document.getElementById('resRankBadge').textContent = rank;
+      document.getElementById('resNewBest').classList.toggle('hidden', !isNewBest);
+      document.getElementById('resTime').textContent = secRounded.toFixed(2);
+      document.getElementById('resMeta').textContent = `오답 ${mistakes}회 · 최고기록 ${bestSec.toFixed(2)}초`;
+      document.getElementById('resultCard').classList.remove('hidden');
+
+      lastShareText = `[1 to 50 숫자 광클 기록]\n• 완주: ${secRounded.toFixed(2)}초 (${rank}, 오답 ${mistakes}회)\n👉 도전하기: https://rhtmfkr-ops.github.io/tools/number_50_game.html`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+
+      loadBest();
+      initBoard();
+
+      document.getElementById('btnRestart').addEventListener('click', initBoard);
+      document.getElementById('btnRetry').addEventListener('click', initBoard);
+      document.getElementById('btnShare').addEventListener('click', () => {
+        copyText(lastShareText, '기록이 클립보드에 복사되었습니다.');
+      });
+    });
+  </script>
+</body>
+</html>

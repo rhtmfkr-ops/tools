@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>벽돌깨기 아케이드 (스테이지 · 아이템) | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          🧱
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">벽돌깨기 아케이드</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              5스테이지 · 내구도 벽돌 · 아이템 4종
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">패들로 공을 튕겨 벽돌을 부수고 아이템(멀티볼·롱패들·슬로우·관통볼)을 획득하세요.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 스탯 바 -->
+    <section class="grid grid-cols-4 gap-2.5 sm:gap-3">
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">스테이지</div>
+        <div class="text-lg sm:text-xl font-black text-brand-600 mt-0.5"><span id="statStage">1</span> / 5</div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">점수</div>
+        <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5"><span id="statScore">0</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">남은 목숨</div>
+        <div class="text-lg sm:text-xl font-extrabold text-rose-500 mt-0.5"><span id="statLives">❤️❤️❤️</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">최고 점수</div>
+        <div class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-0.5"><span id="statBest">0</span></div>
+      </div>
+    </section>
+
+    <!-- 컨트롤 및 아이템 안내 바 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+        <span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">⚡ 멀티볼</span>
+        <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">↔️ 롱패들</span>
+        <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">🐢 슬로우</span>
+        <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">🔥 관통볼</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnPause" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          ⏸ 일시정지
+        </button>
+        <button id="btnRestart" type="button" class="px-4 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+          🔄 새 게임
+        </button>
+      </div>
+    </section>
+
+    <!-- 게임 캔버스 영역 -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-3 sm:p-5">
+      <div class="relative max-w-[760px] mx-auto">
+        <canvas id="gameCanvas" width="760" height="520"
+          class="w-full h-auto block rounded-2xl bg-slate-900 shadow-inner cursor-crosshair"></canvas>
+
+        <!-- 오버레이 (시작 / 스테이지 클리어 / 게임오버 / 올클리어) -->
+        <div id="overlay" class="absolute inset-0 rounded-2xl bg-slate-950/70 backdrop-blur-[2px] flex flex-col items-center justify-center text-center text-white p-6 space-y-4">
+          <div id="ovEmoji" class="text-5xl">🧱</div>
+          <h2 id="ovTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">벽돌깨기 아케이드</h2>
+          <p id="ovDesc" class="text-xs sm:text-sm text-slate-200 max-w-md leading-relaxed">
+            마우스 이동·터치 드래그·방향키(←/→)로 패들을 움직입니다.<br />
+            2~3회 타격이 필요한 단단한 벽돌과 떨어지는 아이템을 활용해 5스테이지를 완주하세요!
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <button id="btnOvStart" type="button" class="px-7 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm sm:text-base font-extrabold shadow-lg transition">
+              ▶ 게임 시작
+            </button>
+            <button id="btnOvShare" type="button" class="hidden px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-bold transition">
+              📋 기록 복사
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 mt-3.5">
+        조작: PC 마우스 이동 또는 ← / → 방향키 · 모바일 터치 드래그 · 일시정지: P 또는 스페이스바
+      </p>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·게임 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 1분 미니게임을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    최고 점수는 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+    const BEST_KEY = 'worksmart_brick_breaker_best_v1';
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const ITEM_TYPES = [
+      { id: 'multi',  label: '×3', color: '#38bdf8', desc: '멀티볼' },
+      { id: 'wide',   label: '↔',  color: '#34d399', desc: '롱패들' },
+      { id: 'slow',   label: 'S',  color: '#fbbf24', desc: '슬로우' },
+      { id: 'pierce', label: '🔥', color: '#fb7185', desc: '관통볼' },
+    ];
+
+    const BRICK_COLORS = {
+      1: ['#60a5fa', '#34d399', '#a78bfa', '#fbbf24'],
+      2: '#f97316',
+      3: '#ef4444',
+    };
+
+    let stage = 1;
+    let score = 0;
+    let bestScore = 0;
+    let lives = 3;
+    let running = false;
+    let paused = false;
+    let rafId = null;
+    let keys = { left: false, right: false };
+
+    let paddle = { x: W / 2 - 58, y: H - 30, w: 116, h: 14, baseW: 116, wideTimer: 0 };
+    let balls = [];      // { x, y, vx, vy, r }
+    let bricks = [];     // { x, y, w, h, hp, maxHp, color }
+    let items = [];      // { x, y, vy, type }
+    let particles = [];  // { x, y, vx, vy, life, color }
+    let pierceTimer = 0;
+    let slowTimer = 0;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function copyText(text, label = '기록이 복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function loadBest() {
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (raw) bestScore = Math.max(0, parseInt(raw, 10) || 0);
+      } catch (e) {}
+      updateHUD();
+    }
+
+    function saveBestIfNeeded() {
+      if (score > bestScore) {
+        bestScore = score;
+        try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (e) {}
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById('statStage').textContent = String(stage);
+      document.getElementById('statScore').textContent = score.toLocaleString();
+      document.getElementById('statLives').textContent = lives > 0 ? '❤️'.repeat(lives) : '💔';
+      document.getElementById('statBest').textContent = bestScore.toLocaleString();
+    }
+
+    function resetBallOnPaddle() {
+      const speed = 5.2 + (stage - 1) * 0.45;
+      const angle = (-Math.PI / 2) + (Math.random() * 0.6 - 0.3);
+      balls = [{
+        x: paddle.x + paddle.w / 2,
+        y: paddle.y - 10,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        r: 8,
+      }];
+    }
+
+    function buildStageBricks(stg) {
+      bricks = [];
+      const cols = 10;
+      const rows = Math.min(7, 4 + stg);
+      const padX = 28;
+      const gap = 8;
+      const bw = (W - padX * 2 - gap * (cols - 1)) / cols;
+      const bh = 24;
+      const startY = 58;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          // 스테이지별 패턴 구성
+          if (stg === 2 && (r + c) % 5 === 0) continue;
+          if (stg === 3 && (c === 4 || c === 5) && r > 1 && r < rows - 1) continue;
+          if (stg === 4 && Math.abs(c - 4.5) > r + 1.5) continue;
+
+          let hp = 1;
+          if (stg >= 2 && r === 0) hp = 2;
+          if (stg >= 3 && r <= 1 && c % 2 === 0) hp = 2;
+          if (stg >= 4 && r === 0 && c % 2 === 1) hp = 3;
+          if (stg === 5 && r <= 1) hp = 3;
+
+          const color = hp === 1
+            ? BRICK_COLORS[1][r % BRICK_COLORS[1].length]
+            : BRICK_COLORS[hp];
+
+          bricks.push({
+            x: padX + c * (bw + gap),
+            y: startY + r * (bh + gap),
+            w: bw,
+            h: bh,
+            hp,
+            maxHp: hp,
+            color,
+          });
+        }
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 3.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 24 + Math.floor(Math.random() * 14),
+          color,
+        });
+      }
+    }
+
+    function maybeDropItem(x, y) {
+      if (Math.random() < 0.22) {
+        const type = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
+        items.push({ x, y, vy: 2.7, type });
+      }
+    }
+
+    function applyItem(type) {
+      if (type.id === 'multi') {
+        const base = balls[0];
+        if (base && balls.length < 7) {
+          const spd = Math.hypot(base.vx, base.vy);
+          [-0.4, 0.4].forEach(offset => {
+            const ang = Math.atan2(base.vy, base.vx) + offset;
+            balls.push({
+              x: base.x, y: base.y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              r: base.r,
+            });
+          });
+        }
+        showToast('⚡ 멀티볼 발동!');
+      } else if (type.id === 'wide') {
+        paddle.w = 172;
+        paddle.wideTimer = 600;
+        showToast('↔️ 롱패들 적용 (약 10초)');
+      } else if (type.id === 'slow') {
+        slowTimer = 480;
+        showToast('🐢 슬로우 모드 적용 (약 8초)');
+      } else if (type.id === 'pierce') {
+        pierceTimer = 420;
+        showToast('🔥 관통볼 발동 (약 7초)');
+      }
+    }
+
+    function showOverlay(emoji, title, descHtml, btnText, showShare = false) {
+      const ov = document.getElementById('overlay');
+      document.getElementById('ovEmoji').textContent = emoji;
+      document.getElementById('ovTitle').textContent = title;
+      document.getElementById('ovDesc').innerHTML = descHtml;
+      document.getElementById('btnOvStart').textContent = btnText;
+      document.getElementById('btnOvShare').classList.toggle('hidden', !showShare);
+      ov.classList.remove('hidden');
+    }
+
+    function startNewGame() {
+      stage = 1;
+      score = 0;
+      lives = 3;
+      paused = false;
+      items = [];
+      particles = [];
+      paddle.w = paddle.baseW;
+      paddle.x = W / 2 - paddle.w / 2;
+      paddle.wideTimer = 0;
+      pierceTimer = 0;
+      slowTimer = 0;
+      buildStageBricks(stage);
+      resetBallOnPaddle();
+      updateHUD();
+      document.getElementById('overlay').classList.add('hidden');
+      document.getElementById('btnPause').textContent = '⏸ 일시정지';
+      running = true;
+      cancelAnimationFrame(rafId);
+      loop();
+    }
+
+    function startNextStage() {
+      stage++;
+      items = [];
+      particles = [];
+      paddle.w = paddle.baseW;
+      paddle.x = W / 2 - paddle.w / 2;
+      paddle.wideTimer = 0;
+      pierceTimer = 0;
+      slowTimer = 0;
+      buildStageBricks(stage);
+      resetBallOnPaddle();
+      updateHUD();
+      document.getElementById('overlay').classList.add('hidden');
+      running = true;
+      cancelAnimationFrame(rafId);
+      loop();
+    }
+
+    function update() {
+      if (!running || paused) return;
+
+      // 키보드 패들 이동
+      const pSpeed = 8.5;
+      if (keys.left) paddle.x -= pSpeed;
+      if (keys.right) paddle.x += pSpeed;
+      paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
+
+      // 버프 타이머 감소
+      if (paddle.wideTimer > 0) {
+        paddle.wideTimer--;
+        if (paddle.wideTimer === 0) paddle.w = paddle.baseW;
+      }
+      if (pierceTimer > 0) pierceTimer--;
+      if (slowTimer > 0) slowTimer--;
+
+      const speedFactor = slowTimer > 0 ? 0.68 : 1.0;
+
+      // 공 이동 및 충돌
+      for (let bi = balls.length - 1; bi >= 0; bi--) {
+        const b = balls[bi];
+        b.x += b.vx * speedFactor;
+        b.y += b.vy * speedFactor;
+
+        // 좌우 벽
+        if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); }
+        if (b.x + b.r > W) { b.x = W - b.r; b.vx = -Math.abs(b.vx); }
+        // 상단 벽
+        if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); }
+
+        // 패들 충돌
+        if (
+          b.vy > 0 &&
+          b.y + b.r >= paddle.y &&
+          b.y - b.r <= paddle.y + paddle.h &&
+          b.x >= paddle.x - 4 &&
+          b.x <= paddle.x + paddle.w + 4
+        ) {
+          const hitPos = (b.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2); // -1 ~ 1
+          const speed = Math.hypot(b.vx, b.vy);
+          const angle = hitPos * (Math.PI / 3); // 최대 60도 반사
+          b.vx = Math.sin(angle) * speed;
+          b.vy = -Math.abs(Math.cos(angle) * speed);
+          b.y = paddle.y - b.r;
+        }
+
+        // 벽돌 충돌
+        for (let i = bricks.length - 1; i >= 0; i--) {
+          const br = bricks[i];
+          if (
+            b.x + b.r > br.x &&
+            b.x - b.r < br.x + br.w &&
+            b.y + b.r > br.y &&
+            b.y - b.r < br.y + br.h
+          ) {
+            if (pierceTimer <= 0) {
+              // 얕은 축 기준으로 반사
+              const overlapLeft = b.x + b.r - br.x;
+              const overlapRight = br.x + br.w - (b.x - b.r);
+              const overlapTop = b.y + b.r - br.y;
+              const overlapBottom = br.y + br.h - (b.y - b.r);
+              const minOverlapX = Math.min(overlapLeft, overlapRight);
+              const minOverlapY = Math.min(overlapTop, overlapBottom);
+              if (minOverlapX < minOverlapY) b.vx = -b.vx;
+              else b.vy = -b.vy;
+            }
+
+            br.hp--;
+            score += 20;
+            spawnParticles(b.x, b.y, br.color, br.hp <= 0 ? 10 : 5);
+            if (br.hp <= 0) {
+              score += 50 * br.maxHp;
+              maybeDropItem(br.x + br.w / 2, br.y + br.h / 2);
+              bricks.splice(i, 1);
+            } else {
+              br.color = br.hp === 2 ? BRICK_COLORS[2] : BRICK_COLORS[1][0];
+            }
+            saveBestIfNeeded();
+            updateHUD();
+            if (pierceTimer <= 0) break;
+          }
+        }
+
+        // 하단 이탈
+        if (b.y - b.r > H) {
+          balls.splice(bi, 1);
+        }
+      }
+
+      // 아이템 낙하
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.vy;
+        if (
+          it.y + 12 >= paddle.y &&
+          it.y - 12 <= paddle.y + paddle.h &&
+          it.x >= paddle.x &&
+          it.x <= paddle.x + paddle.w
+        ) {
+          applyItem(it.type);
+          items.splice(i, 1);
+        } else if (it.y > H + 20) {
+          items.splice(i, 1);
+        }
+      }
+
+      // 파티클
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      // 공 모두 소실 시
+      if (balls.length === 0) {
+        lives--;
+        updateHUD();
+        if (lives <= 0) {
+          running = false;
+          showOverlay(
+            '💥',
+            '게임 오버',
+            `최종 점수 <strong>${score.toLocaleString()}점</strong> (스테이지 ${stage})<br />최고 점수: ${bestScore.toLocaleString()}점`,
+            '🔄 다시 도전',
+            true
+          );
+          return;
+        } else {
+          resetBallOnPaddle();
+        }
+      }
+
+      // 스테이지 클리어
+      if (bricks.length === 0) {
+        running = false;
+        score += 300 * stage;
+        saveBestIfNeeded();
+        updateHUD();
+        if (stage >= 5) {
+          showOverlay(
+            '🏆',
+            '전 스테이지 올클리어!',
+            `축하합니다! 5스테이지를 모두 돌파했습니다.<br />최종 점수: <strong>${score.toLocaleString()}점</strong>`,
+            '🔄 처음부터 다시',
+            true
+          );
+        } else {
+          showOverlay(
+            '🎉',
+            `스테이지 ${stage} 클리어!`,
+            `보너스 +${(300 * stage).toLocaleString()}점 획득<br />다음 스테이지에 도전하세요.`,
+            `▶ 스테이지 ${stage + 1} 시작`,
+            false
+          );
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // 배경 그리드
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y < H; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      // 벽돌
+      bricks.forEach(br => {
+        ctx.fillStyle = br.color;
+        ctx.beginPath();
+        ctx.roundRect(br.x, br.y, br.w, br.h, 6);
+        ctx.fill();
+        if (br.hp > 1) {
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(br.hp), br.x + br.w / 2, br.y + br.h / 2 + 1);
+        }
+      });
+
+      // 아이템
+      items.forEach(it => {
+        ctx.fillStyle = it.type.color;
+        ctx.beginPath();
+        ctx.roundRect(it.x - 16, it.y - 11, 32, 22, 11);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.type.label, it.x, it.y + 1);
+      });
+
+      // 패들
+      ctx.fillStyle = paddle.wideTimer > 0 ? '#34d399' : '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 7);
+      ctx.fill();
+
+      // 공
+      balls.forEach(b => {
+        ctx.fillStyle = pierceTimer > 0 ? '#fb7185' : '#fde047';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 파티클
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life / 32);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function loop() {
+      update();
+      draw();
+      if (running) rafId = requestAnimationFrame(loop);
+    }
+
+    function movePaddleToClientX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const x = (clientX - rect.left) * scaleX;
+      paddle.x = Math.max(0, Math.min(W - paddle.w, x - paddle.w / 2));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+
+      loadBest();
+      buildStageBricks(1);
+      resetBallOnPaddle();
+      draw();
+
+      document.getElementById('btnOvStart').addEventListener('click', () => {
+        const text = document.getElementById('btnOvStart').textContent;
+        if (text.includes('스테이지') && text.includes('시작')) startNextStage();
+        else startNewGame();
+      });
+
+      document.getElementById('btnOvShare').addEventListener('click', () => {
+        const msg = `[벽돌깨기 아케이드 기록]\n• 점수: ${score.toLocaleString()}점 (스테이지 ${stage} / 최고 ${bestScore.toLocaleString()}점)\n👉 도전하기: https://rhtmfkr-ops.github.io/tools/brick_breaker_game.html`;
+        copyText(msg, '벽돌깨기 기록이 복사되었습니다.');
+      });
+
+      document.getElementById('btnRestart').addEventListener('click', startNewGame);
+
+      const pauseBtn = document.getElementById('btnPause');
+      function togglePause() {
+        if (!running) return;
+        paused = !paused;
+        pauseBtn.textContent = paused ? '▶ 계속하기' : '⏸ 일시정지';
+      }
+      pauseBtn.addEventListener('click', togglePause);
+
+      canvas.addEventListener('mousemove', (e) => movePaddleToClientX(e.clientX));
+      canvas.addEventListener('touchmove', (e) => {
+        if (!e.touches.length) return;
+        e.preventDefault();
+        movePaddleToClientX(e.touches[0].clientX);
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') keys.left = true;
+        if (e.key === 'ArrowRight') keys.right = true;
+        if (e.key === 'p' || e.key === 'P' || e.code === 'Space') {
+          if (running) { e.preventDefault(); togglePause(); }
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft') keys.left = false;
+        if (e.key === 'ArrowRight') keys.right = false;
+      });
+    });
+  </script>
+</body>
+</html>

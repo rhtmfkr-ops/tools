@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>점프 러너 · 장애물 피하기 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    canvas {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 (스크린샷 WorkSmart Lab 스타일 동기화) -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="btnHeaderBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full shadow-xs transition">
+          <span>워크스마트 랩 블로그</span>
+          <span>↗</span>
+        </a>
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 타이틀 블록 (스크린샷 톤 반영) -->
+    <section class="text-center space-y-2 pt-1">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 로컬 처리 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        점프 러너 · 장애물 피하기
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
+        업무 효율화와 일상에 바로 쓰는 직접 만든 실용 도구·미니게임 — 2단 점프로 장애물을 피하고 코인을 모으세요.
+      </p>
+    </section>
+
+    <!-- 상단 스탯 바 -->
+    <section class="grid grid-cols-4 gap-2.5 sm:gap-3">
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">현재 점수</div>
+        <div class="text-lg sm:text-xl font-black text-brand-600 mt-0.5"><span id="statScore">0</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">코인</div>
+        <div class="text-lg sm:text-xl font-extrabold text-amber-500 mt-0.5">🪙 <span id="statCoins">0</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">속도 배율</div>
+        <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5"><span id="statSpeed">1.0</span>x</div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">최고 점수</div>
+        <div class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-0.5"><span id="statBest">0</span></div>
+      </div>
+    </section>
+
+    <!-- 게임 캔버스 영역 -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-3 sm:p-5 space-y-3">
+      <div class="relative max-w-[820px] mx-auto">
+        <canvas id="gameCanvas" width="820" height="360"
+          class="w-full h-auto block rounded-2xl bg-slate-900 shadow-inner cursor-pointer"></canvas>
+
+        <!-- 오버레이 (시작 / 게임오버) -->
+        <div id="overlay" class="absolute inset-0 rounded-2xl bg-slate-950/65 backdrop-blur-[2px] flex flex-col items-center justify-center text-center text-white p-6 space-y-4">
+          <div id="ovEmoji" class="text-5xl">🏃</div>
+          <h2 id="ovTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">점프 러너</h2>
+          <p id="ovDesc" class="text-xs sm:text-sm text-slate-200 max-w-md leading-relaxed">
+            <strong>클릭 · 터치 · 스페이스바(↑)</strong>로 점프하세요.<br />
+            공중에서 한 번 더 누르면 <strong>2단 점프</strong>가 가능합니다!
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <button id="btnOvStart" type="button" class="px-7 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm sm:text-base font-extrabold shadow-lg transition">
+              ▶ 달리기 시작
+            </button>
+            <button id="btnOvShare" type="button" class="hidden px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-bold transition">
+              📋 기록 복사
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 모바일/PC 점프 버튼 -->
+      <div class="flex items-center justify-between max-w-[820px] mx-auto gap-3">
+        <p class="text-xs text-slate-400">
+          조작: 화면 터치/클릭 또는 스페이스바 · 위 화살표(↑) · 일시정지: P
+        </p>
+        <button id="btnJumpPad" type="button"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-brand-600 active:scale-95 text-white text-xs sm:text-sm font-extrabold transition shrink-0">
+          ⬆️ 점프 (2단 가능)
+        </button>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    최고 점수는 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+    const BEST_KEY = 'worksmart_jump_runner_best_v1';
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const GROUND_Y = H - 56;
+
+    const GRAVITY = 0.68;
+    const JUMP_FORCE = -13.2;
+
+    let running = false;
+    let paused = false;
+    let rafId = null;
+    let frame = 0;
+
+    let score = 0;
+    let bestScore = 0;
+    let coins = 0;
+    let gameSpeed = 6.2;
+
+    let player = { x: 110, y: GROUND_Y - 46, w: 36, h: 46, vy: 0, jumps: 0, maxJumps: 2 };
+    let obstacles = [];  // { x, y, w, h, kind }
+    let coinItems = [];  // { x, y, r, collected }
+    let clouds = [
+      { x: 160, y: 70, s: 1.0 },
+      { x: 460, y: 110, s: 0.8 },
+      { x: 720, y: 60, s: 1.1 },
+    ];
+    let nextSpawn = 75;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function copyText(text, label = '기록이 복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function loadBest() {
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (raw) bestScore = Math.max(0, parseInt(raw, 10) || 0);
+      } catch (e) {}
+      updateHUD();
+    }
+
+    function saveBestIfNeeded() {
+      const total = Math.floor(score);
+      if (total > bestScore) {
+        bestScore = total;
+        try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (e) {}
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById('statScore').textContent = Math.floor(score).toLocaleString();
+      document.getElementById('statCoins').textContent = String(coins);
+      document.getElementById('statSpeed').textContent = (gameSpeed / 6.2).toFixed(1);
+      document.getElementById('statBest').textContent = bestScore.toLocaleString();
+    }
+
+    function doJump() {
+      if (!running || paused) return;
+      if (player.jumps < player.maxJumps) {
+        player.vy = player.jumps === 0 ? JUMP_FORCE : JUMP_FORCE * 0.9;
+        player.jumps++;
+      }
+    }
+
+    function showOverlay(emoji, title, descHtml, btnText, showShare = false) {
+      document.getElementById('ovEmoji').textContent = emoji;
+      document.getElementById('ovTitle').textContent = title;
+      document.getElementById('ovDesc').innerHTML = descHtml;
+      document.getElementById('btnOvStart').textContent = btnText;
+      document.getElementById('btnOvShare').classList.toggle('hidden', !showShare);
+      document.getElementById('overlay').classList.remove('hidden');
+    }
+
+    function startGame() {
+      running = true;
+      paused = false;
+      frame = 0;
+      score = 0;
+      coins = 0;
+      gameSpeed = 6.2;
+      player = { x: 110, y: GROUND_Y - 46, w: 36, h: 46, vy: 0, jumps: 0, maxJumps: 2 };
+      obstacles = [];
+      coinItems = [];
+      nextSpawn = 65;
+      document.getElementById('overlay').classList.add('hidden');
+      updateHUD();
+      cancelAnimationFrame(rafId);
+      loop();
+    }
+
+    function spawnObstacle() {
+      const r = Math.random();
+      if (r < 0.45) {
+        obstacles.push({ x: W + 20, y: GROUND_Y - 38, w: 28, h: 38, kind: 'cactus' });
+      } else if (r < 0.78) {
+        obstacles.push({ x: W + 20, y: GROUND_Y - 58, w: 34, h: 58, kind: 'tall' });
+      } else {
+        obstacles.push({ x: W + 20, y: GROUND_Y - 108, w: 42, h: 26, kind: 'bird' });
+      }
+
+      if (Math.random() < 0.55) {
+        const cy = Math.random() < 0.5 ? GROUND_Y - 90 : GROUND_Y - 135;
+        for (let i = 0; i < 3; i++) {
+          coinItems.push({ x: W + 110 + i * 36, y: cy, r: 10, collected: false });
+        }
+      }
+    }
+
+    function rectOverlap(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    }
+
+    function update() {
+      if (!running || paused) return;
+      frame++;
+
+      gameSpeed = Math.min(13.5, 6.2 + score * 0.0045);
+      score += gameSpeed * 0.08;
+
+      player.vy += GRAVITY;
+      player.y += player.vy;
+      if (player.y >= GROUND_Y - player.h) {
+        player.y = GROUND_Y - player.h;
+        player.vy = 0;
+        player.jumps = 0;
+      }
+
+      clouds.forEach(c => {
+        c.x -= gameSpeed * 0.22 * c.s;
+        if (c.x < -80) c.x = W + 60;
+      });
+
+      nextSpawn--;
+      if (nextSpawn <= 0) {
+        spawnObstacle();
+        const minGap = Math.max(46, 92 - gameSpeed * 3.2);
+        nextSpawn = Math.floor(minGap + Math.random() * 48);
+      }
+
+      const pBox = { x: player.x + 5, y: player.y + 4, w: player.w - 10, h: player.h - 6 };
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.x -= gameSpeed;
+        const oBox = { x: o.x + 3, y: o.y + 3, w: o.w - 6, h: o.h - 6 };
+        if (rectOverlap(pBox, oBox)) {
+          running = false;
+          saveBestIfNeeded();
+          updateHUD();
+          const finalScore = Math.floor(score);
+          showOverlay(
+            '💥',
+            '게임 오버',
+            `최종 점수 <strong>${finalScore.toLocaleString()}점</strong> · 코인 <strong>${coins}개</strong><br />최고 점수: ${bestScore.toLocaleString()}점`,
+            '🔄 다시 달리기',
+            true
+          );
+          return;
+        }
+        if (o.x + o.w < -20) obstacles.splice(i, 1);
+      }
+
+      for (let i = coinItems.length - 1; i >= 0; i--) {
+        const c = coinItems[i];
+        c.x -= gameSpeed;
+        const cBox = { x: c.x - c.r, y: c.y - c.r, w: c.r * 2, h: c.r * 2 };
+        if (!c.collected && rectOverlap(pBox, cBox)) {
+          c.collected = true;
+          coins++;
+          score += 25;
+        }
+        if (c.collected || c.x < -30) coinItems.splice(i, 1);
+      }
+
+      if (frame % 4 === 0) updateHUD();
+    }
+
+    function draw() {
+      const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      sky.addColorStop(0, '#0f172a');
+      sky.addColorStop(1, '#1e293b');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, GROUND_Y);
+
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.14)';
+      clouds.forEach(c => {
+        ctx.beginPath();
+        ctx.roundRect(c.x, c.y, 70 * c.s, 20 * c.s, 10 * c.s);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+      ctx.fillStyle = '#6366f1';
+      ctx.fillRect(0, GROUND_Y, W, 4);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      const dashOffset = (frame * gameSpeed) % 60;
+      for (let x = -dashOffset; x < W; x += 60) {
+        ctx.fillRect(x, GROUND_Y + 24, 28, 3);
+      }
+
+      coinItems.forEach(c => {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      obstacles.forEach(o => {
+        if (o.kind === 'bird') {
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath();
+          ctx.roundRect(o.x, o.y, o.w, o.h, 8);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(o.x + 8, o.y + 7, 6, 6);
+        } else {
+          ctx.fillStyle = o.kind === 'tall' ? '#f97316' : '#34d399';
+          ctx.beginPath();
+          ctx.roundRect(o.x, o.y, o.w, o.h, 6);
+          ctx.fill();
+        }
+      });
+
+      ctx.fillStyle = player.jumps === 2 ? '#a78bfa' : '#38bdf8';
+      ctx.beginPath();
+      ctx.roundRect(player.x, player.y, player.w, player.h, 8);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(player.x + 22, player.y + 12, 6, 6);
+    }
+
+    function loop() {
+      update();
+      draw();
+      if (running) rafId = requestAnimationFrame(loop);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogUrl = NAVER_BLOG_HOME_URL.trim();
+      ['btnHeaderBlog', 'btnCreatorBlog'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && blogUrl) el.href = blogUrl;
+      });
+
+      loadBest();
+      draw();
+
+      document.getElementById('btnOvStart').addEventListener('click', startGame);
+      document.getElementById('btnOvShare').addEventListener('click', () => {
+        const finalScore = Math.floor(score);
+        const msg = `[점프 러너 기록]\n• 점수: ${finalScore.toLocaleString()}점 (코인 ${coins}개 / 최고 ${bestScore.toLocaleString()}점)\n👉 도전하기: https://rhtmfkr-ops.github.io/tools/jump_runner_game.html`;
+        copyText(msg, '점프 러너 기록이 복사되었습니다.');
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        doJump();
+      });
+
+      document.getElementById('btnJumpPad').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (!running) startGame();
+        else doJump();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!running) startGame();
+          else doJump();
+        } else if ((e.key === 'p' || e.key === 'P') && running) {
+          paused = !paused;
+          showToast(paused ? '일시정지됨' : '게임 재개');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

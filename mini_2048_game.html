@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미니 2048 퍼즐 게임 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(254, 243, 199, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .board-wrap {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .tile-box {
+      transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+    @keyframes popTile {
+      0% { transform: scale(0.84); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-tile {
+      animation: popTile 0.14s ease-out forwards;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
+          🧩
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">미니 2048</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              되돌리기(Undo) · 스와이프·방향키
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">같은 숫자를 합쳐 2048 타일을 만드는 클래식 슬라이드 퍼즐입니다.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          ← 도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+    <!-- 상단 스탯 바 -->
+    <section class="grid grid-cols-3 gap-3">
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">현재 점수</div>
+        <div class="text-xl sm:text-2xl font-black text-brand-600 mt-0.5"><span id="statScore">0</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">최고 점수</div>
+        <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5"><span id="statBest">0</span></div>
+      </div>
+      <div class="bg-white/90 rounded-2xl border border-slate-200 shadow-xs p-3.5 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">최고 타일</div>
+        <div class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-0.5"><span id="statMaxTile">2</span></div>
+      </div>
+    </section>
+
+    <!-- 컨트롤 바 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button id="btnUndo" type="button" disabled
+          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-bold transition">
+          ↩ 되돌리기 (<span id="undoCount">0</span>)
+        </button>
+        <span id="statusHint" class="text-xs font-semibold text-slate-400 hidden sm:inline">방향키 또는 스와이프로 이동</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnShare" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+          📋 기록 복사
+        </button>
+        <button id="btnRestart" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+          🔄 새 게임
+        </button>
+      </div>
+    </section>
+
+    <!-- 4x4 게임 보드 -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6">
+      <div id="board" class="board-wrap relative grid grid-cols-4 gap-2.5 sm:gap-3 bg-slate-800 p-3 sm:p-4 rounded-2xl max-w-md mx-auto aspect-square shadow-inner">
+        <!-- JS 동적 렌더링 -->
+      </div>
+
+      <!-- 모바일용 방향 패드 -->
+      <div class="grid grid-cols-3 gap-1.5 max-w-[180px] mx-auto mt-4 sm:hidden">
+        <div></div>
+        <button type="button" data-dir="up" class="py-2 rounded-xl bg-slate-100 active:bg-brand-600 active:text-white font-bold text-sm">▲</button>
+        <div></div>
+        <button type="button" data-dir="left" class="py-2 rounded-xl bg-slate-100 active:bg-brand-600 active:text-white font-bold text-sm">◀</button>
+        <button type="button" data-dir="down" class="py-2 rounded-xl bg-slate-100 active:bg-brand-600 active:text-white font-bold text-sm">▼</button>
+        <button type="button" data-dir="right" class="py-2 rounded-xl bg-slate-100 active:bg-brand-600 active:text-white font-bold text-sm">▶</button>
+      </div>
+    </section>
+
+    <!-- 게임 종료 / 2048 달성 배너 -->
+    <section id="resultBanner" class="hidden bg-white rounded-3xl border-2 border-indigo-200 shadow-sm p-5 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+      <div>
+        <div id="bannerTag" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1">게임 오버</div>
+        <h2 id="bannerTitle" class="text-xl font-extrabold text-slate-900">더 이상 이동할 수 없습니다</h2>
+        <p id="bannerSub" class="text-xs text-slate-500 mt-0.5">되돌리기로 한 수 무르거나 새 게임을 시작해 보세요.</p>
+      </div>
+      <button id="btnBannerRetry" type="button" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shrink-0">
+        🔄 다시 시작
+      </button>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 이동 영역 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <h3 class="text-sm font-bold text-slate-800">워크스마트 랩 블로그에서 다른 무료 웹 도구·게임 보기</h3>
+        <p class="text-xs text-slate-500 mt-0.5">무설치 실용 웹 도구, IT·AI 자동화 팁, 1분 미니게임을 확인하실 수 있습니다.</p>
+      </div>
+      <a id="btnCreatorBlog" href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    최고 점수는 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const NAVER_BLOG_HOME_URL = 'https://blog.naver.com/sosapdlfrl';
+    const BEST_KEY = 'worksmart_2048_best_score_v1';
+
+    const TILE_STYLES = {
+      0:    'bg-slate-700/70 text-transparent border-slate-700',
+      2:    'bg-amber-50 text-slate-900 border-amber-200',
+      4:    'bg-amber-100 text-slate-900 border-amber-300',
+      8:    'bg-orange-400 text-white border-orange-500',
+      16:   'bg-orange-500 text-white border-orange-600',
+      32:   'bg-rose-500 text-white border-rose-600',
+      64:   'bg-rose-600 text-white border-rose-700',
+      128:  'bg-yellow-400 text-slate-950 border-yellow-500 shadow-sm',
+      256:  'bg-yellow-500 text-slate-950 border-yellow-600 shadow-sm',
+      512:  'bg-indigo-500 text-white border-indigo-600 shadow-sm',
+      1024: 'bg-indigo-600 text-white border-indigo-700 shadow-md',
+      2048: 'bg-emerald-500 text-white border-emerald-600 shadow-md ring-2 ring-amber-300',
+    };
+
+    let grid = [];
+    let score = 0;
+    let bestScore = 0;
+    let historyStack = []; // 최대 10단계 되돌리기
+    let won2048Notified = false;
+    let gameOver = false;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function copyText(text, label = '복사되었습니다.') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function loadBest() {
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (raw) bestScore = Math.max(0, parseInt(raw, 10) || 0);
+      } catch (e) {}
+    }
+
+    function saveBestIfNeeded() {
+      if (score > bestScore) {
+        bestScore = score;
+        try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (e) {}
+      }
+    }
+
+    function cloneGrid(g) {
+      return g.map(row => [...row]);
+    }
+
+    function spawnTile() {
+      const empties = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (grid[r][c] === 0) empties.push([r, c]);
+        }
+      }
+      if (!empties.length) return false;
+      const [r, c] = empties[Math.floor(Math.random() * empties.length)];
+      grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+      return true;
+    }
+
+    function initGame() {
+      grid = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+      score = 0;
+      historyStack = [];
+      won2048Notified = false;
+      gameOver = false;
+      document.getElementById('resultBanner').classList.add('hidden');
+      spawnTile();
+      spawnTile();
+      renderBoard();
+    }
+
+    function slideLineLeft(line) {
+      const nonZero = line.filter(v => v !== 0);
+      const merged = [];
+      let gained = 0;
+      let i = 0;
+      while (i < nonZero.length) {
+        if (i + 1 < nonZero.length && nonZero[i] === nonZero[i + 1]) {
+          const sum = nonZero[i] * 2;
+          merged.push(sum);
+          gained += sum;
+          i += 2;
+        } else {
+          merged.push(nonZero[i]);
+          i += 1;
+        }
+      }
+      while (merged.length < 4) merged.push(0);
+      return { line: merged, gained };
+    }
+
+    function rotateGridCW(g) {
+      const res = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          res[c][3 - r] = g[r][c];
+        }
+      }
+      return res;
+    }
+
+    function move(dir) {
+      if (gameOver) return;
+      const prevGrid = cloneGrid(grid);
+      const prevScore = score;
+
+      // dir을 좌측 이동 기준으로 회전 매핑
+      const rotMap = { left: 0, up: 3, right: 2, down: 1 };
+      const rotIn = rotMap[dir];
+      if (rotIn === undefined) return;
+
+      let working = cloneGrid(grid);
+      for (let k = 0; k < rotIn; k++) working = rotateGridCW(working);
+
+      let moved = false;
+      let gainedTotal = 0;
+      for (let r = 0; r < 4; r++) {
+        const { line, gained } = slideLineLeft(working[r]);
+        if (line.some((v, idx) => v !== working[r][idx])) moved = true;
+        working[r] = line;
+        gainedTotal += gained;
+      }
+
+      const rotOut = (4 - rotIn) % 4;
+      for (let k = 0; k < rotOut; k++) working = rotateGridCW(working);
+
+      if (!moved) return;
+
+      historyStack.push({ grid: prevGrid, score: prevScore });
+      if (historyStack.length > 10) historyStack.shift();
+
+      grid = working;
+      score += gainedTotal;
+      saveBestIfNeeded();
+
+      spawnTile();
+      renderBoard();
+
+      const maxVal = Math.max(...grid.flat());
+      if (maxVal >= 2048 && !won2048Notified) {
+        won2048Notified = true;
+        showToast('🎉 2048 타일 달성! 계속 이어서 기록에 도전해 보세요.');
+      }
+
+      if (!canMoveAny()) {
+        gameOver = true;
+        document.getElementById('bannerTag').textContent = '게임 오버';
+        document.getElementById('bannerTitle').textContent = `최종 점수 ${score.toLocaleString()}점 · 최고 타일 ${maxVal}`;
+        document.getElementById('bannerSub').textContent = '되돌리기로 한 수 무르거나 새 게임을 시작하세요.';
+        document.getElementById('resultBanner').classList.remove('hidden');
+      }
+    }
+
+    function canMoveAny() {
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = grid[r][c];
+          if (v === 0) return true;
+          if (r + 1 < 4 && grid[r + 1][c] === v) return true;
+          if (c + 1 < 4 && grid[r][c + 1] === v) return true;
+        }
+      }
+      return false;
+    }
+
+    function undoMove() {
+      if (!historyStack.length) return;
+      const snap = historyStack.pop();
+      grid = snap.grid;
+      score = snap.score;
+      gameOver = false;
+      document.getElementById('resultBanner').classList.add('hidden');
+      renderBoard();
+      showToast('이전 수로 되돌렸습니다.');
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      const maxTile = Math.max(...grid.flat());
+
+      document.getElementById('statScore').textContent = score.toLocaleString();
+      document.getElementById('statBest').textContent = bestScore.toLocaleString();
+      document.getElementById('statMaxTile').textContent = String(maxTile);
+      document.getElementById('undoCount').textContent = String(historyStack.length);
+      document.getElementById('btnUndo').disabled = historyStack.length === 0;
+
+      const cells = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const val = grid[r][c];
+          const styleCls = TILE_STYLES[val] || 'bg-slate-950 text-amber-300 border-amber-400 shadow-md';
+          const sizeCls = val >= 1024 ? 'text-xl sm:text-2xl' : val >= 128 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl';
+          cells.push(`
+            <div class="tile-box ${val ? 'animate-tile' : ''} rounded-xl border-2 ${styleCls} ${sizeCls} font-black flex items-center justify-center aspect-square">
+              ${val || ''}
+            </div>
+          `);
+        }
+      }
+      board.innerHTML = cells.join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blogBtn = document.getElementById('btnCreatorBlog');
+      if (blogBtn && NAVER_BLOG_HOME_URL) blogBtn.href = NAVER_BLOG_HOME_URL.trim();
+
+      loadBest();
+      initGame();
+
+      document.getElementById('btnUndo').addEventListener('click', undoMove);
+      document.getElementById('btnRestart').addEventListener('click', initGame);
+      document.getElementById('btnBannerRetry').addEventListener('click', initGame);
+
+      document.getElementById('btnShare').addEventListener('click', () => {
+        const maxTile = Math.max(...grid.flat());
+        const text = `[미니 2048 기록]\n• 점수: ${score.toLocaleString()}점 (최고 타일: ${maxTile})\n👉 도전하기: https://rhtmfkr-ops.github.io/tools/mini_2048_game.html`;
+        copyText(text, '2048 기록이 복사되었습니다.');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const keyMap = {
+          ArrowLeft: 'left',
+          ArrowRight: 'right',
+          ArrowUp: 'up',
+          ArrowDown: 'down',
+        };
+        const dir = keyMap[e.key];
+        if (dir) {
+          e.preventDefault();
+          move(dir);
+        }
+      });
+
+      // 터치 스와이프
+      const board = document.getElementById('board');
+      let touchStartX = 0, touchStartY = 0;
+      board.addEventListener('touchstart', (e) => {
+        if (!e.touches.length) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      board.addEventListener('touchend', (e) => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
+        if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+        else move(dy > 0 ? 'down' : 'up');
+      }, { passive: true });
+
+      // 모바일 방향 패드
+      document.querySelectorAll('[data-dir]').forEach(btn => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          move(btn.getAttribute('data-dir'));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
