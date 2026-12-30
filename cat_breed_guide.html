@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 바로 찾는 고양이 생김새 구분 백과사전 60종. 털 길이·귀 모양·체형·무늬 조건 필터, 실제 사진, 닮은꼴 비교 및 사진 보고 묘종 맞히기 퀴즈를 제공합니다." />
+  <title>고양이 생김새 구분 백과사전 (60종) | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(237, 233, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.42) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.16);
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .img-skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full shadow-xs transition">
+          <span>워크스마트 랩 블로그</span>
+          <span>↗</span>
+        </a>
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 flex-1">
+
+    <!-- 상단 타이틀 -->
+    <section class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 로컬 처리 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        🐱 고양이 생김새 구분 백과사전 (60종)
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+        털 길이·귀 모양·체형·무늬로 고양이 60종의 품종을 빠르게 찾고, 헷갈리는 닮은꼴 비교와 사진 묘종 맞히기 퀴즈까지 한곳에서 즐겨 보세요.
+      </p>
+    </section>
+
+    <!-- 메인 모드 탭 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist">
+        <button type="button" data-main-tab="guide"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-xs">
+          🔍 생김새로 찾기 (60종)
+        </button>
+        <button type="button" data-main-tab="compare"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          ⚖️ 닮은꼴 비교 (7선)
+        </button>
+        <button type="button" data-main-tab="quiz"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          🎯 사진 보고 묘종 맞히기
+        </button>
+      </div>
+      <div class="text-xs font-semibold text-slate-500">
+        퀴즈 최고 점수 <strong id="topBestScore" class="text-emerald-600">0</strong>/10
+      </div>
+    </section>
+
+    <!-- ===================== 1. 생김새로 찾기 · 백과 탭 ===================== -->
+    <section id="panelGuide" class="space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="searchInput" type="search" placeholder="품종명(한글·영문), 원산지, 외형 특징 검색 (예: 러시안 블루, 랙돌, 폴드, 무모, 표범)..."
+            class="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="button" id="btnResetFilters"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
+            🔄 필터 초기화
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-500 w-14 shrink-0">털 길이</span>
+            <div id="filterCoat" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-500 w-14 shrink-0">귀 모양</span>
+            <div id="filterEar" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-500 w-14 shrink-0">체형</span>
+            <div id="filterBody" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-500 w-14 shrink-0">대표 무늬</span>
+            <div id="filterPattern" class="flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
+          <span>검색 결과 <strong id="resultCount" class="text-slate-900">60</strong> / 60종</span>
+          <span class="text-[11px] text-slate-400">카드를 클릭하면 큰 사진과 상세 특징을 볼 수 있습니다</span>
+        </div>
+      </div>
+
+      <div id="catGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+      <div id="catEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-2.5">
+        <div class="text-4xl">🐾</div>
+        <p class="text-sm font-bold text-slate-700">선택한 생김새 조건에 맞는 묘종이 없습니다.</p>
+        <p class="text-xs text-slate-500">조건을 한두 개 줄이거나 필터 초기화를 눌러 보세요.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 닮은꼴 비교 탭 ===================== -->
+    <section id="panelCompare" class="hidden space-y-4">
+      <div id="compareList" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================== 3. 사진 보고 묘종 맞히기 퀴즈 탭 ===================== -->
+    <section id="panelQuiz" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="quizFilter"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 text-slate-800">
+              <option value="all">전체 60종 출제</option>
+              <option value="short">단모종만</option>
+              <option value="long">중장모 · 장모종만</option>
+              <option value="special">특이모(곱슬·무모) · 접힌귀</option>
+            </select>
+            <span class="text-xs font-semibold text-slate-500">최고 기록: <strong id="quizBestText" class="text-emerald-600">0</strong>/10</span>
+          </div>
+          <button type="button" id="btnStartQuiz"
+            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition self-start sm:self-auto">
+            🔄 새 10문제 시작
+          </button>
+        </div>
+
+        <div id="quizPlayArea" class="space-y-5">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>문제 <strong id="qProg" class="text-slate-900">1 / 10</strong></span>
+              <span>현재 점수 <strong id="qScore" class="text-amber-600">0</strong>점</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="qBar" class="h-full bg-amber-500 transition-all duration-300" style="width: 10%;"></div>
+            </div>
+          </div>
+
+          <div class="max-w-md mx-auto rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-center space-y-3">
+            <div id="qImgBox" class="w-full h-64 sm:h-72 rounded-xl overflow-hidden bg-slate-200 img-skeleton flex items-center justify-center">
+              <span class="text-xs font-bold text-slate-400">사진 불러오는 중...</span>
+            </div>
+            <div class="flex items-center justify-center gap-2">
+              <button type="button" id="btnQuizHint"
+                class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-amber-400 text-xs font-bold text-slate-700 transition">
+                💡 생김새 힌트 보기
+              </button>
+            </div>
+            <div id="qHintBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-xs text-amber-950 leading-relaxed"></div>
+          </div>
+
+          <div id="qOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto"></div>
+
+          <div id="qFeedback" class="hidden max-w-2xl mx-auto rounded-2xl p-4 text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div id="qFeedbackText" class="leading-relaxed"></div>
+            <button type="button" id="btnQNext"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shrink-0">
+              다음 문제 →
+            </button>
+          </div>
+        </div>
+
+        <div id="quizResultArea" class="hidden text-center py-4 space-y-5">
+          <div id="qResEmoji" class="text-5xl">🏆</div>
+          <div class="space-y-1">
+            <h2 class="text-2xl font-black text-slate-900">
+              묘종 퀴즈 완료! <span id="qResScore" class="text-amber-600">0</span> / 10
+            </h2>
+            <p id="qResMsg" class="text-xs sm:text-sm text-slate-500"></p>
+          </div>
+          <div id="qWrongWrap" class="hidden max-w-xl mx-auto text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2">
+            <h3 class="text-xs sm:text-sm font-bold text-rose-800">틀린 묘종 다시 확인</h3>
+            <div id="qWrongList" class="space-y-2"></div>
+          </div>
+          <button type="button" id="btnQRetry"
+            class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-xs transition">
+            🔄 다시 도전하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 (일상·재미 카테고리) -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="life"></script>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    품종 대표 사진은 Wikipedia 공개 API를 통해 실시간 표시되며, 퀴즈 기록은 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 품종 상세 모달 -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative">
+      <button type="button" id="btnCloseModal"
+        class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 font-bold shadow-md flex items-center justify-center transition"
+        aria-label="닫기">
+        ✕
+      </button>
+      <div id="modalImgBox" class="w-full h-64 sm:h-72 bg-slate-100 flex items-center justify-center overflow-hidden"></div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-1.5" id="modalBadges"></div>
+          <h2 id="modalTitle" class="text-xl sm:text-2xl font-black text-slate-900">러시안 블루</h2>
+          <p id="modalSub" class="text-xs font-semibold text-slate-400">Russian Blue · 러시아 · 3.5~5.5kg</p>
+        </div>
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200/70 p-3">
+            <div class="text-[11px] font-extrabold text-amber-800 mb-0.5">👀 외형 구분 포인트</div>
+            <p id="modalLook" class="text-slate-800 font-semibold leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+            <div class="text-[11px] font-extrabold text-slate-600 mb-0.5">💡 성격 · 특징</div>
+            <p id="modalTrait" class="text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 flex items-center justify-between">
+            <span class="font-bold text-slate-500">털빠짐</span>
+            <span id="modalShed" class="font-extrabold text-slate-900">보통</span>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 flex items-center justify-between">
+            <span class="font-bold text-slate-500">활동량</span>
+            <span id="modalEnergy" class="font-extrabold text-slate-900">보통</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IMG_CACHE_KEY = 'worksmart_cat_img_cache_v1';
+    const QUIZ_BEST_KEY = 'worksmart_cat_quiz_best_v1';
+
+    const CATS = [{"id": "c001", "ko": "코리안 숏헤어", "en": "Korean Shorthair", "wiki": "Domestic_short-haired_cat", "origin": "대한민국", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["tabby", "point", "solid", "spotted"], "weight": "3.5~6kg", "look": "치즈태비·고등어·삼색이·턱시도·올블랙 등 무늬가 매우 다양하고 탄탄한 균형 체형", "trait": "환경 적응력과 건강이 뛰어나며 개체마다 애교쟁이부터 독립적인 성격까지 다양함", "shed": 2, "energy": 3}, {"id": "c002", "ko": "러시안 블루", "en": "Russian Blue", "wiki": "Russian_Blue", "origin": "러시아", "coat": "short", "ear": "erect", "body": "oriental", "patterns": ["solid"], "weight": "3.5~5.5kg", "look": "은빛 광택이 도는 청회색(블루) 이중 단모와 선명한 에메랄드빛 초록 눈, 날렵한 체형", "trait": "조용하고 낯을 가리지만 주인에게는 깊은 애정과 충성심을 보이는 단정한 성격", "shed": 2, "energy": 2}, {"id": "c003", "ko": "브리티시 숏헤어", "en": "British Shorthair", "wiki": "British_Shorthair", "origin": "영국", "coat": "short", "ear": "erect", "body": "cobby", "patterns": ["solid", "tabby", "point"], "weight": "4~8kg", "look": "통통한 볼살, 둥근 구리빛(또는 금빛) 눈, 빽빽하고 보송한 벨벳 느낌의 단모", "trait": "차분하고 독립적이며 얌전해 실내 반려묘로 꾸준한 인기를 얻는 신사형 고양이", "shed": 3, "energy": 1}, {"id": "c004", "ko": "스코티시 폴드", "en": "Scottish Fold", "wiki": "Scottish_Fold", "origin": "영국(스코틀랜드)", "coat": "short", "ear": "folded", "body": "cobby", "patterns": ["solid", "tabby", "point"], "weight": "3~6kg", "look": "앞으로 앙증맞게 접힌 귀와 부엉이처럼 둥근 얼굴·큰 눈, 통통하고 부드러운 체형", "trait": "온순하고 사람을 잘 따르며 유전적 관절 질환(골연골이형성증) 관리가 중요함", "shed": 2, "energy": 1}, {"id": "c005", "ko": "스코티시 스트레이트", "en": "Scottish Straight", "wiki": "Scottish_Fold", "origin": "영국(스코틀랜드)", "coat": "short", "ear": "erect", "body": "cobby", "patterns": ["solid", "tabby", "point"], "weight": "3.5~6kg", "look": "스코티시 폴드와 같은 둥근 얼굴·통통한 체형이지만 귀가 접히지 않고 쫑긋 서 있음", "trait": "폴드의 온순하고 다정한 성격을 그대로 지니면서도 귀 접힘 유전 질환 위험이 낮음", "shed": 2, "energy": 2}, {"id": "c006", "ko": "랙돌", "en": "Ragdoll", "wiki": "Ragdoll", "origin": "미국", "coat": "long", "ear": "erect", "body": "large", "patterns": ["point"], "weight": "4.5~9kg", "look": "사파이어처럼 깊은 파란 눈, 실크 같은 풍성한 장모, 귀·얼굴·꼬리에 색이 들어간 포인트 무늬", "trait": "안아 올리면 봉제인형처럼 몸을 맡길 만큼 온순하고 사람을 매우 좋아하는 대형묘", "shed": 3, "energy": 1}, {"id": "c007", "ko": "페르시안", "en": "Persian", "wiki": "Persian_cat", "origin": "이란(페르시아)", "coat": "long", "ear": "erect", "body": "cobby", "patterns": ["solid", "point", "tabby"], "weight": "3.5~6kg", "look": "납작한 코와 둥근 얼굴, 크고 동그란 눈, 바닥까지 풍성하게 흐르는 화려한 장모", "trait": "우아하고 조용하며 활동량이 적어 차분한 실내 환경에 잘 어울리나 매일 빗질이 필수", "shed": 3, "energy": 1}, {"id": "c008", "ko": "엑조틱 숏헤어", "en": "Exotic Shorthair", "wiki": "Exotic_Shorthair", "origin": "미국", "coat": "short", "ear": "erect", "body": "cobby", "patterns": ["solid", "tabby", "point"], "weight": "3.5~6kg", "look": "페르시안의 납작한 얼굴과 통통한 체형에 털만 짧고 푹신한 단모로 바꾼 '단모 페르시안'", "trait": "페르시안처럼 온순하고 느긋하면서도 장모 관리 부담이 훨씬 적어 인기가 높음", "shed": 2, "energy": 1}, {"id": "c009", "ko": "아메리칸 숏헤어", "en": "American Shorthair", "wiki": "American_Shorthair", "origin": "미국", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["tabby", "solid", "point"], "weight": "4~6.5kg", "look": "은색 바탕에 선명한 검은 소용돌이(실버 클래식 태비) 무늬와 다부진 근육질 체형", "trait": "건강하고 영리하며 사교적이어서 가족·어린이와도 두루 잘 어울림", "shed": 2, "energy": 2}, {"id": "c010", "ko": "먼치킨", "en": "Munchkin", "wiki": "Munchkin_cat", "origin": "미국", "coat": "short", "ear": "erect", "body": "cobby", "patterns": ["tabby", "point", "solid", "spotted"], "weight": "2.5~4.5kg", "look": "웰시 코기처럼 눈에 띄게 짧은 다리와 긴 허리, 다양한 털 길이와 색상을 가짐", "trait": "호기심이 많고 장난기가 넘치며 짧은 다리로도 재빠르게 뛰어다니는 활발한 성격", "shed": 2, "energy": 3}, {"id": "c011", "ko": "아비시니안", "en": "Abyssinian", "wiki": "Abyssinian_cat", "origin": "에티오피아·영국", "coat": "short", "ear": "large", "body": "oriental", "patterns": ["tabby"], "weight": "3~5kg", "look": "한 올의 털에 여러 색 띠가 들어간 틱트 태비(루디·소렐 등), 큰 귀와 날렵한 야생미", "trait": "호기심과 활동량이 매우 높고 영리해 높은 캣타워와 충분한 사냥 놀이가 필수", "shed": 2, "energy": 3}, {"id": "c012", "ko": "벵갈", "en": "Bengal", "wiki": "Bengal_cat", "origin": "미국", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["spotted", "tabby"], "weight": "4~7kg", "look": "표범을 닮은 화려한 로젯(점박이) 또는 마블 무늬와 윤기 나는 매끈한 근육질 단모", "trait": "야생미 넘치는 외모와 달리 애교가 많으나 엄청난 활동량과 물놀이 사랑이 특징", "shed": 1, "energy": 3}, {"id": "c013", "ko": "샴", "en": "Siamese", "wiki": "Siamese_cat", "origin": "태국", "coat": "short", "ear": "large", "body": "oriental", "patterns": ["point"], "weight": "3~5kg", "look": "크림색 몸통에 얼굴·귀·발·꼬리만 짙은 포인트 색, 아몬드형 푸른 눈과 매우 날씬한 체형", "trait": "수다쟁이로 불릴 만큼 울음소리로 소통하기 좋아하며 주인에 대한 애착이 매우 강함", "shed": 1, "energy": 3}, {"id": "c014", "ko": "터키시 앙고라", "en": "Turkish Angora", "wiki": "Turkish_Angora", "origin": "튀르키예", "coat": "long", "ear": "erect", "body": "oriental", "patterns": ["solid", "point"], "weight": "3~5kg", "look": "속털이 거의 없는 가볍고 비단 같은 순백(또는 다양한 색) 중장모, 오드아이가 자주 나타남", "trait": "영리하고 활발하며 자기주장이 뚜렷하고 높은 곳을 좋아하는 우아한 성격", "shed": 2, "energy": 3}, {"id": "c015", "ko": "노르웨이 숲", "en": "Norwegian Forest Cat", "wiki": "Norwegian_Forest_cat", "origin": "노르웨이", "coat": "long", "ear": "large", "body": "large", "patterns": ["tabby", "point", "solid"], "weight": "4.5~9kg", "look": "삼각형 얼굴, 곧은 콧대, 목 주변의 풍성한 사자 갈기털과 방수 이중 장모, 귀 끝 장식털", "trait": "북유럽 추위를 견딘 튼튼한 대형묘로 차분하고 다정하며 나무 타기를 좋아함", "shed": 3, "energy": 2}, {"id": "c016", "ko": "메인쿤", "en": "Maine Coon", "wiki": "Maine_Coon", "origin": "미국", "coat": "long", "ear": "large", "body": "large", "patterns": ["tabby", "solid", "point"], "weight": "5.5~11kg", "look": "세계 최대급 반려묘로 네모난 주둥이, 스라소니 같은 귀 끝 장식털, 풍성한 긴 꼬리", "trait": "'부드러운 거인'이라 불릴 만큼 온순하고 사교적이며 강아지처럼 주인을 잘 따름", "shed": 3, "energy": 2}, {"id": "c017", "ko": "시베리안", "en": "Siberian", "wiki": "Siberian_cat", "origin": "러시아", "coat": "long", "ear": "erect", "body": "large", "patterns": ["tabby", "point", "solid"], "weight": "4.5~8.5kg", "look": "메인쿤보다 둥근 얼굴과 통통한 체형, 매우 빽빽한 삼중 방수 장모와 풍성한 목털", "trait": "활발하고 영리하며 알레르기 유발 단백질(Fel d 1) 분비가 비교적 적은 편으로 알려짐", "shed": 3, "energy": 3}, {"id": "c018", "ko": "스핑크스", "en": "Sphynx", "wiki": "Sphynx_cat", "origin": "캐나다", "coat": "special", "ear": "large", "body": "oriental", "patterns": ["solid", "point"], "weight": "3.5~5.5kg", "look": "복숭아 솜털처럼 얇은 피부에 잡힌 주름, 매우 큰 박쥐 귀, 레몬 모양의 큰 눈", "trait": "추위를 많이 타 사람 품에 파고드는 극강의 개냥이 성격이며 정기적인 피부 유분 관리가 필수", "shed": 1, "energy": 3}, {"id": "c019", "ko": "데본 렉스", "en": "Devon Rex", "wiki": "Devon_Rex", "origin": "영국", "coat": "special", "ear": "large", "body": "oriental", "patterns": ["solid", "tabby", "point"], "weight": "2.5~4.5kg", "look": "아주 낮고 크게 자리 잡은 요정 귀, 넓은 광대뼈, 짧고 부드럽게 물결치는 곱슬털", "trait": "장난기 많고 어깨 위에 올라타기 좋아하는 '요정 고양이'로 털빠짐이 매우 적음", "shed": 1, "energy": 3}, {"id": "c020", "ko": "코니시 렉스", "en": "Cornish Rex", "wiki": "Cornish_Rex", "origin": "영국", "coat": "special", "ear": "large", "body": "oriental", "patterns": ["solid", "point", "tabby"], "weight": "2.5~4.5kg", "look": "데본 렉스보다 얼굴이 길고 좁으며 아치형 등, 겉털 없이 촘촘한 웨이브 속털만 존재", "trait": "에너제틱하고 호기심이 넘치며 나이가 들어도 아기 고양이처럼 활발한 성격", "shed": 1, "energy": 3}, {"id": "c021", "ko": "셀커크 렉스", "en": "Selkirk Rex", "wiki": "Selkirk_Rex", "origin": "미국", "coat": "special", "ear": "erect", "body": "cobby", "patterns": ["solid", "tabby", "point"], "weight": "4~7kg", "look": "양털처럼 풍성하고 자연스럽게 헝클어진 곱슬털(수염까지 곱슬)과 둥근 체형", "trait": "인내심이 많고 다정하며 브리티시·페르시안 혈통 덕분에 차분한 성격을 지님", "shed": 2, "energy": 2}, {"id": "c022", "ko": "아메리칸 컬", "en": "American Curl", "wiki": "American_Curl", "origin": "미국", "coat": "long", "ear": "folded", "body": "semi", "patterns": ["tabby", "point", "solid"], "weight": "3~5kg", "look": "스코티시 폴드와 반대로 귀 끝이 뒤쪽으로 부드럽게 말려 넘어간 독특한 외형", "trait": "호기심이 많고 애교가 넘치며 귀 연골이 단단해 다룰 때 부드럽게 만져야 함", "shed": 2, "energy": 2}, {"id": "c023", "ko": "버만", "en": "Birman", "wiki": "Birman", "origin": "미얀마·프랑스", "coat": "long", "ear": "erect", "body": "semi", "patterns": ["point"], "weight": "4~6.5kg", "look": "랙돌과 닮은 파란 눈·포인트 장모이지만 네 발끝에만 흰 양말(글러브)을 신은 듯한 무늬", "trait": "온순하고 조용하며 사람 곁에서 차분하게 시간을 보내는 것을 좋아함", "shed": 2, "energy": 2}, {"id": "c024", "ko": "히말라얀", "en": "Himalayan", "wiki": "Himalayan_cat", "origin": "미국·영국", "coat": "long", "ear": "erect", "body": "cobby", "patterns": ["point"], "weight": "3.5~6kg", "look": "페르시안의 납작한 얼굴·풍성한 장모에 샴의 푸른 눈과 포인트 무늬를 결합한 외형", "trait": "차분하고 다정하며 소음이 적은 실내 생활을 선호하는 우아한 장모묘", "shed": 3, "energy": 1}, {"id": "c025", "ko": "브리티시 롱헤어", "en": "British Longhair", "wiki": "British_Longhair", "origin": "영국", "coat": "long", "ear": "erect", "body": "cobby", "patterns": ["solid", "tabby", "point"], "weight": "4~7.5kg", "look": "브리티시 숏헤어의 둥근 볼살과 통통한 체형에 풍성한 중장모가 더해진 곰돌이 인상", "trait": "느긋하고 온순하며 독립적이면서도 가족 곁을 조용히 지키는 성격", "shed": 3, "energy": 1}, {"id": "c026", "ko": "터키시 반", "en": "Turkish Van", "wiki": "Turkish_Van", "origin": "튀르키예", "coat": "long", "ear": "erect", "body": "large", "patterns": ["point"], "weight": "4.5~7.5kg", "look": "몸은 거의 순백색이고 머리(귀 주변)와 꼬리에만 붉은색·검정색 등이 들어간 '반 패턴'", "trait": "물을 무서워하지 않고 수영을 즐기는 '수영하는 고양이'로 유명하며 활동량이 높음", "shed": 2, "energy": 3}, {"id": "c027", "ko": "소말리", "en": "Somali", "wiki": "Somali_cat", "origin": "미국·캐나다", "coat": "long", "ear": "large", "body": "oriental", "patterns": ["tabby"], "weight": "3.5~5.5kg", "look": "아비시니안의 장모 버전으로 여우처럼 풍성한 꼬리와 붉은빛 틱트 태비 중장모", "trait": "매우 영리하고 장난기가 넘치며 높은 곳을 오르내리는 활동적인 '여우 고양이'", "shed": 2, "energy": 3}, {"id": "c028", "ko": "발리니즈", "en": "Balinese", "wiki": "Balinese_cat", "origin": "미국", "coat": "long", "ear": "large", "body": "oriental", "patterns": ["point"], "weight": "3~5kg", "look": "샴의 날렵한 체형과 푸른 눈·포인트 무늬에 비단결 중장모와 풍성한 깃털 꼬리를 지님", "trait": "샴처럼 사교적이고 영리하며 목소리가 샴보다는 약간 부드러운 편", "shed": 1, "energy": 3}, {"id": "c029", "ko": "라가머핀", "en": "Ragamuffin", "wiki": "Ragamuffin_cat", "origin": "미국", "coat": "long", "ear": "erect", "body": "large", "patterns": ["solid", "tabby", "point"], "weight": "4.5~9kg", "look": "랙돌과 가까운 친척으로 크고 둥근 눈, 토끼털처럼 부드러운 장모에 색상·무늬 제한이 없음", "trait": "매우 순하고 인내심이 강해 아이들이나 다른 반려동물과도 잘 어울림", "shed": 3, "energy": 1}, {"id": "c030", "ko": "네벨룽", "en": "Nebelung", "wiki": "Nebelung", "origin": "미국", "coat": "long", "ear": "erect", "body": "oriental", "patterns": ["solid"], "weight": "3.5~6.5kg", "look": "러시안 블루의 장모 버전으로 은빛 청회색 긴 털과 초록색 눈, 풍성한 꼬리가 신비로움", "trait": "조용하고 온순하며 낯선 사람에게는 수줍어하지만 가족에게는 깊은 애정을 보임", "shed": 2, "energy": 2}, {"id": "c031", "ko": "샤르트뢰", "en": "Chartreux", "wiki": "Chartreux", "origin": "프랑스", "coat": "short", "ear": "erect", "body": "cobby", "patterns": ["solid"], "weight": "4~7kg", "look": "청회색 양모 같은 두꺼운 단모, 짙은 구리·주황빛 눈, 웃는 듯한 입매와 근육질 체형", "trait": "울음소리가 거의 없고 차분하며 '프랑스의 미소 짓는 파란 고양이'로 불림", "shed": 2, "energy": 2}, {"id": "c032", "ko": "코랏", "en": "Korat", "wiki": "Korat", "origin": "태국", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["solid"], "weight": "3~4.5kg", "look": "하트 모양 얼굴, 크고 둥근 초록 눈, 은빛이 감도는 단일층 청회색 단모", "trait": "태국에서 행운을 가져다주는 고양이로 여겨지며 주인에 대한 애착과 지능이 높음", "shed": 1, "energy": 2}, {"id": "c033", "ko": "봄베이", "en": "Bombay", "wiki": "Bombay_cat", "origin": "미국", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["solid"], "weight": "3.5~5.5kg", "look": "칠흑같이 윤기 나는 완전한 검은 단모(코·발바닥까지 검정)와 강렬한 금빛·구리빛 눈", "trait": "작은 흑표범 같은 외모와 달리 사람을 매우 좋아하고 따뜻한 곳을 찾는 개냥이", "shed": 1, "energy": 2}, {"id": "c034", "ko": "버미즈", "en": "Burmese", "wiki": "Burmese_cat", "origin": "미얀마·태국", "coat": "short", "ear": "erect", "body": "cobby", "patterns": ["solid"], "weight": "3.5~5.5kg", "look": "광택이 흐르는 짙은 갈색(세이블) 매끈한 단모, 둥근 황금빛 눈, 외모보다 묵직한 근육질", "trait": "매우 사교적이고 애교가 많아 혼자 있는 시간을 싫어하는 사람 친화적 성격", "shed": 1, "energy": 3}, {"id": "c035", "ko": "통키니즈", "en": "Tonkinese", "wiki": "Tonkinese_cat", "origin": "캐나다·미국", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["point"], "weight": "3~5.5kg", "look": "샴과 버미즈의 교배종으로 은은한 밍크 톤 포인트 털과 신비로운 아쿠아(청록)빛 눈", "trait": "밝고 사교적이며 장난기가 많아 강아지처럼 물건 가져오기 놀이를 즐기기도 함", "shed": 1, "energy": 3}, {"id": "c036", "ko": "오리엔탈 숏헤어", "en": "Oriental Shorthair", "wiki": "Oriental_Shorthair", "origin": "영국", "coat": "short", "ear": "large", "body": "oriental", "patterns": ["solid", "tabby", "spotted", "point"], "weight": "3~5kg", "look": "극도로 가늘고 긴 체형, 쐐기형 얼굴, 매우 큰 삼각형 귀에 300가지가 넘는 다양한 모색", "trait": "호기심이 많고 수다스러우며 주인의 관심을 적극적으로 요구하는 활발한 성격", "shed": 1, "energy": 3}, {"id": "c037", "ko": "사바나", "en": "Savannah", "wiki": "Savannah_cat", "origin": "미국", "coat": "short", "ear": "large", "body": "large", "patterns": ["spotted"], "weight": "5~11kg", "look": "아프리카 살쾡이(서벌)와 교배한 대형묘로 매우 긴 다리, 큰 귀, 선명한 검은 점박이", "trait": "점프력이 엄청나고 영리해 산책줄 훈련도 가능하지만 충분한 공간과 운동이 필수", "shed": 1, "energy": 3}, {"id": "c038", "ko": "이집션 마우", "en": "Egyptian Mau", "wiki": "Egyptian_Mau", "origin": "이집트", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["spotted"], "weight": "3~5.5kg", "look": "자연 발생 점박이 무늬와 이마의 'M'자 마크, 연두색(구스베리 그린) 눈, 날렵한 체형", "trait": "집고양이 중 가장 빠른 달리기 속도를 지녔으며 가족에게 충성심이 깊음", "shed": 2, "energy": 3}, {"id": "c039", "ko": "오시캣", "en": "Ocicat", "wiki": "Ocicat", "origin": "미국", "coat": "short", "ear": "large", "body": "semi", "patterns": ["spotted"], "weight": "4~6.5kg", "look": "야생 오셀롯을 닮은 정돈된 점박이 단모와 근육질 체형(실제 야생 혈통은 없음)", "trait": "야생 외모와 달리 매우 사교적이고 외향적이며 낯선 사람에게도 금방 다가감", "shed": 1, "energy": 3}, {"id": "c040", "ko": "토이거", "en": "Toyger", "wiki": "Toyger", "origin": "미국", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["tabby"], "weight": "4~6.5kg", "look": "미니어처 호랑이를 목표로 개량된 주황빛 바탕에 굵은 검은 세로 줄무늬 단모", "trait": "호랑이 같은 외형과 달리 온순하고 영리하며 가족과 교감하기를 좋아함", "shed": 1, "energy": 2}, {"id": "c041", "ko": "싱가푸라", "en": "Singapura", "wiki": "Singapura_cat", "origin": "싱가포르", "coat": "short", "ear": "large", "body": "oriental", "patterns": ["tabby"], "weight": "2~3.5kg", "look": "세계 최소형 품종 중 하나로 아주 큰 눈과 귀, 상아빛 갈색(세피아) 틱트 단모", "trait": "작지만 호기심과 장난기가 넘치며 높은 곳에 올라가 사람 구경하기를 좋아함", "shed": 1, "energy": 3}, {"id": "c042", "ko": "재패니즈 밥테일", "en": "Japanese Bobtail", "wiki": "Japanese_Bobtail", "origin": "일본", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["point", "solid", "tabby"], "weight": "3~4.5kg", "look": "토끼 꼬리처럼 짧고 동그랗게 말린 폼폼 꼬리와 흰 바탕에 삼색(미케) 무늬가 대표적", "trait": "행운의 마네키네코 모델로 알려져 있으며 밝고 영리하며 수다스러운 편", "shed": 2, "energy": 3}, {"id": "c043", "ko": "맹크스", "en": "Manx", "wiki": "Manx_cat", "origin": "영국(맨섬)", "coat": "short", "ear": "erect", "body": "cobby", "patterns": ["tabby", "solid", "point"], "weight": "3.5~5.5kg", "look": "선천적으로 꼬리가 없거나 아주 짧고, 뒷다리가 앞다리보다 길어 토끼처럼 뜀", "trait": "영리하고 충성심이 강하며 장난기 많고 가족 보호 본능이 있는 편", "shed": 2, "energy": 2}, {"id": "c044", "ko": "아메리칸 밥테일", "en": "American Bobtail", "wiki": "American_Bobtail", "origin": "미국", "coat": "long", "ear": "erect", "body": "large", "patterns": ["tabby", "solid", "point"], "weight": "4~7.5kg", "look": "자연적으로 짧은 꼬리(보통 3~10cm)와 야생 밥캣을 닮은 다부지고 묵직한 체형", "trait": "온순하고 사교적이며 여행·이동 적응력이 좋아 테라피 캣으로도 활약함", "shed": 2, "energy": 2}, {"id": "c045", "ko": "쿠릴리안 밥테일", "en": "Kurilian Bobtail", "wiki": "Kurilian_Bobtail", "origin": "러시아(쿠릴열도)", "coat": "long", "ear": "erect", "body": "cobby", "patterns": ["tabby", "solid", "point"], "weight": "4~7kg", "look": "짧은 폼폼 꼬리와 탄탄한 근육질 체형, 뒷다리가 길어 뛰어난 점프력을 지님", "trait": "온순하고 영리하며 물과 낚시 놀이를 좋아하는 호기심 많은 성격", "shed": 2, "energy": 3}, {"id": "c046", "ko": "피터볼드", "en": "Peterbald", "wiki": "Peterbald", "origin": "러시아", "coat": "special", "ear": "large", "body": "oriental", "patterns": ["solid", "point"], "weight": "3~5kg", "look": "오리엔탈 숏헤어의 극도로 날씬한 체형과 큰 박쥐 귀에 털이 없거나 벨벳 솜털을 지님", "trait": "스핑크스보다 훨씬 길고 우아한 실루엣이며 애정이 깊고 사교적인 성격", "shed": 1, "energy": 3}, {"id": "c047", "ko": "돈스코이", "en": "Donskoy", "wiki": "Donskoy_cat", "origin": "러시아", "coat": "special", "ear": "large", "body": "semi", "patterns": ["solid", "point"], "weight": "3.5~6kg", "look": "스핑크스와 닮은 러시아 원산 무모종으로 물갈퀴가 있는 긴 발가락과 주름진 피부", "trait": "온화하고 사람을 잘 따르며 스핑크스와 다른 우성 유전자로 무모 형질이 나타남", "shed": 1, "energy": 2}, {"id": "c048", "ko": "라이코이", "en": "Lykoi", "wiki": "Lykoi", "origin": "미국", "coat": "special", "ear": "large", "body": "oriental", "patterns": ["solid"], "weight": "2.5~4.5kg", "look": "눈·코·입 주변에 털이 빠진 듯하고 몸에 흰털과 검은털이 섞여 늑대인간을 닮은 외형", "trait": "독특한 '늑대인간 고양이' 외모와 달리 온순하고 장난기 많으며 사냥 놀이를 즐김", "shed": 2, "energy": 3}, {"id": "c049", "ko": "라펌", "en": "LaPerm", "wiki": "LaPerm", "origin": "미국", "coat": "special", "ear": "erect", "body": "semi", "patterns": ["tabby", "solid", "point"], "weight": "3~5kg", "look": "파마를 한 듯 가볍고 탄력 있는 컬(곱슬) 털이 목과 꼬리까지 풍성하게 자람", "trait": "호기심이 많고 다정하며 사람 어깨나 무릎에 올라앉기를 좋아하는 성격", "shed": 1, "energy": 2}, {"id": "c050", "ko": "아메리칸 와이어헤어", "en": "American Wirehair", "wiki": "American_Wirehair", "origin": "미국", "coat": "special", "ear": "erect", "body": "semi", "patterns": ["tabby", "solid", "point"], "weight": "4~6.5kg", "look": "아메리칸 숏헤어와 닮았으나 수염과 털이 철사처럼 빳빳하고 촘촘하게 구부러져 있음", "trait": "건강하고 차분하며 장난기가 적절해 가정에서 키우기 무난한 성격", "shed": 2, "energy": 2}, {"id": "c051", "ko": "스노우슈", "en": "Snowshoe", "wiki": "Snowshoe_cat", "origin": "미국", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["point"], "weight": "3.5~6kg", "look": "샴의 푸른 눈·포인트 단모에 코 주변 흰 역V자 무늬와 네 발끝 흰 양말이 특징", "trait": "영리하고 애교가 많으며 물을 좋아하고 가족 중 특정 한 사람에게 깊은 애착을 보임", "shed": 1, "energy": 2}, {"id": "c052", "ko": "하바나 브라운", "en": "Havana Brown", "wiki": "Havana_Brown", "origin": "영국", "coat": "short", "ear": "large", "body": "oriental", "patterns": ["solid"], "weight": "3~4.5kg", "look": "쿠바 시가처럼 깊고 균일한 초콜릿 브라운 단모(수염까지 갈색)와 초록빛 눈", "trait": "호기심이 많고 앞발로 물건이나 사람을 톡톡 건드리며 교감하는 장난기 많은 성격", "shed": 1, "energy": 2}, {"id": "c053", "ko": "오스트레일리안 미스트", "en": "Australian Mist", "wiki": "Australian_Mist", "origin": "호주", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["spotted", "tabby"], "weight": "3.5~6kg", "look": "안개가 낀 듯 부드럽게 번진 점박이·마블 단모와 크고 표정이 풍부한 초록 눈", "trait": "실내 생활에 최적화되어 개량된 품종으로 온순하고 인내심이 매우 강함", "shed": 1, "energy": 2}, {"id": "c054", "ko": "유러피안 숏헤어", "en": "European Shorthair", "wiki": "European_Shorthair", "origin": "유럽(스웨덴 등)", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["tabby", "solid", "point"], "weight": "4~7kg", "look": "자연 그대로의 균형 잡힌 체형과 둥근 얼굴, 건강한 단모(코숏의 유럽판 격)", "trait": "건강하고 적응력이 뛰어나며 독립성과 애교의 균형이 잘 잡힌 성격", "shed": 2, "energy": 2}, {"id": "c055", "ko": "버밀라", "en": "Burmilla", "wiki": "Burmilla", "origin": "영국", "coat": "short", "ear": "erect", "body": "semi", "patterns": ["solid", "tabby"], "weight": "3.5~5.5kg", "look": "은빛 흰 바탕에 털 끝만 검정·갈색으로 살짝 물든 쉐이디드 무늬와 아이라인 그린 듯한 눈", "trait": "버미즈의 장난기와 친칠라 페르시안의 온순함을 고루 물려받은 우아한 성격", "shed": 2, "energy": 2}, {"id": "c056", "ko": "초시", "en": "Chausie", "wiki": "Chausie", "origin": "미국", "coat": "short", "ear": "large", "body": "large", "patterns": ["solid", "tabby"], "weight": "6~11kg", "look": "정글 고양이 혈통의 크고 날씬한 운동선수 체형, 높은 광대뼈와 끝이 뾰족한 큰 귀", "trait": "지능과 점프력이 매우 뛰어나며 넓은 활동 공간과 활발한 상호작용이 필요함", "shed": 2, "energy": 3}, {"id": "c057", "ko": "픽시밥", "en": "Pixie-bob", "wiki": "Pixie-bob", "origin": "미국", "coat": "short", "ear": "erect", "body": "large", "patterns": ["spotted", "tabby"], "weight": "4.5~8kg", "look": "북미 야생 밥캣을 닮은 짧은 꼬리, 짙은 갈색 점박이 털, 발가락이 더 많은 다지증 개체가 흔함", "trait": "야생미 넘치는 외모와 달리 강아지처럼 순하고 충직해 가족과 깊은 유대를 맺음", "shed": 2, "energy": 2}, {"id": "c058", "ko": "킨칼로우", "en": "Kinkalow", "wiki": "Kinkalow", "origin": "미국", "coat": "short", "ear": "folded", "body": "cobby", "patterns": ["tabby", "point", "solid"], "weight": "2~3.5kg", "look": "먼치킨의 짧은 다리와 아메리칸 컬의 뒤로 말린 귀를 모두 가진 초소형 희귀 품종", "trait": "매우 활발하고 애교가 넘치며 아기 같은 외모가 성묘가 되어서도 유지됨", "shed": 2, "energy": 3}, {"id": "c059", "ko": "민스킨", "en": "Minskin", "wiki": "Minskin", "origin": "미국", "coat": "special", "ear": "large", "body": "cobby", "patterns": ["point", "solid"], "weight": "2~3kg", "look": "먼치킨의 짧은 다리와 스핑크스·데본 렉스의 얇은 털이 결합된 아주 작은 포인트묘", "trait": "호기심이 많고 따뜻함을 좋아하며 사람을 매우 잘 따르는 사교적인 성격", "shed": 1, "energy": 2}, {"id": "c060", "ko": "소코케", "en": "Sokoke", "wiki": "Sokoke", "origin": "케냐", "coat": "short", "ear": "large", "body": "oriental", "patterns": ["tabby"], "weight": "3~4.5kg", "look": "나무껍질 무늬를 닮은 독특한 클래식 태비 단모와 긴 뒷다리, 매우 날렵한 체형", "trait": "아프리카 숲에서 유래한 희귀 품종으로 활발하고 영리하며 물을 싫어하지 않음", "shed": 1, "energy": 3}];
+    const CAT_MAP = Object.fromEntries(CATS.map(c => [c.id, c]));
+    const LOOKALIKES = [{"title": "1. 회색(블루) 단모 3총사", "ids": ["c002", "c003", "c031"], "diff": "러시안 블루는 날렵·초록 눈 / 브리티시 숏헤어는 둥근 볼살·통통·구리빛 눈 / 샤르트뢰는 근육질·웃는 입매·주황빛 눈"}, {"title": "2. 푸른 눈 포인트 장모 3총사", "ids": ["c006", "c023", "c024"], "diff": "랙돌은 대형묘·턱/배까지 흰색 가능 / 버만은 네 발끝에 흰 양말(글러브)이 핵심 / 히말라얀은 페르시안처럼 납작한 코"}, {"title": "3. 납작 얼굴 단두종 3총사", "ids": ["c007", "c008", "c024"], "diff": "페르시안은 단색·다양한 색의 풍성한 장모 / 엑조틱 숏헤어는 짧은 푹신한 단모 / 히말라얀은 푸른 눈 + 샴 포인트 장모"}, {"title": "4. 거대 야생미 대형 장모묘 3총사", "ids": ["c016", "c015", "c017"], "diff": "메인쿤은 네모난 주둥이·최대 체격 / 노르웨이 숲은 삼각형 얼굴·곧은 콧대 / 시베리안은 둥근 얼굴·통통한 삼중모"}, {"title": "5. 접힌 귀 vs 말린 귀 2총사", "ids": ["c004", "c022"], "diff": "스코티시 폴드는 귀가 앞으로 접히고 둥근 얼굴 / 아메리칸 컬은 귀 끝이 뒤쪽으로 부드럽게 말려 넘어감"}, {"title": "6. 야생 점박이(스팟) 단모 3총사", "ids": ["c012", "c037", "c038"], "diff": "벵갈은 테두리가 있는 표범 로젯 무늬 / 사바나는 매우 긴 다리·큰 귀의 대형묘 / 이집션 마우는 연두색 눈·이마 M자 자연 점박이"}, {"title": "7. 무모 · 곱슬 특이모 3총사", "ids": ["c018", "c019", "c020"], "diff": "스핑크스는 털이 거의 없는 주름 피부 / 데본 렉스는 낮고 큰 요정 귀·물결 곱슬 / 코니시 렉스는 길고 좁은 얼굴·촘촘한 웨이브"}];
+
+    const LABELS = {
+      coat: { all: '전체', short: '단모', long: '중장모·장모', special: '곱슬·무모' },
+      ear: { all: '전체', erect: '일반 선 귀', large: '큰 귀', folded: '접힌·말린 귀' },
+      body: { all: '전체', cobby: '둥근·통통형', semi: '균형·표준형', oriental: '날씬·긴형', large: '대형묘' },
+      pattern: { all: '전체', solid: '단색·솔리드', tabby: '태비·줄무늬', point: '포인트·바이컬러', spotted: '얼룩·스팟' },
+      shed: { 1: '적음', 2: '보통', 3: '많음' },
+      energy: { 1: '낮음', 2: '보통', 3: '높음' },
+    };
+
+    const state = {
+      mainTab: 'guide',
+      query: '',
+      coat: 'all',
+      ear: 'all',
+      body: 'all',
+      pattern: 'all',
+      imgCache: {},
+      bestScore: 0,
+      quiz: {
+        filter: 'all',
+        questions: [],
+        idx: 0,
+        score: 0,
+        answered: false,
+        wrongs: [],
+      },
+    };
+
+    const inflightFetches = new Map();
+
+    function loadStorage() {
+      try {
+        const rawCache = localStorage.getItem(IMG_CACHE_KEY);
+        if (rawCache) state.imgCache = JSON.parse(rawCache);
+      } catch (e) {}
+      try {
+        const best = Number(localStorage.getItem(QUIZ_BEST_KEY) || 0);
+        if (!isNaN(best)) state.bestScore = best;
+      } catch (e) {}
+      document.getElementById('topBestScore').textContent = state.bestScore;
+      document.getElementById('quizBestText').textContent = state.bestScore;
+    }
+
+    function saveImgCache() {
+      try {
+        localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(state.imgCache));
+      } catch (e) {}
+    }
+
+    function saveQuizBest() {
+      try {
+        localStorage.setItem(QUIZ_BEST_KEY, String(state.bestScore));
+      } catch (e) {}
+      document.getElementById('topBestScore').textContent = state.bestScore;
+      document.getElementById('quizBestText').textContent = state.bestScore;
+    }
+
+    // =========================================================
+    // Wikipedia REST API 이미지 비동기 로더 + 로컬 캐시
+    // =========================================================
+    async function fetchCatImage(cat) {
+      if (state.imgCache[cat.wiki]) {
+        return state.imgCache[cat.wiki];
+      }
+      if (inflightFetches.has(cat.wiki)) {
+        return inflightFetches.get(cat.wiki);
+      }
+      const promise = (async () => {
+        try {
+          const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cat.wiki)}`;
+          const res = await fetch(url, { headers: { Accept: 'application/json' } });
+          if (!res.ok) return null;
+          const data = await res.json();
+          const imgUrl = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || null;
+          if (imgUrl) {
+            state.imgCache[cat.wiki] = imgUrl;
+            saveImgCache();
+          }
+          return imgUrl;
+        } catch (e) {
+          return null;
+        } finally {
+          inflightFetches.delete(cat.wiki);
+        }
+      })();
+      inflightFetches.set(cat.wiki, promise);
+      return promise;
+    }
+
+    function renderFallbackImg(container, cat) {
+      container.classList.remove('img-skeleton');
+      container.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-br from-amber-50 to-slate-100 flex flex-col items-center justify-center p-3 text-center">
+          <div class="text-4xl mb-1">🐱</div>
+          <div class="text-xs font-extrabold text-slate-700">${cat.ko}</div>
+          <div class="text-[10px] text-slate-400">${cat.en}</div>
+        </div>
+      `;
+    }
+
+    async function hydrateImgContainer(container, cat, objectFitClass) {
+      const url = await fetchCatImage(cat);
+      if (!url) {
+        renderFallbackImg(container, cat);
+        return;
+      }
+      const img = new Image();
+      img.alt = `${cat.ko} (${cat.en})`;
+      img.className = `w-full h-full ${objectFitClass || 'object-cover'} transition-opacity duration-300 opacity-0`;
+      img.onload = () => {
+        container.classList.remove('img-skeleton');
+        container.innerHTML = '';
+        container.appendChild(img);
+        requestAnimationFrame(() => img.classList.remove('opacity-0'));
+      };
+      img.onerror = () => renderFallbackImg(container, cat);
+      img.src = url;
+    }
+
+    let imgObserver = null;
+    function setupObserver() {
+      if (imgObserver) imgObserver.disconnect();
+      if (!('IntersectionObserver' in window)) return;
+      imgObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          imgObserver.unobserve(el);
+          const cat = CAT_MAP[el.getAttribute('data-cat-img')];
+          if (cat) hydrateImgContainer(el, cat, 'object-cover object-top');
+        });
+      }, { rootMargin: '220px 0px' });
+    }
+
+    // =========================================================
+    // 1. 필터 및 묘종 그리드 렌더링
+    // =========================================================
+    function renderFilterGroup(containerId, key, options) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = Object.entries(options).map(([val, label]) => {
+        const active = state[key] === val;
+        return `
+          <button type="button" data-fkey="${key}" data-fval="${val}"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              active ? 'bg-amber-500 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            ${label}
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-fkey]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state[btn.getAttribute('data-fkey')] = btn.getAttribute('data-fval');
+          renderAllFilters();
+          renderCatGrid();
+        });
+      });
+    }
+
+    function renderAllFilters() {
+      renderFilterGroup('filterCoat', 'coat', LABELS.coat);
+      renderFilterGroup('filterEar', 'ear', LABELS.ear);
+      renderFilterGroup('filterBody', 'body', LABELS.body);
+      renderFilterGroup('filterPattern', 'pattern', LABELS.pattern);
+    }
+
+    function renderCatGrid() {
+      const q = state.query.trim().toLowerCase();
+      const filtered = CATS.filter(c => {
+        if (state.coat !== 'all' && c.coat !== state.coat) return false;
+        if (state.ear !== 'all' && c.ear !== state.ear) return false;
+        if (state.body !== 'all' && c.body !== state.body) return false;
+        if (state.pattern !== 'all' && !c.patterns.includes(state.pattern)) return false;
+        if (!q) return true;
+        return `${c.ko} ${c.en} ${c.origin} ${c.look} ${c.trait} ${LABELS.coat[c.coat]} ${LABELS.ear[c.ear]} ${LABELS.body[c.body]}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('resultCount').textContent = filtered.length;
+      const grid = document.getElementById('catGrid');
+      const empty = document.getElementById('catEmpty');
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      setupObserver();
+
+      grid.innerHTML = filtered.map(c => `
+        <article data-open-cat="${c.id}"
+          class="card-hover cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <div data-cat-img="${c.id}" class="w-full h-44 bg-slate-100 img-skeleton relative overflow-hidden flex items-center justify-center">
+            <span class="text-xs font-bold text-slate-400">🐱</span>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700">${LABELS.coat[c.coat]}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${LABELS.ear[c.ear]}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${LABELS.body[c.body]}</span>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-black text-slate-900 leading-tight">${c.ko}</h3>
+                <p class="text-[11px] text-slate-400 font-medium">${c.en} · ${c.weight}</p>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed line-clamp-2"><strong>외형:</strong> ${c.look}</p>
+              <p class="text-[11px] text-slate-500 leading-relaxed line-clamp-2">${c.trait}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] text-slate-500 font-semibold">
+              <span>털빠짐: <strong class="text-slate-700">${LABELS.shed[c.shed]}</strong></span>
+              <span>활동량: <strong class="text-slate-700">${LABELS.energy[c.energy]}</strong></span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-open-cat]').forEach(card => {
+        card.addEventListener('click', () => {
+          const c = CAT_MAP[card.getAttribute('data-open-cat')];
+          if (c) openDetailModal(c);
+        });
+      });
+
+      grid.querySelectorAll('[data-cat-img]').forEach(el => {
+        const c = CAT_MAP[el.getAttribute('data-cat-img')];
+        if (!c) return;
+        if (state.imgCache[c.wiki]) {
+          hydrateImgContainer(el, c, 'object-cover object-top');
+        } else if (imgObserver) {
+          imgObserver.observe(el);
+        } else {
+          hydrateImgContainer(el, c, 'object-cover object-top');
+        }
+      });
+    }
+
+    // =========================================================
+    // 상세 모달
+    // =========================================================
+    function openDetailModal(c) {
+      const imgBox = document.getElementById('modalImgBox');
+      imgBox.className = 'w-full h-64 sm:h-72 bg-slate-100 img-skeleton flex items-center justify-center overflow-hidden';
+      imgBox.innerHTML = '<span class="text-xs font-bold text-slate-400">사진 불러오는 중...</span>';
+      hydrateImgContainer(imgBox, c, 'object-cover object-center');
+
+      document.getElementById('modalBadges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">${LABELS.coat[c.coat]}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${LABELS.ear[c.ear]}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${LABELS.body[c.body]}</span>
+      `;
+      document.getElementById('modalTitle').textContent = c.ko;
+      document.getElementById('modalSub').textContent = `${c.en} · 원산지: ${c.origin} · 체중 ${c.weight}`;
+      document.getElementById('modalLook').textContent = c.look;
+      document.getElementById('modalTrait').textContent = c.trait;
+      document.getElementById('modalShed').textContent = LABELS.shed[c.shed];
+      document.getElementById('modalEnergy').textContent = LABELS.energy[c.energy];
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // =========================================================
+    // 2. 닮은꼴 비교 탭
+    // =========================================================
+    let compareRendered = false;
+    function renderCompareTab() {
+      if (compareRendered) return;
+      compareRendered = true;
+      const wrap = document.getElementById('compareList');
+      wrap.innerHTML = LOOKALIKES.map(g => {
+        const items = g.ids.map(id => CAT_MAP[id]).filter(Boolean);
+        return `
+          <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-base sm:text-lg font-black text-slate-900">${g.title}</h2>
+              <p class="text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-3.5 py-2 leading-relaxed">
+                💡 핵심 차이: ${g.diff}
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-${items.length} gap-3">
+              ${items.map(c => `
+                <div data-cmp-open="${c.id}" class="cursor-pointer rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 hover:border-amber-400 transition">
+                  <div data-cmp-img="${c.id}" class="w-full h-44 bg-slate-200 img-skeleton flex items-center justify-center"></div>
+                  <div class="p-3 space-y-1">
+                    <div class="flex items-baseline justify-between gap-1">
+                      <span class="text-sm font-black text-slate-900">${c.ko}</span>
+                      <span class="text-[11px] font-bold text-amber-700">${c.weight}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${c.look}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-cmp-open]').forEach(card => {
+        card.addEventListener('click', () => {
+          const c = CAT_MAP[card.getAttribute('data-cmp-open')];
+          if (c) openDetailModal(c);
+        });
+      });
+      wrap.querySelectorAll('[data-cmp-img]').forEach(el => {
+        const c = CAT_MAP[el.getAttribute('data-cmp-img')];
+        if (c) hydrateImgContainer(el, c, 'object-cover object-top');
+      });
+    }
+
+    // =========================================================
+    // 3. 사진 보고 묘종 맞히기 퀴즈
+    // =========================================================
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz() {
+      const f = state.quiz.filter;
+      let pool = CATS;
+      if (f === 'short') pool = CATS.filter(c => c.coat === 'short');
+      else if (f === 'long') pool = CATS.filter(c => c.coat === 'long');
+      else if (f === 'special') pool = CATS.filter(c => c.coat === 'special' || c.ear === 'folded');
+
+      const picked = shuffle(pool).slice(0, 10);
+      state.quiz.questions = picked.map(correct => {
+        const distractors = shuffle(pool.filter(x => x.id !== correct.id)).slice(0, 3);
+        return { correct, options: shuffle([correct, ...distractors]) };
+      });
+      state.quiz.idx = 0;
+      state.quiz.score = 0;
+      state.quiz.answered = false;
+      state.quiz.wrongs = [];
+
+      document.getElementById('quizPlayArea').classList.remove('hidden');
+      document.getElementById('quizResultArea').classList.add('hidden');
+      renderQuizQ();
+    }
+
+    function renderQuizQ() {
+      const qObj = state.quiz.questions[state.quiz.idx];
+      state.quiz.answered = false;
+      const num = state.quiz.idx + 1;
+
+      document.getElementById('qProg').textContent = `${num} / 10`;
+      document.getElementById('qScore').textContent = state.quiz.score;
+      document.getElementById('qBar').style.width = `${num * 10}%`;
+
+      const imgBox = document.getElementById('qImgBox');
+      imgBox.className = 'w-full h-64 sm:h-72 rounded-xl overflow-hidden bg-slate-200 img-skeleton flex items-center justify-center';
+      imgBox.innerHTML = '<span class="text-xs font-bold text-slate-400">사진 불러오는 중...</span>';
+      hydrateImgContainer(imgBox, qObj.correct, 'object-cover object-center');
+
+      if (state.quiz.idx + 1 < state.quiz.questions.length) {
+        fetchCatImage(state.quiz.questions[state.quiz.idx + 1].correct);
+      }
+
+      const hintBox = document.getElementById('qHintBox');
+      hintBox.classList.add('hidden');
+      hintBox.textContent = `[${LABELS.coat[qObj.correct.coat]} · ${LABELS.ear[qObj.correct.ear]} · ${qObj.correct.origin}] ${qObj.correct.look}`;
+
+      const optsWrap = document.getElementById('qOptions');
+      optsWrap.innerHTML = qObj.options.map((opt, idx) => `
+        <button type="button" data-qopt="${idx}"
+          class="qopt-btn p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-amber-400 text-left transition">
+          <div class="text-sm sm:text-base font-extrabold text-slate-900">${opt.ko}</div>
+          <div class="text-[11px] text-slate-400">${opt.en}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('qFeedback').classList.add('hidden');
+      optsWrap.querySelectorAll('[data-qopt]').forEach(btn => {
+        btn.addEventListener('click', () => handleQuizAnswer(Number(btn.getAttribute('data-qopt'))));
+      });
+    }
+
+    function handleQuizAnswer(optIdx) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+
+      const qObj = state.quiz.questions[state.quiz.idx];
+      const chosen = qObj.options[optIdx];
+      const isRight = chosen.id === qObj.correct.id;
+
+      if (isRight) state.quiz.score++;
+      else state.quiz.wrongs.push(qObj.correct);
+
+      document.querySelectorAll('.qopt-btn').forEach((btn, i) => {
+        btn.disabled = true;
+        if (qObj.options[i].id === qObj.correct.id) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else if (i === optIdx && !isRight) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+
+      const fb = document.getElementById('qFeedback');
+      const fbText = document.getElementById('qFeedbackText');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-950', 'bg-rose-50', 'text-rose-950');
+      if (isRight) {
+        fb.classList.add('bg-emerald-50', 'text-emerald-950');
+        fbText.innerHTML = `<strong>✅ 정답입니다! ${qObj.correct.ko}</strong> — ${qObj.correct.look}`;
+      } else {
+        fb.classList.add('bg-rose-50', 'text-rose-950');
+        fbText.innerHTML = `<strong>❌ 아쉽습니다. 정답은 '${qObj.correct.ko}'</strong> — ${qObj.correct.look}`;
+      }
+      document.getElementById('qScore').textContent = state.quiz.score;
+      document.getElementById('btnQNext').textContent = state.quiz.idx === 9 ? '결과 보기 →' : '다음 문제 →';
+    }
+
+    function finishQuiz() {
+      if (state.quiz.score > state.bestScore) {
+        state.bestScore = state.quiz.score;
+        saveQuizBest();
+      }
+      document.getElementById('quizPlayArea').classList.add('hidden');
+      document.getElementById('quizResultArea').classList.remove('hidden');
+      document.getElementById('qResScore').textContent = state.quiz.score;
+
+      const s = state.quiz.score;
+      document.getElementById('qResEmoji').textContent = s >= 9 ? '🏆' : s >= 7 ? '🎉' : '🐱';
+      document.getElementById('qResMsg').textContent =
+        s >= 9 ? '어떤 고양이를 만나도 품종을 한눈에 알아보는 집사 박사 수준입니다!' :
+        s >= 7 ? '주요 고양이 품종의 외형 특징을 아주 잘 알고 계십니다.' :
+        '닮은꼴 비교 탭에서 헷갈리는 묘종들을 한 번 비교해 보세요.';
+
+      const wrap = document.getElementById('qWrongWrap');
+      const list = document.getElementById('qWrongList');
+      if (state.quiz.wrongs.length) {
+        wrap.classList.remove('hidden');
+        list.innerHTML = state.quiz.wrongs.map(w => `
+          <div class="bg-white rounded-xl border border-rose-100 px-3.5 py-2.5 text-xs">
+            <div class="font-black text-slate-900">${w.ko} <span class="text-slate-400 font-medium">(${w.en})</span></div>
+            <div class="text-slate-600 mt-0.5">${w.look}</div>
+          </div>
+        `).join('');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 초기화
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      renderAllFilters();
+      renderCatGrid();
+
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-main-tab');
+          state.mainTab = tab;
+          document.querySelectorAll('[data-main-tab]').forEach(b => {
+            const active = b.getAttribute('data-main-tab') === tab;
+            b.className = `main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          document.getElementById('panelGuide').classList.toggle('hidden', tab !== 'guide');
+          document.getElementById('panelCompare').classList.toggle('hidden', tab !== 'compare');
+          document.getElementById('panelQuiz').classList.toggle('hidden', tab !== 'quiz');
+
+          if (tab === 'compare') renderCompareTab();
+          if (tab === 'quiz' && !state.quiz.questions.length) startQuiz();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.query = e.target.value;
+        renderCatGrid();
+      });
+      document.getElementById('btnResetFilters').addEventListener('click', () => {
+        state.query = '';
+        state.coat = 'all';
+        state.ear = 'all';
+        state.body = 'all';
+        state.pattern = 'all';
+        document.getElementById('searchInput').value = '';
+        renderAllFilters();
+        renderCatGrid();
+      });
+
+      document.getElementById('btnCloseModal').addEventListener('click', closeDetailModal);
+      document.getElementById('detailModal').addEventListener('click', (e) => {
+        if (e.target.id === 'detailModal') closeDetailModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDetailModal();
+      });
+
+      document.getElementById('quizFilter').addEventListener('change', (e) => {
+        state.quiz.filter = e.target.value;
+        startQuiz();
+      });
+      document.getElementById('btnStartQuiz').addEventListener('click', startQuiz);
+      document.getElementById('btnQRetry').addEventListener('click', startQuiz);
+      document.getElementById('btnQuizHint').addEventListener('click', () => {
+        document.getElementById('qHintBox').classList.toggle('hidden');
+      });
+      document.getElementById('btnQNext').addEventListener('click', () => {
+        if (state.quiz.idx < 9) {
+          state.quiz.idx++;
+          renderQuizQ();
+        } else {
+          finishQuiz();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

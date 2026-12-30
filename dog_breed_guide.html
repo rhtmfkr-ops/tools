@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 바로 찾는 강아지 생김새 구분 백과사전 100종. 크기·귀 모양·털 형태·털색 조건 필터, 실제 사진, 닮은꼴 비교 및 사진 보고 견종 맞히기 퀴즈를 제공합니다." />
+  <title>강아지 생김새 구분 백과사전 (100종) | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(237, 233, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.42) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.16);
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .img-skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full shadow-xs transition">
+          <span>워크스마트 랩 블로그</span>
+          <span>↗</span>
+        </a>
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 flex-1">
+
+    <!-- 상단 타이틀 -->
+    <section class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 로컬 처리 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        🐶 강아지 생김새 구분 백과사전 (100종)
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+        크기·귀 모양·털 형태·털색으로 길에서 본 강아지 품종을 빠르게 찾고, 헷갈리는 닮은꼴 비교와 사진 퀴즈까지 한곳에서 즐겨 보세요.
+      </p>
+    </section>
+
+    <!-- 메인 모드 탭 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist">
+        <button type="button" data-main-tab="guide"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-xs">
+          🔍 생김새로 찾기 (100종)
+        </button>
+        <button type="button" data-main-tab="compare"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          ⚖️ 닮은꼴 비교 (8선)
+        </button>
+        <button type="button" data-main-tab="quiz"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          🎯 사진 보고 견종 맞히기
+        </button>
+      </div>
+      <div class="text-xs font-semibold text-slate-500">
+        퀴즈 최고 점수 <strong id="topBestScore" class="text-emerald-600">0</strong>/10
+      </div>
+    </section>
+
+    <!-- ===================== 1. 생김새로 찾기 · 백과 탭 ===================== -->
+    <section id="panelGuide" class="space-y-4">
+      <!-- 외형 필터 패널 -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="searchInput" type="search" placeholder="품종명(한글·영문), 원산지, 외형 특징 검색 (예: 말티즈, 진돗개, 단두종, 솜사탕, 영국)..."
+            class="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="button" id="btnResetFilters"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
+            🔄 필터 초기화
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <!-- 크기 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-500 w-14 shrink-0">크기</span>
+            <div id="filterSize" class="flex flex-wrap gap-1"></div>
+          </div>
+          <!-- 귀 모양 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-500 w-14 shrink-0">귀 모양</span>
+            <div id="filterEar" class="flex flex-wrap gap-1"></div>
+          </div>
+          <!-- 털 형태 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-500 w-14 shrink-0">털 형태</span>
+            <div id="filterCoat" class="flex flex-wrap gap-1"></div>
+          </div>
+          <!-- 대표 털색 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-500 w-14 shrink-0">대표 털색</span>
+            <div id="filterColor" class="flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
+          <span>검색 결과 <strong id="resultCount" class="text-slate-900">100</strong> / 100종</span>
+          <span class="text-[11px] text-slate-400">카드를 클릭하면 큰 사진과 상세 특징을 볼 수 있습니다</span>
+        </div>
+      </div>
+
+      <!-- 견종 카드 그리드 -->
+      <div id="breedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+      <div id="breedEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-2.5">
+        <div class="text-4xl">🐾</div>
+        <p class="text-sm font-bold text-slate-700">선택한 생김새 조건에 맞는 견종이 없습니다.</p>
+        <p class="text-xs text-slate-500">조건을 한두 개 줄이거나 필터 초기화를 눌러 보세요.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 닮은꼴 비교 탭 ===================== -->
+    <section id="panelCompare" class="hidden space-y-4">
+      <div id="compareList" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================== 3. 사진 보고 견종 맞히기 퀴즈 탭 ===================== -->
+    <section id="panelQuiz" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="quizSizeFilter"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 text-slate-800">
+              <option value="all">전체 100종 출제</option>
+              <option value="small_all">초소형 · 소형견만</option>
+              <option value="medium">중형견만</option>
+              <option value="large">대형견만</option>
+            </select>
+            <span class="text-xs font-semibold text-slate-500">최고 기록: <strong id="quizBestText" class="text-emerald-600">0</strong>/10</span>
+          </div>
+          <button type="button" id="btnStartQuiz"
+            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition self-start sm:self-auto">
+            🔄 새 10문제 시작
+          </button>
+        </div>
+
+        <div id="quizPlayArea" class="space-y-5">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>문제 <strong id="qProg" class="text-slate-900">1 / 10</strong></span>
+              <span>현재 점수 <strong id="qScore" class="text-amber-600">0</strong>점</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="qBar" class="h-full bg-amber-500 transition-all duration-300" style="width: 10%;"></div>
+            </div>
+          </div>
+
+          <div class="max-w-md mx-auto rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-center space-y-3">
+            <div id="qImgBox" class="w-full h-64 sm:h-72 rounded-xl overflow-hidden bg-slate-200 img-skeleton flex items-center justify-center">
+              <span class="text-xs font-bold text-slate-400">사진 불러오는 중...</span>
+            </div>
+            <div class="flex items-center justify-center gap-2">
+              <button type="button" id="btnQuizHint"
+                class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-amber-400 text-xs font-bold text-slate-700 transition">
+                💡 생김새 힌트 보기
+              </button>
+            </div>
+            <div id="qHintBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-xs text-amber-950 leading-relaxed"></div>
+          </div>
+
+          <div id="qOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto"></div>
+
+          <div id="qFeedback" class="hidden max-w-2xl mx-auto rounded-2xl p-4 text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div id="qFeedbackText" class="leading-relaxed"></div>
+            <button type="button" id="btnQNext"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shrink-0">
+              다음 문제 →
+            </button>
+          </div>
+        </div>
+
+        <div id="quizResultArea" class="hidden text-center py-4 space-y-5">
+          <div id="qResEmoji" class="text-5xl">🏆</div>
+          <div class="space-y-1">
+            <h2 class="text-2xl font-black text-slate-900">
+              견종 퀴즈 완료! <span id="qResScore" class="text-amber-600">0</span> / 10
+            </h2>
+            <p id="qResMsg" class="text-xs sm:text-sm text-slate-500"></p>
+          </div>
+          <div id="qWrongWrap" class="hidden max-w-xl mx-auto text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2">
+            <h3 class="text-xs sm:text-sm font-bold text-rose-800">틀린 견종 다시 확인</h3>
+            <div id="qWrongList" class="space-y-2"></div>
+          </div>
+          <button type="button" id="btnQRetry"
+            class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-xs transition">
+            🔄 다시 도전하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 (일상·재미 카테고리) -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="life"></script>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    품종 대표 사진은 Wikipedia 공개 API를 통해 실시간 표시되며, 퀴즈 기록은 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 품종 상세 모달 -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative">
+      <button type="button" id="btnCloseModal"
+        class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 font-bold shadow-md flex items-center justify-center transition"
+        aria-label="닫기">
+        ✕
+      </button>
+      <div id="modalImgBox" class="w-full h-64 sm:h-72 bg-slate-100 flex items-center justify-center overflow-hidden"></div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-1.5" id="modalBadges"></div>
+          <h2 id="modalTitle" class="text-xl sm:text-2xl font-black text-slate-900">말티즈</h2>
+          <p id="modalSub" class="text-xs font-semibold text-slate-400">Maltese · 이탈리아·몰타 · 2~4kg</p>
+        </div>
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200/70 p-3">
+            <div class="text-[11px] font-extrabold text-amber-800 mb-0.5">👀 외형 구분 포인트</div>
+            <p id="modalLook" class="text-slate-800 font-semibold leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+            <div class="text-[11px] font-extrabold text-slate-600 mb-0.5">💡 성격 · 특징</div>
+            <p id="modalTrait" class="text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 flex items-center justify-between">
+            <span class="font-bold text-slate-500">털빠짐</span>
+            <span id="modalShed" class="font-extrabold text-slate-900">적음</span>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 flex items-center justify-between">
+            <span class="font-bold text-slate-500">활동량</span>
+            <span id="modalEnergy" class="font-extrabold text-slate-900">보통</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IMG_CACHE_KEY = 'worksmart_dog_img_cache_v1';
+    const QUIZ_BEST_KEY = 'worksmart_dog_quiz_best_v1';
+
+    const BREEDS = [{"id": "d001", "ko": "말티즈", "en": "Maltese", "wiki": "Maltese_dog", "origin": "이탈리아·몰타", "size": "toy", "ear": "drop", "coat": "long", "colors": ["white"], "weight": "2~4kg", "look": "순백의 직모 장모와 까만 눈·코가 돋보이며 귀가 아래로 늘어짐", "trait": "애교가 많고 활발하며 털빠짐이 적어 실내 반려견 1순위로 꼽힘", "shed": 1, "energy": 2}, {"id": "d002", "ko": "비숑 프리제", "en": "Bichon Frise", "wiki": "Bichon_Frise", "origin": "프랑스·벨기에", "size": "small", "ear": "drop", "coat": "long", "colors": ["white"], "weight": "5~8kg", "look": "동그란 솜사탕(하이바) 모양의 풍성한 흰 곱슬털과 튼튼한 체형", "trait": "사교적이고 명랑하며 독립심이 비교적 강해 초보자도 키우기 좋음", "shed": 1, "energy": 2}, {"id": "d003", "ko": "토이 푸들", "en": "Toy Poodle", "wiki": "Poodle", "origin": "프랑스·독일", "size": "toy", "ear": "drop", "coat": "long", "colors": ["brown", "white", "black"], "weight": "2~4kg", "look": "촘촘한 곱슬털과 긴 다리, 균형 잡힌 체형에 갈색·크림·검정 등 색상이 다양함", "trait": "지능이 매우 높고 훈련 습득력이 뛰어나며 털빠짐이 거의 없음", "shed": 1, "energy": 3}, {"id": "d004", "ko": "포메라니안", "en": "Pomeranian", "wiki": "Pomeranian_dog", "origin": "독일·폴란드", "size": "toy", "ear": "erect", "coat": "double", "colors": ["brown", "white", "black"], "weight": "1.8~3.5kg", "look": "작고 뾰족한 여우 얼굴, 풍성한 사자 갈기 같은 목털과 말린 꼬리", "trait": "호기심이 많고 당차며 주인에게 충성심이 강한 활발한 성격", "shed": 3, "energy": 2}, {"id": "d005", "ko": "치와와", "en": "Chihuahua", "wiki": "Chihuahua_(dog_breed)", "origin": "멕시코", "size": "toy", "ear": "erect", "coat": "short", "colors": ["brown", "white", "black", "multi"], "weight": "1.5~3kg", "look": "세계 최소형 견종으로 둥근 사과형 두상, 큰 눈, 넓은 삼각형 선 귀가 특징", "trait": "체구는 작지만 용감하고 경계심이 강해 주인에 대한 애착이 큼", "shed": 2, "energy": 2}, {"id": "d006", "ko": "시츄", "en": "Shih Tzu", "wiki": "Shih_Tzu", "origin": "중국·티베트", "size": "small", "ear": "drop", "coat": "long", "colors": ["multi", "white", "brown"], "weight": "4~7kg", "look": "짧은 주둥이(단두종), 큰 둥근 눈, 풍성하게 늘어지는 이중모 장모", "trait": "온순하고 느긋하며 짖음이 적어 아파트 실내 생활에 매우 적합함", "shed": 1, "energy": 1}, {"id": "d007", "ko": "요크셔 테리어", "en": "Yorkshire Terrier", "wiki": "Yorkshire_Terrier", "origin": "영국", "size": "toy", "ear": "erect", "coat": "long", "colors": ["multi", "brown", "black"], "weight": "2~3.5kg", "look": "황금빛 얼굴 털과 강철빛 청회색 등 털이 비단처럼 길게 흐르며 V자 선 귀", "trait": "작지만 테리어 특유의 당당함과 경계심을 지닌 영리한 성격", "shed": 1, "energy": 2}, {"id": "d008", "ko": "꼬똥 드 툴레아", "en": "Coton de Tulear", "wiki": "Coton_de_Tulear", "origin": "마다가스카르", "size": "small", "ear": "drop", "coat": "long", "colors": ["white"], "weight": "4~6kg", "look": "말티즈보다 체격이 약간 크고 목화솜처럼 가볍고 폭신한 흰 장모", "trait": "밝고 장난기가 많으며 사람과 교감하는 것을 매우 좋아함", "shed": 1, "energy": 2}, {"id": "d009", "ko": "미니어처 핀셔", "en": "Miniature Pinscher", "wiki": "Miniature_Pinscher", "origin": "독일", "size": "small", "ear": "erect", "coat": "short", "colors": ["black", "brown", "multi"], "weight": "4~6kg", "look": "도베르만을 축소한 듯한 매끈한 단모와 탄탄한 근육, 뾰족한 귀", "trait": "에너지가 넘치고 민첩하며 호기심이 왕성해 충분한 산책이 필요함", "shed": 1, "energy": 3}, {"id": "d010", "ko": "닥스훈트", "en": "Dachshund", "wiki": "Dachshund", "origin": "독일", "size": "small", "ear": "drop", "coat": "short", "colors": ["brown", "black", "multi"], "weight": "4~9kg", "look": "긴 허리와 아주 짧은 다리, 긴 주둥이와 뺨을 덮는 넓은 늘어진 귀", "trait": "오소리 사냥견 출신답게 용감하고 장난기가 많으며 허리 관리가 중요함", "shed": 2, "energy": 2}, {"id": "d011", "ko": "페키니즈", "en": "Pekingese", "wiki": "Pekingese", "origin": "중국", "size": "small", "ear": "drop", "coat": "long", "colors": ["brown", "white", "black"], "weight": "3.5~6kg", "look": "납작한 얼굴, 사자 갈기 같은 목털, 짧고 묵직한 체형과 짧은 다리", "trait": "독립적이고 도도한 매력이 있으며 활동량이 많지 않아 차분함", "shed": 3, "energy": 1}, {"id": "d012", "ko": "파피용", "en": "Papillon", "wiki": "Papillon_dog", "origin": "프랑스·벨기에", "size": "toy", "ear": "erect", "coat": "long", "colors": ["multi", "white", "brown"], "weight": "3~5kg", "look": "나비 날개처럼 크고 화려한 장식털이 달린 넓게 선 귀가 가장 큰 특징", "trait": "매우 영리하고 민첩해 어질리티에 강하며 사교적인 성격", "shed": 2, "energy": 3}, {"id": "d013", "ko": "카발리에 킹 찰스 스패니얼", "en": "Cavalier King Charles Spaniel", "wiki": "Cavalier_King_Charles_Spaniel", "origin": "영국", "size": "small", "ear": "drop", "coat": "long", "colors": ["multi", "brown", "black"], "weight": "5.5~8kg", "look": "크고 둥근 눈망울과 웨이브 진 긴 귀털, 우아한 비단결 중장모", "trait": "천사견으로 불릴 만큼 온화하고 다정하며 가족 누구와도 잘 어울림", "shed": 2, "energy": 2}, {"id": "d014", "ko": "이탈리안 그레이하운드", "en": "Italian Greyhound", "wiki": "Italian_Greyhound", "origin": "이탈리아", "size": "small", "ear": "semi", "coat": "short", "colors": ["multi", "brown", "black", "white"], "weight": "3.5~5kg", "look": "매우 가늘고 긴 다리, 깊은 가슴과 잘록한 허리, 접힌 장미귀의 날렵한 체형", "trait": "조용하고 민감하며 추위를 많이 타 실내에서 포근한 환경을 선호함", "shed": 1, "energy": 2}, {"id": "d015", "ko": "미니어처 슈나우저", "en": "Miniature Schnauzer", "wiki": "Miniature_Schnauzer", "origin": "독일", "size": "small", "ear": "semi", "coat": "double", "colors": ["multi", "black", "white"], "weight": "5~8kg", "look": "짙은 눈썹과 길게 자란 입 주변 수염이 할아버지 같은 독특한 인상", "trait": "영리하고 충성심이 높으며 털빠짐이 적고 활동량이 활발함", "shed": 1, "energy": 3}, {"id": "d016", "ko": "퍼그", "en": "Pug", "wiki": "Pug", "origin": "중국", "size": "small", "ear": "semi", "coat": "short", "colors": ["brown", "black"], "weight": "6~8kg", "look": "주름이 잡힌 납작한 검은 얼굴, 둥글게 말린 꼬리, 짧고 탄탄한 몸매", "trait": "유머러스하고 느긋하며 사람을 잘 따라 가정견으로 인기가 높음", "shed": 3, "energy": 1}, {"id": "d017", "ko": "프렌치 불도그", "en": "French Bulldog", "wiki": "French_Bulldog", "origin": "프랑스", "size": "small", "ear": "erect", "coat": "short", "colors": ["multi", "white", "black", "brown"], "weight": "8~13kg", "look": "박쥐처럼 크고 둥글게 선 귀, 납작한 주둥이, 다부진 근육질 체형", "trait": "장난기 많고 다정하며 짖음이 적은 편이나 더위에 약해 온도 관리가 필수", "shed": 2, "energy": 2}, {"id": "d018", "ko": "보스턴 테리어", "en": "Boston Terrier", "wiki": "Boston_Terrier", "origin": "미국", "size": "small", "ear": "erect", "coat": "short", "colors": ["multi", "black", "white"], "weight": "6~11kg", "look": "턱시도를 입은 듯한 검정·흰색 무늬와 뾰족하게 선 귀, 프렌치 불도그보다 날씬함", "trait": "명랑하고 예의 바르며 영리해 '미국의 신사'라는 별명을 가짐", "shed": 1, "energy": 2}, {"id": "d019", "ko": "재패니즈 스피츠", "en": "Japanese Spitz", "wiki": "Japanese_Spitz", "origin": "일본", "size": "small", "ear": "erect", "coat": "double", "colors": ["white"], "weight": "5~10kg", "look": "포메라니안보다 큰 순백색 이중모와 뾰족한 삼각형 귀, 풍성한 말린 꼬리", "trait": "밝고 영리하며 가족에게 헌신적이나 경계 짖음 훈련이 필요함", "shed": 3, "energy": 3}, {"id": "d020", "ko": "웨스트 하이랜드 화이트 테리어", "en": "West Highland White Terrier", "wiki": "West_Highland_White_Terrier", "origin": "영국(스코틀랜드)", "size": "small", "ear": "erect", "coat": "double", "colors": ["white"], "weight": "7~10kg", "look": "짧은 다리와 둥근 흰 얼굴, 빳빳한 겉털과 뾰족하게 선 작은 귀(웨스티)", "trait": "자신감 넘치고 쾌활하며 독립심이 강한 전형적인 테리어 기질", "shed": 1, "energy": 3}, {"id": "d021", "ko": "진돗개", "en": "Korean Jindo", "wiki": "Jindo", "origin": "대한민국", "size": "medium", "ear": "erect", "coat": "double", "colors": ["brown", "white", "black"], "weight": "15~23kg", "look": "팔각형 얼굴, 앞으로 약간 숙여진 삼각형 선 귀, 힘차게 말리거나 선 꼬리", "trait": "주인에 대한 충성심과 귀소본능이 탁월하며 깔끔하고 용맹한 한국 토종견", "shed": 3, "energy": 3}, {"id": "d022", "ko": "삽살개", "en": "Sapsali", "wiki": "Sapsali", "origin": "대한민국", "size": "medium", "ear": "drop", "coat": "long", "colors": ["brown", "black", "multi"], "weight": "16~28kg", "look": "눈을 덮을 만큼 길고 풍성한 삽살털(청삽살이·황삽살이)과 다부진 체격", "trait": "온순하고 주인에게 헌신적이며 귀신을 쫓는 개로 알려진 천연기념물", "shed": 3, "energy": 2}, {"id": "d023", "ko": "풍산개", "en": "Pungsan Dog", "wiki": "Pungsan_dog", "origin": "한반도(풍산)", "size": "medium", "ear": "erect", "coat": "double", "colors": ["white"], "weight": "20~30kg", "look": "진돗개보다 뼈대가 굵고 근육질이며 백색 두꺼운 이중모와 작은 선 귀", "trait": "호랑이 사냥견 출신답게 대담하고 강인하며 주인에게 깊은 충성심을 보임", "shed": 3, "energy": 3}, {"id": "d024", "ko": "동경이", "en": "Donggyeongi", "wiki": "Donggyeongi", "origin": "대한민국(경주)", "size": "medium", "ear": "erect", "coat": "double", "colors": ["brown", "white", "black"], "weight": "14~18kg", "look": "진돗개와 유사한 외형이지만 선천적으로 꼬리가 없거나 아주 짧은 것이 특징", "trait": "온순하고 사람 친화적이며 경주 지역에서 보존된 한국 천연기념물", "shed": 3, "energy": 3}, {"id": "d025", "ko": "시바견", "en": "Shiba Inu", "wiki": "Shiba_Inu", "origin": "일본", "size": "medium", "ear": "erect", "coat": "double", "colors": ["brown", "black", "white"], "weight": "8~11kg", "look": "진돗개보다 작고 통통한 볼살, 짧은 주둥이, 둥글게 말린 도넛 꼬리", "trait": "독립적이고 깔끔해 고양이 같은 성격을 지녔으며 자기주장이 뚜렷함", "shed": 3, "energy": 2}, {"id": "d026", "ko": "웰시 코기 펨브로크", "en": "Pembroke Welsh Corgi", "wiki": "Pembroke_Welsh_Corgi", "origin": "영국(웨일스)", "size": "medium", "ear": "erect", "coat": "double", "colors": ["multi", "brown", "white"], "weight": "10~14kg", "look": "여우 같은 큰 선 귀, 긴 허리와 아주 짧은 다리, 식빵 모양의 둥근 엉덩이", "trait": "목양견 출신으로 영리하고 활발하며 털빠짐이 매우 많은 편", "shed": 3, "energy": 3}, {"id": "d027", "ko": "웰시 코기 카디건", "en": "Cardigan Welsh Corgi", "wiki": "Cardigan_Welsh_Corgi", "origin": "영국(웨일스)", "size": "medium", "ear": "erect", "coat": "double", "colors": ["multi", "black", "brown"], "weight": "11~17kg", "look": "펨브로크보다 귀가 크고 둥글며, 여우처럼 긴 꼬리가 그대로 남아 있음", "trait": "펨브로크보다 약간 차분하고 신중하며 가족 보호 본능이 강함", "shed": 3, "energy": 3}, {"id": "d028", "ko": "비글", "en": "Beagle", "wiki": "Beagle", "origin": "영국", "size": "medium", "ear": "drop", "coat": "short", "colors": ["multi", "brown", "black", "white"], "weight": "9~14kg", "look": "흰색·갈색·검정 삼색 단모, 둥글고 길게 늘어진 귀, 끝이 흰 꼬리", "trait": "후각이 뛰어나고 호기심과 에너지가 넘쳐 '악마견' 별명이 있으나 매우 친화적", "shed": 2, "energy": 3}, {"id": "d029", "ko": "코커 스패니얼", "en": "American Cocker Spaniel", "wiki": "American_Cocker_Spaniel", "origin": "미국", "size": "medium", "ear": "drop", "coat": "long", "colors": ["brown", "black", "multi"], "weight": "10~13kg", "look": "물결치듯 길고 풍성한 귀털, 둥근 이마와 짧은 주둥이, 다리 장식털", "trait": "애정이 넘치고 활기차며 활동량이 많아 충분한 산책과 귀 관리가 필요함", "shed": 2, "energy": 3}, {"id": "d030", "ko": "잉글리시 코커 스패니얼", "en": "English Cocker Spaniel", "wiki": "English_Cocker_Spaniel", "origin": "영국", "size": "medium", "ear": "drop", "coat": "long", "colors": ["multi", "black", "brown"], "weight": "12~15kg", "look": "아메리칸 코커보다 주둥이가 길고 체격이 크며 털이 약간 덜 풍성함", "trait": "명랑하고 일하기를 좋아하는 사냥견 기질로 운동량이 풍부함", "shed": 2, "energy": 3}, {"id": "d031", "ko": "보더 콜리", "en": "Border Collie", "wiki": "Border_Collie", "origin": "영국", "size": "medium", "ear": "semi", "coat": "double", "colors": ["multi", "black", "white", "brown"], "weight": "14~22kg", "look": "검정·흰색(또는 멀) 대비가 뚜렷한 중장모, 날렵한 체형과 강렬한 시선", "trait": "견종 지능 1위로 꼽히며 엄청난 운동량과 두뇌 자극이 반드시 필요함", "shed": 3, "energy": 3}, {"id": "d032", "ko": "오스트레일리안 셰퍼드", "en": "Australian Shepherd", "wiki": "Australian_Shepherd", "origin": "미국", "size": "medium", "ear": "semi", "coat": "double", "colors": ["multi", "black", "brown"], "weight": "18~29kg", "look": "보더 콜리보다 뼈대가 굵고 블루 멀·레드 멀 등 화려한 얼룩과 오드아이가 흔함", "trait": "영리하고 에너지가 넘치는 목양견으로 가족과 활동하는 것을 즐김", "shed": 3, "energy": 3}, {"id": "d033", "ko": "셔틀랜드 쉽독", "en": "Shetland Sheepdog", "wiki": "Shetland_Sheepdog", "origin": "영국(스코틀랜드)", "size": "medium", "ear": "semi", "coat": "long", "colors": ["multi", "brown", "white", "black"], "weight": "7~12kg", "look": "러프 콜리를 축소한 듯한 우아한 긴 주둥이, 풍성한 가슴 갈기, 끝이 살짝 접힌 귀(셀티)", "trait": "매우 영리하고 순종적이나 낯선 소리나 움직임에 민감하게 반응함", "shed": 3, "energy": 3}, {"id": "d034", "ko": "스탠다드 슈나우저", "en": "Standard Schnauzer", "wiki": "Standard_Schnauzer", "origin": "독일", "size": "medium", "ear": "semi", "coat": "double", "colors": ["multi", "black"], "weight": "14~20kg", "look": "미니어처 슈나우저보다 훨씬 큰 체격에 짙은 수염과 뻣뻣한 철사형 이중모", "trait": "경계심이 강하고 용감하며 지능이 높아 훈련 효과가 뛰어남", "shed": 1, "energy": 3}, {"id": "d035", "ko": "잉글리시 불도그", "en": "Bulldog", "wiki": "Bulldog", "origin": "영국", "size": "medium", "ear": "semi", "coat": "short", "colors": ["multi", "brown", "white"], "weight": "18~25kg", "look": "넓은 어깨, 깊게 주름진 얼굴과 처진 입술, 짧은 다리의 묵직한 체형", "trait": "우락부락한 외모와 달리 온순하고 느긋하며 더위와 호흡 관리가 중요함", "shed": 2, "energy": 1}, {"id": "d036", "ko": "불 테리어", "en": "Bull Terrier", "wiki": "Bull_Terrier", "origin": "영국", "size": "medium", "ear": "erect", "coat": "short", "colors": ["white", "multi", "brown"], "weight": "22~32kg", "look": "계란형으로 둥글게 내려오는 독특한 콧등, 아주 작은 삼각형 눈, 뾰족한 선 귀", "trait": "장난기 많고 고집이 세며 근육질 체형답게 활발한 에너지가 특징", "shed": 2, "energy": 3}, {"id": "d037", "ko": "샤페이", "en": "Shar Pei", "wiki": "Shar_Pei", "origin": "중국", "size": "medium", "ear": "semi", "coat": "short", "colors": ["brown", "black"], "weight": "18~25kg", "look": "몸 전체의 깊은 주름(특히 강아지 시절), 하마 같은 주둥이, 아주 작은 삼각형 귀", "trait": "독립적이고 침착하며 주인 외에는 경계심이 있어 조기 사회화가 중요함", "shed": 1, "energy": 2}, {"id": "d038", "ko": "차우차우", "en": "Chow Chow", "wiki": "Chow_Chow", "origin": "중국", "size": "medium", "ear": "erect", "coat": "double", "colors": ["brown", "black", "white"], "weight": "20~32kg", "look": "사자 같은 엄청난 갈기털, 찡그린 듯한 표정, 보라빛 검은 혀가 결정적 특징", "trait": "고양이처럼 독립적이고 조용하며 낯선 사람에게 거리를 두는 성격", "shed": 3, "energy": 1}, {"id": "d039", "ko": "휘핏", "en": "Whippet", "wiki": "Whippet", "origin": "영국", "size": "medium", "ear": "semi", "coat": "short", "colors": ["multi", "brown", "white", "black"], "weight": "10~18kg", "look": "이탈리안 그레이하운드와 그레이하운드의 중간 크기로 유선형 근육질 체형", "trait": "실내에서는 소파를 좋아할 만큼 조용하지만 야외에서는 폭발적인 질주 본능", "shed": 1, "energy": 3}, {"id": "d040", "ko": "바센지", "en": "Basenji", "wiki": "Basenji", "origin": "콩고", "size": "medium", "ear": "erect", "coat": "short", "colors": ["multi", "brown", "white", "black"], "weight": "9~11kg", "look": "이마에 주름이 지고 뾰족한 선 귀, 등에 단단히 말린 꼬리, 매끈한 단모", "trait": "짖지 않고 요들송 같은 소리를 내는 '짖지 않는 개'로 유명하며 매우 깔끔함", "shed": 1, "energy": 3}, {"id": "d041", "ko": "골든 리트리버", "en": "Golden Retriever", "wiki": "Golden_Retriever", "origin": "영국(스코틀랜드)", "size": "large", "ear": "drop", "coat": "double", "colors": ["brown", "white"], "weight": "25~34kg", "look": "황금빛·크림빛 물결치는 중장모, 부드러운 눈매, 깃털 같은 꼬리털", "trait": "대표적인 천사견으로 온순하고 인내심이 강하며 지능과 친화력이 최상급", "shed": 3, "energy": 3}, {"id": "d042", "ko": "래브라도 리트리버", "en": "Labrador Retriever", "wiki": "Labrador_Retriever", "origin": "캐나다·영국", "size": "large", "ear": "drop", "coat": "short", "colors": ["brown", "black", "white"], "weight": "25~36kg", "look": "골든 리트리버와 달리 짧고 빽빽한 방수 단모와 수달처럼 두꺼운 꼬리", "trait": "안내견 1순위답게 영리하고 사교적이며 식탐과 물놀이 사랑이 매우 강함", "shed": 3, "energy": 3}, {"id": "d043", "ko": "사모예드", "en": "Samoyed", "wiki": "Samoyed_dog", "origin": "러시아(시베리아)", "size": "large", "ear": "erect", "coat": "double", "colors": ["white"], "weight": "20~30kg", "look": "눈부신 순백의 두꺼운 이중모와 입꼬리가 올라간 특유의 '사모예드 스마일'", "trait": "사람을 매우 좋아하고 다정하며 추위에 강하지만 털갈이 양이 엄청남", "shed": 3, "energy": 3}, {"id": "d044", "ko": "시베리안 허스키", "en": "Siberian Husky", "wiki": "Siberian_Husky", "origin": "러시아(시베리아)", "size": "large", "ear": "erect", "coat": "double", "colors": ["multi", "black", "white", "brown"], "weight": "16~27kg", "look": "늑대를 닮은 날렵한 얼굴, 파란 눈·오드아이가 흔하며 귀 사이가 비교적 좁음", "trait": "외모와 달리 매우 친화적이고 장난기가 많으며 하울링과 엄청난 활동량이 특징", "shed": 3, "energy": 3}, {"id": "d045", "ko": "알래스칸 말라뮤트", "en": "Alaskan Malamute", "wiki": "Alaskan_Malamute", "origin": "미국(알래스카)", "size": "large", "ear": "erect", "coat": "double", "colors": ["multi", "black", "white"], "weight": "34~45kg", "look": "허스키보다 훨씬 덩치가 크고 묵직하며 눈은 항상 갈색, 귀가 머리 양옆으로 벌어짐", "trait": "듬직하고 온화하며 힘이 매우 세어 체계적인 복종 훈련과 운동이 필수", "shed": 3, "energy": 3}, {"id": "d046", "ko": "아키타견", "en": "Akita Inu", "wiki": "Akita_(dog_breed)", "origin": "일본", "size": "large", "ear": "erect", "coat": "double", "colors": ["brown", "white", "multi"], "weight": "32~45kg", "look": "시바견을 대형화한 듯한 곰 같은 큰 머리, 두꺼운 삼각형 선 귀, 굵게 말린 꼬리", "trait": "과묵하고 위엄 있으며 주인에게 깊은 충성심을 보이나 타견 경계심이 있음", "shed": 3, "energy": 2}, {"id": "d047", "ko": "저먼 셰퍼드", "en": "German Shepherd", "wiki": "German_Shepherd", "origin": "독일", "size": "large", "ear": "erect", "coat": "double", "colors": ["multi", "black", "brown"], "weight": "22~40kg", "look": "검정·황갈색 배색, 크고 뾰족하게 선 귀, 경사진 등과 길게 늘어진 꼬리", "trait": "경찰견·군견의 대명사로 지능·충성심·작업 능력이 최상위권", "shed": 3, "energy": 3}, {"id": "d048", "ko": "벨지안 말리노이즈", "en": "Belgian Malinois", "wiki": "Malinois", "origin": "벨기에", "size": "large", "ear": "erect", "coat": "short", "colors": ["brown", "black"], "weight": "20~30kg", "look": "저먼 셰퍼드보다 가볍고 날씬한 황갈색 단모에 얼굴(마스크)과 귀만 검정색", "trait": "최고 수준의 민첩성과 집중력을 지닌 작업견으로 전문가급 훈련이 필요함", "shed": 2, "energy": 3}, {"id": "d049", "ko": "도베르만 핀셔", "en": "Dobermann", "wiki": "Dobermann", "origin": "독일", "size": "large", "ear": "drop", "coat": "short", "colors": ["black", "brown", "multi"], "weight": "32~45kg", "look": "매끈한 검은색·탄(또는 갈색) 단모, 긴 다리와 우아하고 강인한 근육질 체형", "trait": "경비견의 대표주자로 매우 영리하고 주인에게 헌신적이며 민첩함", "shed": 1, "energy": 3}, {"id": "d050", "ko": "로트와일러", "en": "Rottweiler", "wiki": "Rottweiler", "origin": "독일", "size": "large", "ear": "drop", "coat": "short", "colors": ["black", "brown"], "weight": "36~60kg", "look": "도베르만과 같은 블랙탄 배색이지만 훨씬 굵은 뼈대와 넓은 가슴, 삼각형 접힌 귀", "trait": "침착하고 자신감 넘치며 강한 보호 본능을 지녀 철저한 사회화가 필수", "shed": 2, "energy": 2}, {"id": "d051", "ko": "스탠다드 푸들", "en": "Standard Poodle", "wiki": "Poodle", "origin": "프랑스·독일", "size": "large", "ear": "drop", "coat": "long", "colors": ["white", "black", "brown"], "weight": "20~32kg", "look": "토이 푸들의 원형인 대형견으로 긴 다리와 우아한 걸음걸이, 촘촘한 곱슬털", "trait": "대형견 중 털빠짐이 거의 없고 지능이 최상급이며 우아하고 활발함", "shed": 1, "energy": 3}, {"id": "d052", "ko": "달마시안", "en": "Dalmatian", "wiki": "Dalmatian_dog", "origin": "크로아티아", "size": "large", "ear": "drop", "coat": "short", "colors": ["multi", "white", "black"], "weight": "20~32kg", "look": "순백색 매끈한 단모 위에 검정 또는 갈색 원형 반점이 온몸에 흩어져 있음", "trait": "마차 호위견 출신답게 지구력과 활동량이 엄청나며 밝고 활발함", "shed": 3, "energy": 3}, {"id": "d053", "ko": "그레이트 피레니즈", "en": "Pyrenean Mountain Dog", "wiki": "Pyrenean_Mountain_Dog", "origin": "프랑스·스페인", "size": "large", "ear": "drop", "coat": "double", "colors": ["white"], "weight": "40~55kg", "look": "북극곰을 연상시키는 거대한 순백색(약간 베이지) 장모와 차분한 늘어진 귀", "trait": "온화하고 인내심이 강하며 가축 수호견 출신이라 야간 경계심이 있음", "shed": 3, "energy": 2}, {"id": "d054", "ko": "버니즈 마운틴 도그", "en": "Bernese Mountain Dog", "wiki": "Bernese_Mountain_Dog", "origin": "스위스", "size": "large", "ear": "drop", "coat": "long", "colors": ["multi", "black", "brown", "white"], "weight": "35~52kg", "look": "검정 바탕에 흰색 가슴·발끝과 눈 위 갈색 점이 선명한 삼색 장모 대형견", "trait": "온순하고 다정하며 가족 애착이 강해 대형 가정견으로 사랑받음", "shed": 3, "energy": 2}, {"id": "d055", "ko": "세인트 버나드", "en": "St. Bernard", "wiki": "St._Bernard_(dog_breed)", "origin": "스위스·이탈리아", "size": "large", "ear": "drop", "coat": "double", "colors": ["multi", "brown", "white"], "weight": "55~85kg", "look": "거대한 머리와 처진 입술, 적갈색·흰색 반점과 묵직한 초거대 체격", "trait": "알프스 구조견으로 유명하며 덩치에 비해 매우 온순하고 침착함", "shed": 3, "energy": 1}, {"id": "d056", "ko": "그레이트 데인", "en": "Great Dane", "wiki": "Great_Dane", "origin": "독일", "size": "large", "ear": "drop", "coat": "short", "colors": ["multi", "black", "brown", "white"], "weight": "50~85kg", "look": "말을 연상시킬 만큼 키가 큰 초거대 단모견으로 긴 다리와 우아한 체형", "trait": "'부드러운 거인'이라는 별명처럼 성격이 온화하고 사람을 잘 따름", "shed": 2, "energy": 2}, {"id": "d057", "ko": "올드 잉글리시 쉽독", "en": "Old English Sheepdog", "wiki": "Old_English_Sheepdog", "origin": "영국", "size": "large", "ear": "drop", "coat": "long", "colors": ["multi", "white", "black"], "weight": "27~45kg", "look": "눈을 완전히 덮는 회색·흰색의 엄청나게 덥수룩한 털과 곰 같은 둥근 체형", "trait": "유쾌하고 다정하며 목양견 특유의 묵직한 짖음과 활발함을 지님", "shed": 3, "energy": 2}, {"id": "d058", "ko": "러프 콜리", "en": "Rough Collie", "wiki": "Rough_Collie", "origin": "영국(스코틀랜드)", "size": "large", "ear": "semi", "coat": "long", "colors": ["multi", "brown", "white"], "weight": "20~34kg", "look": "명견 래시로 유명한 길고 뾰족한 주둥이, 풍성한 흰 갈기털, 반접힌 귀", "trait": "온순하고 영리하며 아이들과 잘 어울리는 우아한 목양견", "shed": 3, "energy": 2}, {"id": "d059", "ko": "뉴펀들랜드", "en": "Newfoundland", "wiki": "Newfoundland_dog", "origin": "캐나다", "size": "large", "ear": "drop", "coat": "double", "colors": ["black", "brown", "multi"], "weight": "45~70kg", "look": "곰처럼 거대한 검은색(또는 갈색·흑백) 방수 이중모와 물갈퀴가 발달한 발", "trait": "수상 구조견 출신으로 수영 실력이 탁월하며 성격이 매우 온화함", "shed": 3, "energy": 2}, {"id": "d060", "ko": "아프간 하운드", "en": "Afghan Hound", "wiki": "Afghan_Hound", "origin": "아프가니스탄", "size": "large", "ear": "drop", "coat": "long", "colors": ["brown", "white", "black", "multi"], "weight": "23~27kg", "look": "바닥까지 흐르는 비단결 긴 털과 길고 좁은 얼굴, 우아한 모델 같은 체형", "trait": "독립적이고 도도한 성격이며 시각 사냥견답게 달리기 속도가 매우 빠름", "shed": 2, "energy": 2}, {"id": "d061", "ko": "잭 러셀 테리어", "en": "Jack Russell Terrier", "wiki": "Jack_Russell_Terrier", "origin": "영국", "size": "small", "ear": "semi", "coat": "short", "colors": ["multi", "white", "brown", "black"], "weight": "5~8kg", "look": "흰 바탕에 얼굴·등에 갈색이나 검정 반점이 있고 앞으로 접힌 V자 귀", "trait": "작은 체구에 엄청난 점프력과 체력을 품은 초고에너지 사냥견", "shed": 2, "energy": 3}, {"id": "d062", "ko": "폭스 테리어", "en": "Wire Fox Terrier", "wiki": "Wire_Fox_Terrier", "origin": "영국", "size": "small", "ear": "semi", "coat": "double", "colors": ["multi", "white", "brown", "black"], "weight": "7~9kg", "look": "길고 네모난 주둥이 수염, 뻣뻣한 곱슬 와이어털, 앞으로 접힌 작은 귀", "trait": "활기차고 용감하며 장난기가 넘치는 클래식 영국 테리어", "shed": 1, "energy": 3}, {"id": "d063", "ko": "스코티시 테리어", "en": "Scottish Terrier", "wiki": "Scottish_Terrier", "origin": "영국(스코틀랜드)", "size": "small", "ear": "erect", "coat": "double", "colors": ["black", "brown"], "weight": "8~10kg", "look": "검은색 긴 수염과 배 밑 치마처럼 흐르는 털, 짧고 다부진 다리와 뾰족한 선 귀", "trait": "독립적이고 위엄 있으며 자기 주관이 뚜렷해 '스코티'로 불림", "shed": 1, "energy": 2}, {"id": "d064", "ko": "에어데일 테리어", "en": "Airedale Terrier", "wiki": "Airedale_Terrier", "origin": "영국", "size": "large", "ear": "semi", "coat": "double", "colors": ["multi", "brown", "black"], "weight": "20~29kg", "look": "테리어 중 가장 큰 '테리어의 왕'으로 황갈색·검정 배색과 뻣뻣한 곱슬털", "trait": "용감하고 다재다능하며 영리해 과거 군견·경찰견으로도 활약함", "shed": 1, "energy": 3}, {"id": "d065", "ko": "베들링턴 테리어", "en": "Bedlington Terrier", "wiki": "Bedlington_Terrier", "origin": "영국", "size": "medium", "ear": "drop", "coat": "long", "colors": ["white", "brown"], "weight": "8~10kg", "look": "어린 양을 그대로 닮은 둥근 아치형 등과 솜털 같은 곱슬머리, 삼각형 처진 귀", "trait": "순한 양 같은 외모에 비해 민첩하고 용감하며 털빠짐이 거의 없음", "shed": 1, "energy": 3}, {"id": "d066", "ko": "보더 테리어", "en": "Border Terrier", "wiki": "Border_Terrier", "origin": "영국", "size": "small", "ear": "semi", "coat": "double", "colors": ["brown", "multi"], "weight": "5~7kg", "look": "수달을 닮은 넓고 짧은 얼굴과 거친 황갈색 털, V자로 접힌 작은 귀", "trait": "온화하고 사교적이며 야외 활동과 산책을 즐기는 강인한 소형견", "shed": 1, "energy": 3}, {"id": "d067", "ko": "케언 테리어", "en": "Cairn Terrier", "wiki": "Cairn_Terrier", "origin": "영국(스코틀랜드)", "size": "small", "ear": "erect", "coat": "double", "colors": ["brown", "black", "multi"], "weight": "6~8kg", "look": "오즈의 마법사 '토토'로 유명한 덥수룩한 거친 털과 뾰족한 작은 선 귀", "trait": "호기심 많고 쾌활하며 땅 파기와 탐험을 좋아하는 활발한 성격", "shed": 1, "energy": 3}, {"id": "d068", "ko": "실키 테리어", "en": "Australian Silky Terrier", "wiki": "Australian_Silky_Terrier", "origin": "호주", "size": "toy", "ear": "erect", "coat": "long", "colors": ["multi", "brown", "black"], "weight": "4~5kg", "look": "요크셔 테리어와 매우 닮았으나 주둥이가 약간 더 길고 체격이 한 치수 큼", "trait": "활발하고 기민하며 주인과의 교감을 즐기는 영리한 소형 테리어", "shed": 1, "energy": 3}, {"id": "d069", "ko": "바셋 하운드", "en": "Basset Hound", "wiki": "Basset_Hound", "origin": "프랑스·영국", "size": "medium", "ear": "drop", "coat": "short", "colors": ["multi", "brown", "white", "black"], "weight": "20~29kg", "look": "바닥에 닿을 듯 아주 긴 귀, 슬퍼 보이는 처진 눈, 짧은 다리와 긴 몸통", "trait": "온순하고 느긋하며 묵직한 목소리와 뛰어난 후각을 지닌 사냥견", "shed": 2, "energy": 1}, {"id": "d070", "ko": "블러드하운드", "en": "Bloodhound", "wiki": "Bloodhound", "origin": "벨기에·영국", "size": "large", "ear": "drop", "coat": "short", "colors": ["brown", "black", "multi"], "weight": "36~50kg", "look": "얼굴과 목의 깊은 주름, 매우 긴 늘어진 귀, 묵직하고 큰 대형 하운드 체격", "trait": "세계 최강급 후각을 지닌 추적견으로 성격은 의외로 온순하고 차분함", "shed": 2, "energy": 2}, {"id": "d071", "ko": "그레이하운드", "en": "Greyhound", "wiki": "Greyhound", "origin": "영국", "size": "large", "ear": "semi", "coat": "short", "colors": ["multi", "black", "brown", "white"], "weight": "27~40kg", "look": "시속 70km를 달리는 극도로 날씬하고 긴 다리, 깊은 가슴, 매끈한 단모", "trait": "경주견 이미지와 달리 집에서는 잠이 많고 매우 온순한 '소파 감자'", "shed": 1, "energy": 2}, {"id": "d072", "ko": "보르조이", "en": "Borzoi", "wiki": "Borzoi", "origin": "러시아", "size": "large", "ear": "semi", "coat": "long", "colors": ["white", "multi", "brown"], "weight": "27~48kg", "look": "매우 길고 좁은 주둥이, 큰 키에 부드럽게 물결치는 실크형 장모", "trait": "조용하고 우아하며 고양이처럼 차분하지만 야외에서는 빠른 질주 본능", "shed": 2, "energy": 2}, {"id": "d073", "ko": "살루키", "en": "Saluki", "wiki": "Saluki", "origin": "중동", "size": "large", "ear": "drop", "coat": "short", "colors": ["brown", "white", "black", "multi"], "weight": "18~27kg", "look": "극도로 가늘고 우아한 체형에 귀와 꼬리에만 비단 같은 긴 장식털이 흐름", "trait": "온화하고 조용하며 낯선 사람에게는 신중하지만 주인에게 깊은 애착을 보임", "shed": 1, "energy": 3}, {"id": "d074", "ko": "로디지안 리지백", "en": "Rhodesian Ridgeback", "wiki": "Rhodesian_Ridgeback", "origin": "남아프리카", "size": "large", "ear": "drop", "coat": "short", "colors": ["brown"], "weight": "32~39kg", "look": "매끈한 적갈색 단모 등줄기를 따라 털이 반대 방향으로 자란 띠(리지)가 특징", "trait": "사자 사냥견 출신답게 용감하고 침착하며 강한 체력과 충성심을 지님", "shed": 2, "energy": 3}, {"id": "d075", "ko": "바이마라너", "en": "Weimaraner", "wiki": "Weimaraner", "origin": "독일", "size": "large", "ear": "drop", "coat": "short", "colors": ["multi"], "weight": "25~40kg", "look": "은회색의 신비로운 매끈한 단모와 호박색·청회색 눈, 긴 늘어진 귀('회색 유령')", "trait": "에너지가 매우 넘치고 주인 곁에 붙어 있으려는 애착이 강한 사냥견", "shed": 2, "energy": 3}, {"id": "d076", "ko": "비즐라", "en": "Vizsla", "wiki": "Vizsla", "origin": "헝가리", "size": "medium", "ear": "drop", "coat": "short", "colors": ["brown"], "weight": "18~27kg", "look": "황금빛 적갈색 단모와 코·눈까지 같은 톤으로 어우러진 날렵한 체형", "trait": "벨크로 도그로 불릴 만큼 주인에게 꼭 붙어 있으려 하며 온화하고 활발함", "shed": 2, "energy": 3}, {"id": "d077", "ko": "저먼 쇼트헤어드 포인터", "en": "German Shorthaired Pointer", "wiki": "German_Shorthaired_Pointer", "origin": "독일", "size": "large", "ear": "drop", "coat": "short", "colors": ["multi", "brown", "white"], "weight": "20~32kg", "look": "짙은 갈색 머리와 흰 바탕에 갈색 점박이(티킹) 무늬가 있는 근육질 사냥견", "trait": "지능이 높고 지구력이 대단해 러닝·아웃도어 파트너로 최고", "shed": 2, "energy": 3}, {"id": "d078", "ko": "아이리시 세터", "en": "Irish Setter", "wiki": "Irish_Setter", "origin": "아일랜드", "size": "large", "ear": "drop", "coat": "long", "colors": ["brown"], "weight": "24~32kg", "look": "윤기 나는 붉은 마호가니색 긴 장모와 가슴·다리·꼬리의 화려한 장식털", "trait": "쾌활하고 장난기가 넘치며 사람을 매우 좋아하는 에너지 넘치는 사냥견", "shed": 2, "energy": 3}, {"id": "d079", "ko": "잉글리시 스프링거 스패니얼", "en": "English Springer Spaniel", "wiki": "English_Springer_Spaniel", "origin": "영국", "size": "medium", "ear": "drop", "coat": "long", "colors": ["multi", "brown", "white", "black"], "weight": "18~25kg", "look": "코커 스패니얼보다 크고 다리가 길며 갈색·흰색 또는 흑백 얼룩의 중장모", "trait": "밝고 사교적이며 물놀이와 공놀이를 매우 좋아하는 활동적인 성격", "shed": 2, "energy": 3}, {"id": "d080", "ko": "브리타니", "en": "Brittany", "wiki": "Brittany_dog", "origin": "프랑스", "size": "medium", "ear": "drop", "coat": "double", "colors": ["multi", "brown", "white"], "weight": "14~18kg", "look": "흰 바탕에 주황·갈색 얼룩, 짧은 삼각형 접힌 귀와 선천적으로 짧은 꼬리", "trait": "밝고 순종적이며 에너지가 넘쳐 야외 활동에 잘 맞는 중형 사냥견", "shed": 2, "energy": 3}, {"id": "d081", "ko": "복서", "en": "Boxer", "wiki": "Boxer_(dog_breed)", "origin": "독일", "size": "large", "ear": "drop", "coat": "short", "colors": ["brown", "multi", "white"], "weight": "25~32kg", "look": "네모난 주둥이와 검은 마스크, 탄탄한 근육질 몸매에 황갈색·줄무늬 단모", "trait": "장난기 많고 쾌활하며 아이들에게 매우 다정해 가족 수호견으로 인기", "shed": 2, "energy": 3}, {"id": "d082", "ko": "케인 코르소", "en": "Cane Corso", "wiki": "Cane_Corso", "origin": "이탈리아", "size": "large", "ear": "drop", "coat": "short", "colors": ["black", "multi", "brown"], "weight": "40~50kg", "look": "넓은 머리와 묵직한 근육질 체격, 검정·회색·줄무늬 단모의 이탈리아 마스티프", "trait": "주인에게 극도로 충성스럽고 경계심이 강해 숙련된 리더십과 훈련이 필수", "shed": 2, "energy": 2}, {"id": "d083", "ko": "잉글리시 마스티프", "en": "English Mastiff", "wiki": "English_Mastiff", "origin": "영국", "size": "large", "ear": "drop", "coat": "short", "colors": ["brown", "multi"], "weight": "60~100kg", "look": "체중이 100kg에 육박하는 초거대 체격, 검은 마스크와 작은 삼각형 처진 귀", "trait": "위압적인 크기와 달리 차분하고 온순하며 가족에게 헌신적인 성격", "shed": 2, "energy": 1}, {"id": "d084", "ko": "티베탄 마스티프", "en": "Tibetan Mastiff", "wiki": "Tibetan_Mastiff", "origin": "중국(티베트)", "size": "large", "ear": "drop", "coat": "double", "colors": ["black", "brown", "multi"], "weight": "45~75kg", "look": "사자를 닮은 거대한 목 갈기털과 묵직한 뼈대, 검정·황갈색 풍성한 이중모", "trait": "독립적이고 영역 보호 본능이 매우 강해 마당·전문 환경에 적합함", "shed": 3, "energy": 2}, {"id": "d085", "ko": "코몬도르", "en": "Komondor", "wiki": "Komondor", "origin": "헝가리", "size": "large", "ear": "drop", "coat": "long", "colors": ["white"], "weight": "40~60kg", "look": "대걸레처럼 길게 꼬여 늘어지는 흰색 밧줄 모양(코드형) 털이 독보적 특징", "trait": "양 떼를 지키는 수호견 출신으로 차분하면서도 강한 경계심을 지님", "shed": 1, "energy": 2}, {"id": "d086", "ko": "풀리", "en": "Puli", "wiki": "Puli_dog", "origin": "헝가리", "size": "medium", "ear": "drop", "coat": "long", "colors": ["black", "white"], "weight": "10~15kg", "look": "코몬도르를 중형화한 듯한 검은색(또는 흰색) 드레드록 스타일의 꼬인 털", "trait": "민첩하고 영리하며 활발한 목양견으로 특이한 외모가 시선을 사로잡음", "shed": 1, "energy": 3}, {"id": "d087", "ko": "차이니즈 크레스티드", "en": "Chinese Crested Dog", "wiki": "Chinese_Crested_Dog", "origin": "중국·아프리카", "size": "toy", "ear": "erect", "coat": "short", "colors": ["multi", "white", "black"], "weight": "3.5~5.5kg", "look": "몸에 털이 거의 없고 머리·발목·꼬리 끝에만 화려한 장식털이 난 무모종(헤어리스)", "trait": "애교가 많고 주인 곁을 좋아하며 피부 보습과 자외선 관리가 중요함", "shed": 1, "energy": 2}, {"id": "d088", "ko": "멕시칸 헤어리스 도그", "en": "Xoloitzcuintle", "wiki": "Xoloitzcuintle", "origin": "멕시코", "size": "medium", "ear": "erect", "coat": "short", "colors": ["black", "brown"], "weight": "10~20kg", "look": "매끈하게 털이 없는 어두운 피부와 크고 뾰족한 박쥐 귀(숄로이츠퀸틀레)", "trait": "차분하고 경계심이 있으며 3,000년 역사를 가진 고대 멕시코 토종견", "shed": 1, "energy": 2}, {"id": "d089", "ko": "하바니즈", "en": "Havanese", "wiki": "Havanese", "origin": "쿠바", "size": "small", "ear": "drop", "coat": "long", "colors": ["multi", "white", "brown", "black"], "weight": "4~7kg", "look": "비숑·말티즈 사촌 격으로 비단결처럼 부드럽고 다양한 색상의 긴 웨이브 털", "trait": "밝고 사교적이며 털빠짐이 적어 실내 반려견으로 인기가 꾸준히 높음", "shed": 1, "energy": 2}, {"id": "d090", "ko": "라사 압소", "en": "Lhasa Apso", "wiki": "Lhasa_Apso", "origin": "티베트", "size": "small", "ear": "drop", "coat": "long", "colors": ["brown", "white", "multi", "black"], "weight": "5.5~8kg", "look": "시츄와 비슷하지만 주둥이가 조금 더 길고 바닥까지 닿는 풍성한 직모 장모", "trait": "사원 경비견 출신으로 독립적이고 경계심이 있으며 주인에게 충직함", "shed": 1, "energy": 1}, {"id": "d091", "ko": "티베탄 스패니얼", "en": "Tibetan Spaniel", "wiki": "Tibetan_Spaniel", "origin": "티베트", "size": "small", "ear": "drop", "coat": "double", "colors": ["brown", "multi", "black", "white"], "weight": "4~7kg", "look": "페키니즈보다 주둥이가 길고 다리가 약간 높으며 목 갈기와 깃털 꼬리가 특징", "trait": "높은 곳에 올라가 바깥을 구경하기 좋아하며 영리하고 독립적인 성격", "shed": 2, "energy": 2}, {"id": "d092", "ko": "재패니즈 친", "en": "Japanese Chin", "wiki": "Japanese_Chin", "origin": "일본·중국", "size": "toy", "ear": "drop", "coat": "long", "colors": ["multi", "black", "white", "brown"], "weight": "2~5kg", "look": "납작한 얼굴과 좌우로 약간 벌어진 큰 눈, 흑백(또는 적백) 비단결 장모", "trait": "고양이처럼 조용하고 깔끔하며 실내 생활에 매우 잘 어울리는 애완견", "shed": 2, "energy": 1}, {"id": "d093", "ko": "아펜핀셔", "en": "Affenpinscher", "wiki": "Affenpinscher", "origin": "독일", "size": "toy", "ear": "semi", "coat": "double", "colors": ["black", "brown"], "weight": "3~4.5kg", "look": "원숭이를 닮은 동그란 검은 얼굴과 덥수룩한 수염·눈썹이 특징인 초소형견", "trait": "유쾌하고 당차며 호기심이 많아 '원숭이 테리어'라는 별명을 가짐", "shed": 1, "energy": 2}, {"id": "d094", "ko": "브뤼셀 그리펀", "en": "Griffon Bruxellois", "wiki": "Griffon_Bruxellois", "origin": "벨기에", "size": "toy", "ear": "semi", "coat": "double", "colors": ["brown", "black"], "weight": "3.5~5.5kg", "look": "크고 둥근 눈, 짧은 주둥이, 붉은 갈색(또는 검정) 덥수룩한 수염의 독특한 표정", "trait": "민감하고 애착이 강하며 사람을 잘 따르는 개성 만점 소형견", "shed": 1, "energy": 2}, {"id": "d095", "ko": "스키퍼키", "en": "Schipperke", "wiki": "Schipperke", "origin": "벨기에", "size": "small", "ear": "erect", "coat": "double", "colors": ["black"], "weight": "4~7kg", "look": "여우 같은 뾰족한 얼굴, 풍성한 검은 목털, 꼬리가 거의 없는 작은 검정견", "trait": "호기심이 끝없고 민첩해 '검은 작은 악마'라는 애칭이 있는 활발한 견종", "shed": 2, "energy": 3}, {"id": "d096", "ko": "아메리칸 에스키모 도그", "en": "American Eskimo Dog", "wiki": "American_Eskimo_Dog", "origin": "미국·독일", "size": "medium", "ear": "erect", "coat": "double", "colors": ["white"], "weight": "8~16kg", "look": "재패니즈 스피츠보다 약간 크고 사모예드보다 작은 순백의 풍성한 스피츠 외형", "trait": "매우 영리해 서커스견으로 활약했으며 가족과 어울리기를 좋아함", "shed": 3, "energy": 3}, {"id": "d097", "ko": "케이스혼트", "en": "Keeshond", "wiki": "Keeshond", "origin": "네덜란드", "size": "medium", "ear": "erect", "coat": "double", "colors": ["multi", "black", "white"], "weight": "16~20kg", "look": "은회색·검정 혼합의 풍성한 스피츠 털과 눈 주위 안경 쓴 듯한 무늬가 특징", "trait": "사람 친화적이고 다정하며 낯선 방문객을 잘 알리는 영리한 가정견", "shed": 3, "energy": 2}, {"id": "d098", "ko": "노르웨이 엘크하운드", "en": "Norwegian Elkhound", "wiki": "Norwegian_Elkhound", "origin": "노르웨이", "size": "medium", "ear": "erect", "coat": "double", "colors": ["multi", "black", "white"], "weight": "20~25kg", "look": "회색·은색의 두꺼운 이중모, 검은 주둥이, 뾰족한 선 귀와 등에 단단히 말린 꼬리", "trait": "대담하고 에너지가 넘치는 북유럽 사냥견으로 가족에게 충직함", "shed": 3, "energy": 3}, {"id": "d099", "ko": "피니시 스피츠", "en": "Finnish Spitz", "wiki": "Finnish_Spitz", "origin": "핀란드", "size": "medium", "ear": "erect", "coat": "double", "colors": ["brown"], "weight": "11~14kg", "look": "붉은 여우를 그대로 닮은 황금빛 적갈색 이중모와 뾰족한 선 귀, 말린 꼬리", "trait": "밝고 활발하며 사냥 시 노래하듯 짖는 핀란드의 국견", "shed": 3, "energy": 3}, {"id": "d100", "ko": "아이리시 울프하운드", "en": "Irish Wolfhound", "wiki": "Irish_Wolfhound", "origin": "아일랜드", "size": "large", "ear": "semi", "coat": "double", "colors": ["multi", "black", "white", "brown"], "weight": "50~75kg", "look": "세계에서 가장 키가 큰 견종으로 거친 회색 와이어털과 길고 우아한 체형", "trait": "거대한 체격과 달리 매우 온화하고 신사적이며 인내심이 깊은 대형견", "shed": 2, "energy": 2}];
+    const BREED_MAP = Object.fromEntries(BREEDS.map(b => [b.id, b]));
+    const LOOKALIKES = [{"title": "1. 흰색 소형 솜뭉치 3총사", "ids": ["d001", "d002", "d008"], "diff": "말티즈는 직모·가장 작음(2~4kg) / 비숑 프리제는 촘촘한 곱슬·둥근 솜사탕 컷(5~8kg) / 꼬똥 드 툴레아는 목화솜 같은 부드러운 장모(4~6kg)"}, {"title": "2. 한·일 대표 스피츠형 3총사", "ids": ["d021", "d025", "d046"], "diff": "시바견은 소·중형(8~11kg)·통통한 볼 / 진돗개는 중형(15~23kg)·날렵한 팔각형 얼굴 / 아키타견은 대형(32~45kg)·곰처럼 묵직한 두상"}, {"title": "3. 북극 썰매견 3총사", "ids": ["d044", "d045", "d043"], "diff": "시베리안 허스키는 날렵·파란 눈 가능(16~27kg) / 알래스칸 말라뮤트는 훨씬 크고 눈은 항상 갈색(34~45kg) / 사모예드는 순백색·올라간 입꼬리"}, {"title": "4. 천사견 리트리버 2종", "ids": ["d041", "d042"], "diff": "골든 리트리버는 황금·크림색 물결 장모 / 래브라도 리트리버는 짧고 빽빽한 방수 단모(노랑·검정·초코)와 두꺼운 수달 꼬리"}, {"title": "5. 짧은 다리 · 긴 허리 2종", "ids": ["d026", "d010"], "diff": "웰시 코기는 뾰족하게 선 큰 여우 귀와 이중모 / 닥스훈트는 뺨을 덮는 넓은 처진 귀와 매끈한 단모(또는 장모)"}, {"title": "6. 납작 얼굴 단두종 3총사", "ids": ["d016", "d017", "d018"], "diff": "퍼그는 접힌 귀·깊은 주름·말린 꼬리 / 프렌치 불도그는 둥글고 큰 박쥐 귀·근육질 / 보스턴 테리어는 뾰족한 귀·턱시도 무늬·날씬한 체형"}, {"title": "7. 흰색 뾰족귀 스피츠 2종", "ids": ["d004", "d019"], "diff": "포메라니안은 초소형(1.8~3.5kg)·짧은 주둥이·다양한 모색 / 재패니즈 스피츠는 소형(5~10kg)·순백색만 존재·여우처럼 긴 주둥이"}, {"title": "8. 비단털 소형 테리어 2종", "ids": ["d007", "d068"], "diff": "요크셔 테리어는 초소형(2~3.5kg)·짧은 주둥이·진한 황금빛 / 실키 테리어는 약간 크고(4~5kg)·주둥이가 더 길며 청회색 비중이 높음"}];
+
+    const LABELS = {
+      size: { all: '전체', toy: '초소형', small: '소형', medium: '중형', large: '대형' },
+      ear: { all: '전체', erect: '쫑긋 선 귀', semi: '반접힌 귀', drop: '늘어진 귀' },
+      coat: { all: '전체', short: '단모', double: '중모·이중모', long: '장모·곱슬' },
+      color: { all: '전체', white: '흰색·크림', brown: '갈색·황색', black: '검정', multi: '얼룩·혼합' },
+      shed: { 1: '적음', 2: '보통', 3: '많음' },
+      energy: { 1: '낮음', 2: '보통', 3: '높음' },
+    };
+
+    const state = {
+      mainTab: 'guide',
+      query: '',
+      size: 'all',
+      ear: 'all',
+      coat: 'all',
+      color: 'all',
+      imgCache: {},
+      bestScore: 0,
+      quiz: {
+        filter: 'all',
+        questions: [],
+        idx: 0,
+        score: 0,
+        answered: false,
+        wrongs: [],
+      },
+    };
+
+    const inflightFetches = new Map();
+
+    function loadStorage() {
+      try {
+        const rawCache = localStorage.getItem(IMG_CACHE_KEY);
+        if (rawCache) state.imgCache = JSON.parse(rawCache);
+      } catch (e) {}
+      try {
+        const best = Number(localStorage.getItem(QUIZ_BEST_KEY) || 0);
+        if (!isNaN(best)) state.bestScore = best;
+      } catch (e) {}
+      document.getElementById('topBestScore').textContent = state.bestScore;
+      document.getElementById('quizBestText').textContent = state.bestScore;
+    }
+
+    function saveImgCache() {
+      try {
+        localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(state.imgCache));
+      } catch (e) {}
+    }
+
+    function saveQuizBest() {
+      try {
+        localStorage.setItem(QUIZ_BEST_KEY, String(state.bestScore));
+      } catch (e) {}
+      document.getElementById('topBestScore').textContent = state.bestScore;
+      document.getElementById('quizBestText').textContent = state.bestScore;
+    }
+
+    // =========================================================
+    // Wikipedia REST API 이미지 비동기 로더 + 로컬 캐시
+    // =========================================================
+    async function fetchBreedImage(breed) {
+      if (state.imgCache[breed.wiki]) {
+        return state.imgCache[breed.wiki];
+      }
+      if (inflightFetches.has(breed.wiki)) {
+        return inflightFetches.get(breed.wiki);
+      }
+      const promise = (async () => {
+        try {
+          const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(breed.wiki)}`;
+          const res = await fetch(url, { headers: { Accept: 'application/json' } });
+          if (!res.ok) return null;
+          const data = await res.json();
+          const imgUrl = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || null;
+          if (imgUrl) {
+            state.imgCache[breed.wiki] = imgUrl;
+            saveImgCache();
+          }
+          return imgUrl;
+        } catch (e) {
+          return null;
+        } finally {
+          inflightFetches.delete(breed.wiki);
+        }
+      })();
+      inflightFetches.set(breed.wiki, promise);
+      return promise;
+    }
+
+    function renderFallbackImg(container, breed) {
+      container.classList.remove('img-skeleton');
+      container.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-br from-amber-50 to-slate-100 flex flex-col items-center justify-center p-3 text-center">
+          <div class="text-4xl mb-1">🐶</div>
+          <div class="text-xs font-extrabold text-slate-700">${breed.ko}</div>
+          <div class="text-[10px] text-slate-400">${breed.en}</div>
+        </div>
+      `;
+    }
+
+    async function hydrateImgContainer(container, breed, objectFitClass) {
+      const url = await fetchBreedImage(breed);
+      if (!url) {
+        renderFallbackImg(container, breed);
+        return;
+      }
+      const img = new Image();
+      img.alt = `${breed.ko} (${breed.en})`;
+      img.className = `w-full h-full ${objectFitClass || 'object-cover'} transition-opacity duration-300 opacity-0`;
+      img.onload = () => {
+        container.classList.remove('img-skeleton');
+        container.innerHTML = '';
+        container.appendChild(img);
+        requestAnimationFrame(() => img.classList.remove('opacity-0'));
+      };
+      img.onerror = () => renderFallbackImg(container, breed);
+      img.src = url;
+    }
+
+    // IntersectionObserver로 화면에 보이는 카드만 지연 로딩
+    let imgObserver = null;
+    function setupObserver() {
+      if (imgObserver) imgObserver.disconnect();
+      if (!('IntersectionObserver' in window)) return;
+      imgObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          imgObserver.unobserve(el);
+          const breed = BREED_MAP[el.getAttribute('data-breed-img')];
+          if (breed) hydrateImgContainer(el, breed, 'object-cover object-top');
+        });
+      }, { rootMargin: '220px 0px' });
+    }
+
+    // =========================================================
+    // 1. 필터 및 견종 그리드 렌더링
+    // =========================================================
+    function renderFilterGroup(containerId, key, options) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = Object.entries(options).map(([val, label]) => {
+        const active = state[key] === val;
+        return `
+          <button type="button" data-fkey="${key}" data-fval="${val}"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              active ? 'bg-amber-500 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            ${label}
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-fkey]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state[btn.getAttribute('data-fkey')] = btn.getAttribute('data-fval');
+          renderAllFilters();
+          renderBreedGrid();
+        });
+      });
+    }
+
+    function renderAllFilters() {
+      renderFilterGroup('filterSize', 'size', LABELS.size);
+      renderFilterGroup('filterEar', 'ear', LABELS.ear);
+      renderFilterGroup('filterCoat', 'coat', LABELS.coat);
+      renderFilterGroup('filterColor', 'color', LABELS.color);
+    }
+
+    function renderBreedGrid() {
+      const q = state.query.trim().toLowerCase();
+      const filtered = BREEDS.filter(b => {
+        if (state.size !== 'all' && b.size !== state.size) return false;
+        if (state.ear !== 'all' && b.ear !== state.ear) return false;
+        if (state.coat !== 'all' && b.coat !== state.coat) return false;
+        if (state.color !== 'all' && !b.colors.includes(state.color)) return false;
+        if (!q) return true;
+        return `${b.ko} ${b.en} ${b.origin} ${b.look} ${b.trait} ${LABELS.size[b.size]} ${LABELS.ear[b.ear]} ${LABELS.coat[b.coat]}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('resultCount').textContent = filtered.length;
+      const grid = document.getElementById('breedGrid');
+      const empty = document.getElementById('breedEmpty');
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      setupObserver();
+
+      grid.innerHTML = filtered.map(b => `
+        <article data-open-breed="${b.id}"
+          class="card-hover cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <div data-breed-img="${b.id}" class="w-full h-44 bg-slate-100 img-skeleton relative overflow-hidden flex items-center justify-center">
+            <span class="text-xs font-bold text-slate-400">🐶</span>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700">${LABELS.size[b.size]}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${LABELS.ear[b.ear]}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${LABELS.coat[b.coat]}</span>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-black text-slate-900 leading-tight">${b.ko}</h3>
+                <p class="text-[11px] text-slate-400 font-medium">${b.en} · ${b.weight}</p>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed line-clamp-2"><strong>외형:</strong> ${b.look}</p>
+              <p class="text-[11px] text-slate-500 leading-relaxed line-clamp-2">${b.trait}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] text-slate-500 font-semibold">
+              <span>털빠짐: <strong class="text-slate-700">${LABELS.shed[b.shed]}</strong></span>
+              <span>활동량: <strong class="text-slate-700">${LABELS.energy[b.energy]}</strong></span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-open-breed]').forEach(card => {
+        card.addEventListener('click', () => {
+          const b = BREED_MAP[card.getAttribute('data-open-breed')];
+          if (b) openDetailModal(b);
+        });
+      });
+
+      grid.querySelectorAll('[data-breed-img]').forEach(el => {
+        const b = BREED_MAP[el.getAttribute('data-breed-img')];
+        if (!b) return;
+        if (state.imgCache[b.wiki]) {
+          hydrateImgContainer(el, b, 'object-cover object-top');
+        } else if (imgObserver) {
+          imgObserver.observe(el);
+        } else {
+          hydrateImgContainer(el, b, 'object-cover object-top');
+        }
+      });
+    }
+
+    // =========================================================
+    // 상세 모달
+    // =========================================================
+    function openDetailModal(b) {
+      const imgBox = document.getElementById('modalImgBox');
+      imgBox.className = 'w-full h-64 sm:h-72 bg-slate-100 img-skeleton flex items-center justify-center overflow-hidden';
+      imgBox.innerHTML = '<span class="text-xs font-bold text-slate-400">사진 불러오는 중...</span>';
+      hydrateImgContainer(imgBox, b, 'object-cover object-center');
+
+      document.getElementById('modalBadges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">${LABELS.size[b.size]}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${LABELS.ear[b.ear]}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${LABELS.coat[b.coat]}</span>
+      `;
+      document.getElementById('modalTitle').textContent = b.ko;
+      document.getElementById('modalSub').textContent = `${b.en} · 원산지: ${b.origin} · 체중 ${b.weight}`;
+      document.getElementById('modalLook').textContent = b.look;
+      document.getElementById('modalTrait').textContent = b.trait;
+      document.getElementById('modalShed').textContent = LABELS.shed[b.shed];
+      document.getElementById('modalEnergy').textContent = LABELS.energy[b.energy];
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // =========================================================
+    // 2. 닮은꼴 비교 탭 렌더링
+    // =========================================================
+    let compareRendered = false;
+    function renderCompareTab() {
+      if (compareRendered) return;
+      compareRendered = true;
+      const wrap = document.getElementById('compareList');
+      wrap.innerHTML = LOOKALIKES.map(g => {
+        const items = g.ids.map(id => BREED_MAP[id]).filter(Boolean);
+        return `
+          <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-base sm:text-lg font-black text-slate-900">${g.title}</h2>
+              <p class="text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-3.5 py-2 leading-relaxed">
+                💡 핵심 차이: ${g.diff}
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-${items.length} gap-3">
+              ${items.map(b => `
+                <div data-cmp-open="${b.id}" class="cursor-pointer rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 hover:border-amber-400 transition">
+                  <div data-cmp-img="${b.id}" class="w-full h-44 bg-slate-200 img-skeleton flex items-center justify-center"></div>
+                  <div class="p-3 space-y-1">
+                    <div class="flex items-baseline justify-between gap-1">
+                      <span class="text-sm font-black text-slate-900">${b.ko}</span>
+                      <span class="text-[11px] font-bold text-amber-700">${b.weight}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${b.look}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-cmp-open]').forEach(card => {
+        card.addEventListener('click', () => {
+          const b = BREED_MAP[card.getAttribute('data-cmp-open')];
+          if (b) openDetailModal(b);
+        });
+      });
+      wrap.querySelectorAll('[data-cmp-img]').forEach(el => {
+        const b = BREED_MAP[el.getAttribute('data-cmp-img')];
+        if (b) hydrateImgContainer(el, b, 'object-cover object-top');
+      });
+    }
+
+    // =========================================================
+    // 3. 사진 보고 견종 맞히기 퀴즈
+    // =========================================================
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz() {
+      const f = state.quiz.filter;
+      let pool = BREEDS;
+      if (f === 'small_all') pool = BREEDS.filter(b => b.size === 'toy' || b.size === 'small');
+      else if (f === 'medium') pool = BREEDS.filter(b => b.size === 'medium');
+      else if (f === 'large') pool = BREEDS.filter(b => b.size === 'large');
+
+      const picked = shuffle(pool).slice(0, 10);
+      state.quiz.questions = picked.map(correct => {
+        const distractors = shuffle(pool.filter(x => x.id !== correct.id)).slice(0, 3);
+        return { correct, options: shuffle([correct, ...distractors]) };
+      });
+      state.quiz.idx = 0;
+      state.quiz.score = 0;
+      state.quiz.answered = false;
+      state.quiz.wrongs = [];
+
+      document.getElementById('quizPlayArea').classList.remove('hidden');
+      document.getElementById('quizResultArea').classList.add('hidden');
+      renderQuizQ();
+    }
+
+    function renderQuizQ() {
+      const qObj = state.quiz.questions[state.quiz.idx];
+      state.quiz.answered = false;
+      const num = state.quiz.idx + 1;
+
+      document.getElementById('qProg').textContent = `${num} / 10`;
+      document.getElementById('qScore').textContent = state.quiz.score;
+      document.getElementById('qBar').style.width = `${num * 10}%`;
+
+      const imgBox = document.getElementById('qImgBox');
+      imgBox.className = 'w-full h-64 sm:h-72 rounded-xl overflow-hidden bg-slate-200 img-skeleton flex items-center justify-center';
+      imgBox.innerHTML = '<span class="text-xs font-bold text-slate-400">사진 불러오는 중...</span>';
+      hydrateImgContainer(imgBox, qObj.correct, 'object-cover object-center');
+
+      // 다음 문제 이미지 미리 프리페치
+      if (state.quiz.idx + 1 < state.quiz.questions.length) {
+        fetchBreedImage(state.quiz.questions[state.quiz.idx + 1].correct);
+      }
+
+      const hintBox = document.getElementById('qHintBox');
+      hintBox.classList.add('hidden');
+      hintBox.textContent = `[${LABELS.size[qObj.correct.size]} · ${LABELS.ear[qObj.correct.ear]} · ${qObj.correct.origin}] ${qObj.correct.look}`;
+
+      const optsWrap = document.getElementById('qOptions');
+      optsWrap.innerHTML = qObj.options.map((opt, idx) => `
+        <button type="button" data-qopt="${idx}"
+          class="qopt-btn p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-amber-400 text-left transition">
+          <div class="text-sm sm:text-base font-extrabold text-slate-900">${opt.ko}</div>
+          <div class="text-[11px] text-slate-400">${opt.en}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('qFeedback').classList.add('hidden');
+      optsWrap.querySelectorAll('[data-qopt]').forEach(btn => {
+        btn.addEventListener('click', () => handleQuizAnswer(Number(btn.getAttribute('data-qopt'))));
+      });
+    }
+
+    function handleQuizAnswer(optIdx) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+
+      const qObj = state.quiz.questions[state.quiz.idx];
+      const chosen = qObj.options[optIdx];
+      const isRight = chosen.id === qObj.correct.id;
+
+      if (isRight) state.quiz.score++;
+      else state.quiz.wrongs.push(qObj.correct);
+
+      document.querySelectorAll('.qopt-btn').forEach((btn, i) => {
+        btn.disabled = true;
+        if (qObj.options[i].id === qObj.correct.id) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else if (i === optIdx && !isRight) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+
+      const fb = document.getElementById('qFeedback');
+      const fbText = document.getElementById('qFeedbackText');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-950', 'bg-rose-50', 'text-rose-950');
+      if (isRight) {
+        fb.classList.add('bg-emerald-50', 'text-emerald-950');
+        fbText.innerHTML = `<strong>✅ 정답입니다! ${qObj.correct.ko}</strong> — ${qObj.correct.look}`;
+      } else {
+        fb.classList.add('bg-rose-50', 'text-rose-950');
+        fbText.innerHTML = `<strong>❌ 아쉽습니다. 정답은 '${qObj.correct.ko}'</strong> — ${qObj.correct.look}`;
+      }
+      document.getElementById('qScore').textContent = state.quiz.score;
+      document.getElementById('btnQNext').textContent = state.quiz.idx === 9 ? '결과 보기 →' : '다음 문제 →';
+    }
+
+    function finishQuiz() {
+      if (state.quiz.score > state.bestScore) {
+        state.bestScore = state.quiz.score;
+        saveQuizBest();
+      }
+      document.getElementById('quizPlayArea').classList.add('hidden');
+      document.getElementById('quizResultArea').classList.remove('hidden');
+      document.getElementById('qResScore').textContent = state.quiz.score;
+
+      const s = state.quiz.score;
+      document.getElementById('qResEmoji').textContent = s >= 9 ? '🏆' : s >= 7 ? '🎉' : '🐶';
+      document.getElementById('qResMsg').textContent =
+        s >= 9 ? '산책길에서 어떤 강아지를 만나도 한눈에 알아볼 견종 박사 수준입니다!' :
+        s >= 7 ? '주요 견종들의 외형 특징을 아주 잘 알고 계십니다.' :
+        '닮은꼴 비교 탭을 한 번 둘러보시면 구분 실력이 훨씬 빨라집니다.';
+
+      const wrap = document.getElementById('qWrongWrap');
+      const list = document.getElementById('qWrongList');
+      if (state.quiz.wrongs.length) {
+        wrap.classList.remove('hidden');
+        list.innerHTML = state.quiz.wrongs.map(w => `
+          <div class="bg-white rounded-xl border border-rose-100 px-3.5 py-2.5 text-xs">
+            <div class="font-black text-slate-900">${w.ko} <span class="text-slate-400 font-medium">(${w.en})</span></div>
+            <div class="text-slate-600 mt-0.5">${w.look}</div>
+          </div>
+        `).join('');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 초기화
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      renderAllFilters();
+      renderBreedGrid();
+
+      // 메인 탭 전환
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-main-tab');
+          state.mainTab = tab;
+          document.querySelectorAll('[data-main-tab]').forEach(b => {
+            const active = b.getAttribute('data-main-tab') === tab;
+            b.className = `main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          document.getElementById('panelGuide').classList.toggle('hidden', tab !== 'guide');
+          document.getElementById('panelCompare').classList.toggle('hidden', tab !== 'compare');
+          document.getElementById('panelQuiz').classList.toggle('hidden', tab !== 'quiz');
+
+          if (tab === 'compare') renderCompareTab();
+          if (tab === 'quiz' && !state.quiz.questions.length) startQuiz();
+        });
+      });
+
+      // 검색 및 필터 초기화
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.query = e.target.value;
+        renderBreedGrid();
+      });
+      document.getElementById('btnResetFilters').addEventListener('click', () => {
+        state.query = '';
+        state.size = 'all';
+        state.ear = 'all';
+        state.coat = 'all';
+        state.color = 'all';
+        document.getElementById('searchInput').value = '';
+        renderAllFilters();
+        renderBreedGrid();
+      });
+
+      // 모달 닫기
+      document.getElementById('btnCloseModal').addEventListener('click', closeDetailModal);
+      document.getElementById('detailModal').addEventListener('click', (e) => {
+        if (e.target.id === 'detailModal') closeDetailModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDetailModal();
+      });
+
+      // 퀴즈 이벤트
+      document.getElementById('quizSizeFilter').addEventListener('change', (e) => {
+        state.quiz.filter = e.target.value;
+        startQuiz();
+      });
+      document.getElementById('btnStartQuiz').addEventListener('click', startQuiz);
+      document.getElementById('btnQRetry').addEventListener('click', startQuiz);
+      document.getElementById('btnQuizHint').addEventListener('click', () => {
+        document.getElementById('qHintBox').classList.toggle('hidden');
+      });
+      document.getElementById('btnQNext').addEventListener('click', () => {
+        if (state.quiz.idx < 9) {
+          state.quiz.idx++;
+          renderQuizQ();
+        } else {
+          finishQuiz();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
