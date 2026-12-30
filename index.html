@@ -32,7 +32,7 @@
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "워크스마트 랩 무료 웹 도구 모음",
-    "description": "100% 브라우저 로컬 처리, 무설치·무로그인으로 바로 쓰는 업무·금융·학습·일상 웹 도구 및 12종 미니게임 모음",
+    "description": "100% 브라우저 로컬 처리, 무설치·무로그인으로 바로 쓰는 업무·금융·학습·일상 웹 도구 및 미니게임 모음",
     "url": "https://rhtmfkr-ops.github.io/tools/",
     "publisher": {
       "@type": "Organization",
@@ -85,13 +85,23 @@
           <span class="hidden sm:inline-block text-xs font-medium text-slate-500">무료 웹 도구 모음</span>
         </div>
       </div>
-      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition">
-        <span>사용법 보러가기</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-        </svg>
-      </a>
+      <div class="flex items-center gap-2">
+        <button id="btnOpenShortcutGuide" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 shadow-xs transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden sm:inline">바로가기 추가</span>
+          <span class="sm:hidden">바로가기</span>
+        </button>
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition">
+          <span>사용법 보러가기</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </a>
+      </div>
     </div>
   </nav>
 
@@ -181,6 +191,25 @@
     <p>모든 계산과 파일 처리는 외부 서버 전송 없이 본인 브라우저 내에서만 안전하게 실행됩니다.</p>
   </footer>
 
+  <!-- 바탕화면 · 홈 화면 바로가기 안내 모달 -->
+  <div id="shortcutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="shortcutModalTitle" class="text-base font-bold text-slate-900">바탕화면 · 홈 화면 바로가기 추가</h3>
+        <button id="btnCloseShortcutModal" type="button" class="text-slate-400 hover:text-slate-600 p-1" aria-label="닫기">✕</button>
+      </div>
+      <div id="shortcutGuideBody" class="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2"></div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button id="btnCopyUrl" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          주소 복사
+        </button>
+        <button id="btnConfirmShortcutModal" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================
     // [카테고리 정의] 탭 노출 순서
@@ -195,11 +224,11 @@
     ];
 
     // =========================================================
-    // [도구 목록 관리] 카테고리별 우선순위 정렬 (총 31종)
+    // [도구 목록 관리] 카테고리별 우선순위 정렬
     // 새 도구 추가 시 group('work' | 'finance' | 'study' | 'life' | 'game')만 지정하면 탭에 자동 반영됩니다.
     // =========================================================
     const TOOLS = [
-      // 1. 업무 · IT (5)
+      // 1. 업무 · IT
       {
         title: 'PDF 통합 스튜디오',
         group: 'work',
@@ -256,7 +285,7 @@
         badgeBg: 'bg-emerald-50 text-emerald-700',
       },
 
-      // 2. 금융 · 계산 (6)
+      // 2. 금융 · 계산
       {
         title: '연봉 실수령액 · 인상 예측기',
         group: 'finance',
@@ -324,7 +353,7 @@
         badgeBg: 'bg-blue-50 text-blue-700',
       },
 
-      // 3. 학습 · 언어 (2)
+      // 3. 학습 · 언어
       {
         title: '히라가나 · 가타카나 연상 마스터',
         group: 'study',
@@ -414,7 +443,7 @@
         badgeBg: 'bg-violet-50 text-violet-700',
       },
 
-      // 4. 일상 · 재미 (6)
+      // 4. 일상 · 재미
       {
         title: '오늘 뭐 먹지? 메뉴 추천기',
         group: 'life',
@@ -469,7 +498,7 @@
         icon: '🐱',
         accentBg: 'bg-amber-50',
         badgeBg: 'bg-amber-50 text-amber-700',
-      },      
+      },
       {
         title: 'D-day 카운터 · 만 나이 · 기념일',
         group: 'life',
@@ -514,7 +543,8 @@
         accentBg: 'bg-amber-50',
         badgeBg: 'bg-amber-50 text-amber-700',
       },
-      // 5. 게임 (12)
+
+      // 5. 게임
       {
         title: '반응속도 테스트',
         group: 'game',
@@ -741,12 +771,88 @@
       `).join('');
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      const totalCountEl = document.getElementById('totalCountText');
-      if (totalCountEl) {
-        totalCountEl.textContent = TOOLS.length;
+    // =========================================================
+    // [바탕화면 · 홈 화면 바로가기 안내 모달]
+    // =========================================================
+    function initShortcutGuideModal() {
+      const btnOpen = document.getElementById('btnOpenShortcutGuide');
+      const modal = document.getElementById('shortcutModal');
+      const guideBody = document.getElementById('shortcutGuideBody');
+      const btnClose = document.getElementById('btnCloseShortcutModal');
+      const btnConfirm = document.getElementById('btnConfirmShortcutModal');
+      const btnCopyUrl = document.getElementById('btnCopyUrl');
+
+      if (!btnOpen || !modal || !guideBody) return;
+
+      const closeModal = () => modal.classList.add('hidden');
+
+      btnClose?.addEventListener('click', closeModal);
+      btnConfirm?.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      });
+
+      btnCopyUrl?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          btnCopyUrl.textContent = '복사 완료';
+          setTimeout(() => { btnCopyUrl.textContent = '주소 복사'; }, 1800);
+        } catch {
+          window.prompt('아래 주소를 복사해 주세요.', window.location.href);
+        }
+      });
+
+      function getDeviceGuideHtml() {
+        const ua = navigator.userAgent;
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isAndroid = /Android/i.test(ua);
+        const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(ua);
+        const isMac = /Macintosh|Mac OS X/i.test(ua) && !isIOS;
+
+        if (isInApp) {
+          return `
+            <p class="font-semibold text-slate-800">현재 앱 내장 브라우저에서 열려 있습니다.</p>
+            <ol class="list-decimal pl-4 space-y-1">
+              <li>우측 상단 또는 하단 메뉴에서 <strong>다른 브라우저로 열기(Chrome / Safari)</strong>를 선택해 주세요.</li>
+              <li>외부 브라우저 메뉴에서 <strong>홈 화면에 추가</strong>를 선택하면 바탕화면에 아이콘이 생성됩니다.</li>
+            </ol>`;
+        }
+        if (isIOS) {
+          return `
+            <p class="font-semibold text-slate-800">아이폰 · 아이패드 (Safari) 안내</p>
+            <ol class="list-decimal pl-4 space-y-1">
+              <li>브라우저 하단의 <strong>공유 버튼(□↑)</strong>을 누릅니다.</li>
+              <li>메뉴를 아래로 내려 <strong>홈 화면에 추가</strong>를 선택합니다.</li>
+              <li>우측 상단 <strong>추가</strong>를 누르면 홈 화면에 바로가기 아이콘이 생성됩니다.</li>
+            </ol>`;
+        }
+        if (isAndroid) {
+          return `
+            <p class="font-semibold text-slate-800">안드로이드 브라우저 안내</p>
+            <ol class="list-decimal pl-4 space-y-1">
+              <li>브라우저 우측 상단 <strong>메뉴(⋮)</strong> 버튼을 누릅니다.</li>
+              <li><strong>홈 화면에 추가</strong>를 선택하면 바탕화면에 바로가기 아이콘이 생성됩니다.</li>
+            </ol>`;
+        }
+        return `
+          <p class="font-semibold text-slate-800">PC 브라우저 바로가기 추가 안내</p>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li><strong>Chrome:</strong> 우측 상단 메뉴(⋮) → <strong>전송, 저장 및 공유 → 바로가기 만들기</strong>를 선택하세요.</li>
+            <li><strong>Edge:</strong> 우측 상단 메뉴(···) → <strong>앱 → 이 사이트를 앱으로 설치</strong> 또는 <strong>기타 도구 → 바탕 화면에 고정</strong>을 선택하세요.</li>
+            <li><strong>즐겨찾기 등록:</strong> <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border text-[11px]">${isMac ? 'Cmd' : 'Ctrl'} + D</kbd> 단축키로 바로 등록할 수 있습니다.</li>
+          </ol>`;
       }
 
+      btnOpen.addEventListener('click', () => {
+        guideBody.innerHTML = getDeviceGuideHtml();
+        modal.classList.remove('hidden');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('searchInput');
       if (searchInput) {
         searchInput.addEventListener('input', (e) => {
@@ -768,6 +874,7 @@
 
       renderCategoryTabs();
       renderTools();
+      initShortcutGuideModal();
     });
   </script>
 </body>
