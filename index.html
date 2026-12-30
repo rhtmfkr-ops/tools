@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="설치나 로그인 없이 브라우저에서 바로 쓰는 무료 웹 도구 및 미니게임 모음. PDF 편집, 연봉·퇴직금·적금·복리·커버드콜 시뮬레이터, 사주, 로또, D-day, 더치페이, 일본어·영어 학습기를 제공합니다." />
-  <meta name="keywords" content="워크스마트 랩, WorkSmart Lab, 무료 웹 도구, PDF 통합, 연봉 계산기, 퇴직금, 적금 복리 커버드콜, 더치페이, D-day, 로또, 사주, 미니게임" />
+  <meta name="description" content="설치나 로그인 없이 브라우저에서 바로 쓰는 무료 웹 도구 및 미니게임 40종 모음. PDF 편집, 연봉·퇴직금·적금·복리·커버드콜 시뮬레이터, 맞춤법 퀴즈, 비즈니스 영어 이메일, 일본어·한자 학습기, 강아지·고양이 백과사전, 달걀 난각번호 해석기를 제공합니다." />
+  <meta name="keywords" content="워크스마트 랩, WorkSmart Lab, 무료 웹 도구, PDF 통합, 연봉 계산기, 퇴직금, 적금 복리 커버드콜, 더치페이, 맞춤법 퀴즈, 비즈니스 영어 이메일, 한자 사자성어, 강아지 백과사전, 고양이 백과사전, 달걀 난각번호, D-day, 로또, 사주, 미니게임" />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://rhtmfkr-ops.github.io/tools/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="워크스마트 랩 (WorkSmart Lab) | 무료 웹 도구 · 미니게임 모음" />
-  <meta property="og:description" content="100% 브라우저 로컬 처리, 무설치·무로그인 실용 웹 도구와 미니게임을 한곳에 모았습니다." />
+  <meta property="og:title" content="워크스마트 랩 (WorkSmart Lab) | 무료 웹 도구 · 미니게임 40종 모음" />
+  <meta property="og:description" content="100% 브라우저 로컬 처리, 무설치·무로그인 실용 웹 도구와 학습기·백과사전·미니게임 40종을 한곳에 모았습니다." />
   <meta property="og:url" content="https://rhtmfkr-ops.github.io/tools/" />
   <title>워크스마트 랩 (WorkSmart Lab) | 무료 웹 도구 모음</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -32,7 +32,7 @@
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "워크스마트 랩 무료 웹 도구 모음",
-    "description": "100% 브라우저 로컬 처리, 무설치·무로그인으로 바로 쓰는 업무·금융·학습·일상 웹 도구 및 미니게임 모음",
+    "description": "100% 브라우저 로컬 처리, 무설치·무로그인으로 바로 쓰는 업무·금융·학습·일상 웹 도구 및 미니게임 40종 모음",
     "url": "https://rhtmfkr-ops.github.io/tools/",
     "publisher": {
       "@type": "Organization",
@@ -151,39 +151,9 @@
       </button>
     </div>
 
-    <!-- 쿠팡 파트너스 다이내믹 배너 (PC/모바일 반응형 분기 + 광고차단 방어) -->
-    <section id="coupangBannerSection" class="mt-8 bg-white/85 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-xs p-4 text-center space-y-2.5 overflow-hidden" aria-label="추천 상품 배너">
-      <div class="flex justify-center overflow-hidden">
-        <script src="https://ads-partners.coupang.com/g.js"></script>
-        <script>
-          (function () {
-            var sec = document.getElementById('coupangBannerSection');
-            try {
-              if (typeof PartnersCoupang !== 'undefined' && PartnersCoupang.G) {
-                var isMobile = window.innerWidth < 720;
-                var bannerW = isMobile ? Math.min(340, Math.max(260, window.innerWidth - 48)) : 680;
-                var bannerH = isMobile ? 100 : 140;
-                new PartnersCoupang.G({
-                  id: 1074115,
-                  template: 'carousel',
-                  trackingCode: 'AF8928669',
-                  width: String(bannerW),
-                  height: String(bannerH),
-                  tsource: ''
-                });
-              } else if (sec) {
-                sec.style.display = 'none';
-              }
-            } catch (e) {
-              if (sec) sec.style.display = 'none';
-            }
-          })();
-        </script>
-      </div>
-      <p class="text-[11px] text-slate-400">
-        이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
-      </p>
-    </section>
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="default"></script>
   </main>
 
   <!-- 심플 푸터 -->
