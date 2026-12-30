@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 바로 쓰는 일본어 여행 필수 회화 60문장, 원어민 발음 듣기, 현지인에게 크게 보여주기, 식당 메뉴판(가타카나·한자) 읽기 및 실전 퀴즈입니다." />
+  <title>일본어 여행 필수 회화 · 메뉴판 마스터 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'Noto Sans JP', 'sans-serif'],
+            jp: ['Noto Sans JP', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(237, 233, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.42) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .jp-text {
+      font-family: 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+    }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full shadow-xs transition">
+          <span>워크스마트 랩 블로그</span>
+          <span>↗</span>
+        </a>
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- 상단 타이틀 블록 -->
+    <section class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 로컬 처리 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        일본어 여행 필수 회화 · 메뉴판 마스터
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+        상황별 핵심 회화 60문장, 현지인에게 바로 보여주는 크게 보기, 식당 메뉴판(가타카나·한자) 54종 및 원어민 발음 퀴즈를 지원합니다.
+      </p>
+    </section>
+
+    <!-- 메인 모드 탭 + 음성 속도 제어 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" role="tablist">
+        <button type="button" data-main-tab="phrase"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-xs">
+          🗣️ 상황별 여행 회화
+        </button>
+        <button type="button" data-main-tab="menu"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          🍜 식당 메뉴판 읽기
+        </button>
+        <button type="button" data-main-tab="quiz"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          🎯 실전 퀴즈
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <span class="text-xs font-semibold text-slate-500">음성 속도</span>
+        <div class="inline-flex rounded-xl bg-slate-100 p-1">
+          <button type="button" id="btnSpeedSlow" data-rate="0.72"
+            class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 transition">
+            느리게
+          </button>
+          <button type="button" id="btnSpeedNormal" data-rate="0.96"
+            class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-2xs transition">
+            보통
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 상황별 여행 회화 탭 ===================== -->
+    <section id="panelPhrase" class="space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
+        <div id="phraseCatTabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="phraseSearch" type="search" placeholder="한국어 뜻, 발음, 일본어로 검색 (예: 계산, 면세, 와이파이, 스미마센)..."
+            class="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <div class="flex items-center justify-between sm:justify-end gap-2 text-xs text-slate-500 px-1 shrink-0">
+            <span>표시 중 <strong id="phraseCount" class="text-slate-900">0</strong>문장</span>
+            <span>·</span>
+            <span>즐겨찾기 <strong id="favCount" class="text-amber-600">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="phraseGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      <div id="phraseEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+        <div class="text-3xl">🔎</div>
+        <p class="text-sm font-semibold text-slate-700">조건에 맞는 회화 문장이 없습니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 식당 메뉴판 읽기 탭 ===================== -->
+    <section id="panelMenu" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
+        <div id="menuCatTabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="menuSearch" type="search" placeholder="메뉴명, 일본어, 발음 검색 (예: 라멘, 우동, 나마비루, 오오모리)..."
+            class="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <div class="flex items-center justify-end text-xs text-slate-500 px-1 shrink-0">
+            <span>표시 중 <strong id="menuCount" class="text-slate-900">0</strong>개</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      <div id="menuEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+        <div class="text-3xl">🍜</div>
+        <p class="text-sm font-semibold text-slate-700">조건에 맞는 메뉴 단어가 없습니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 실전 퀴즈 탭 ===================== -->
+    <section id="panelQuiz" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <!-- 퀴즈 설정 헤더 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-quiz-mode="menu"
+              class="quiz-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-600 text-white transition">
+              🍜 메뉴판 읽기
+            </button>
+            <button type="button" data-quiz-mode="phrase"
+              class="quiz-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              🗣️ 상황 회화
+            </button>
+            <button type="button" data-quiz-mode="listen"
+              class="quiz-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              🔊 듣고 맞히기
+            </button>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-semibold text-slate-600">
+            <span>최고 기록: <strong id="quizBestScore" class="text-emerald-600">0</strong>/10</span>
+            <button type="button" id="btnQuizRestart"
+              class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold transition">
+              새 10문제 시작
+            </button>
+          </div>
+        </div>
+
+        <!-- 진행 바 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>문제 <strong id="quizProgressText" class="text-slate-900">1 / 10</strong></span>
+            <span>현재 점수: <strong id="quizScoreText" class="text-violet-600">0</strong>점</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div id="quizProgressBar" class="h-full bg-violet-600 transition-all duration-300" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <!-- 문제 영역 -->
+        <div id="quizPlayArea" class="space-y-5">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-6 sm:p-8 text-center space-y-3">
+            <div id="quizPromptTag" class="inline-block px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">
+              메뉴판 읽기
+            </div>
+            <div id="quizQuestionMain" class="jp-text text-2xl sm:text-4xl font-black text-slate-900 tracking-tight break-keep">
+              生ビール
+            </div>
+            <div id="quizQuestionSub" class="text-xs sm:text-sm text-slate-500 min-h-[20px]"></div>
+            <div class="pt-1">
+              <button type="button" id="btnQuizSpeak"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-violet-400 text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition">
+                <span>🔊</span>
+                <span>원어민 발음 듣기</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div id="quizFeedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div id="quizFeedbackText"></div>
+            <button type="button" id="btnQuizNext"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shrink-0">
+              다음 문제 →
+            </button>
+          </div>
+        </div>
+
+        <!-- 결과 영역 -->
+        <div id="quizResultArea" class="hidden text-center py-4 space-y-5">
+          <div id="quizResultEmoji" class="text-5xl">🎉</div>
+          <div class="space-y-1">
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+              10문제 완료! <span id="quizFinalScore" class="text-violet-600">0</span> / 10
+            </h2>
+            <p id="quizResultMsg" class="text-xs sm:text-sm text-slate-500"></p>
+          </div>
+
+          <div id="quizWrongWrap" class="hidden text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs sm:text-sm font-bold text-rose-800">틀린 문제 복습</h3>
+            <div id="quizWrongList" class="space-y-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button type="button" id="btnQuizRetry"
+              class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-xs transition">
+              🔄 다시 도전하기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 (학습·언어 카테고리) -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="study"></script>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    즐겨찾기와 퀴즈 최고 기록은 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 현지인에게 크게 보여주기 모달 -->
+  <div id="bigModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-10 text-center space-y-5 shadow-2xl relative">
+      <button type="button" id="btnCloseModal"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg flex items-center justify-center transition"
+        aria-label="닫기">
+        ✕
+      </button>
+      <div id="modalCat" class="inline-block px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold">
+        식당 · 카페
+      </div>
+      <div id="modalJp" class="jp-text text-3xl sm:text-5xl font-black text-slate-900 leading-snug break-keep pt-2">
+        お会計お願いします
+      </div>
+      <div id="modalKana" class="jp-text text-sm sm:text-base text-slate-500 font-medium">
+        おかいけい おねがいします
+      </div>
+      <div class="pt-2 border-t border-slate-100 space-y-1">
+        <div id="modalKo" class="text-base sm:text-lg font-bold text-violet-700">계산 부탁합니다.</div>
+        <div id="modalPron" class="text-xs sm:text-sm text-slate-500">오카이케이 오네가이시마스</div>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 pt-2">
+        <button type="button" id="btnModalSpeak"
+          class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold transition">
+          🔊 원어민 발음 듣기
+        </button>
+        <button type="button" id="btnModalCopy"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">
+          📋 일본어 복사
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const FAV_KEY = 'worksmart_jp_travel_favs_v1';
+    const QUIZ_BEST_KEY = 'worksmart_jp_travel_quiz_best_v1';
+
+    // =========================================================
+    // 1. 상황별 여행 필수 회화 데이터 (60문장)
+    // =========================================================
+    const PHRASE_CATS = [
+      { id: 'all', label: '전체' },
+      { id: 'basic', label: '기본 · 인사' },
+      { id: 'dining', label: '식당 · 카페' },
+      { id: 'shop', label: '편의점 · 쇼핑' },
+      { id: 'transit', label: '공항 · 교통' },
+      { id: 'hotel', label: '호텔 · 긴급' },
+      { id: 'fav', label: '⭐ 즐겨찾기' },
+    ];
+
+    const PHRASES = [
+      // 기본 · 인사 (10)
+      { id: 'p01', cat: 'basic', catLabel: '기본 · 인사', ko: '실례합니다 / 저기요 / 죄송합니다', jp: 'すみません', kana: 'すみません', pron: '스미마센' },
+      { id: 'p02', cat: 'basic', catLabel: '기본 · 인사', ko: '감사합니다', jp: 'ありがとうございます', kana: 'ありがとうございます', pron: '아리가토- 고자이마스' },
+      { id: 'p03', cat: 'basic', catLabel: '기본 · 인사', ko: '안녕하세요 (낮 인사)', jp: 'こんにちは', kana: 'こんにちは', pron: '곤니치와' },
+      { id: 'p04', cat: 'basic', catLabel: '기본 · 인사', ko: '안녕하세요 (저녁 인사)', jp: 'こんばんは', kana: 'こんばんは', pron: '곤방와' },
+      { id: 'p05', cat: 'basic', catLabel: '기본 · 인사', ko: '네 / 아니요', jp: 'はい / いいえ', kana: 'はい / いいえ', pron: '하이 / 이-에' },
+      { id: 'p06', cat: 'basic', catLabel: '기본 · 인사', ko: '괜찮습니다 (거절할 때도 사용)', jp: '大丈夫です', kana: 'だいじょうぶです', pron: '다이죠-부데스' },
+      { id: 'p07', cat: 'basic', catLabel: '기본 · 인사', ko: '이것 부탁합니다', jp: 'これをお願いします', kana: 'これを おねがいします', pron: '코레오 오네가이시마스' },
+      { id: 'p08', cat: 'basic', catLabel: '기본 · 인사', ko: '일본어를 잘 못해요', jp: '日本語があまりわかりません', kana: 'にほんごが あまり わかりません', pron: '니혼고가 아마리 와카리마센' },
+      { id: 'p09', cat: 'basic', catLabel: '기본 · 인사', ko: '조금 천천히 말해 주세요', jp: 'もう少しゆっくり話してください', kana: 'もうすこし ゆっくり はなして ください', pron: '모-스코시 윳쿠리 하나시테 구다사이' },
+      { id: 'p10', cat: 'basic', catLabel: '기본 · 인사', ko: '사진 좀 찍어 주시겠어요?', jp: '写真を撮っていただけますか？', kana: 'しゃしんを とって いただけますか？', pron: '샤신오 톳테 이타다케마스카?' },
+
+      // 식당 · 카페 (16)
+      { id: 'p11', cat: 'dining', catLabel: '식당 · 카페', ko: '두 명입니다 (세 명: 산닌 / 네 명: 요닌)', jp: '二人です', kana: 'ふたりです', pron: '후타리데스' },
+      { id: 'p12', cat: 'dining', catLabel: '식당 · 카페', ko: '예약하지 않았는데 괜찮을까요?', jp: '予約していませんが、大丈夫ですか？', kana: 'よやく して いませんが、だいじょうぶですか？', pron: '요야쿠 시테 이마센가, 다이죠-부데스카?' },
+      { id: 'p13', cat: 'dining', catLabel: '식당 · 카페', ko: '한국어 메뉴판 있나요?', jp: '韓国語のメニューはありますか？', kana: 'かんこくごの メニューは ありますか？', pron: '칸코쿠고노 메뉴-와 아리마스카?' },
+      { id: 'p14', cat: 'dining', catLabel: '식당 · 카페', ko: '주문할게요', jp: '注文お願いします', kana: 'ちゅうもん おねがいします', pron: '츄-몬 오네가이시마스' },
+      { id: 'p15', cat: 'dining', catLabel: '식당 · 카페', ko: '추천 메뉴가 무엇인가요?', jp: 'おすすめは何ですか？', kana: 'おすすめは なんですか？', pron: '오스스메와 난데스카?' },
+      { id: 'p16', cat: 'dining', catLabel: '식당 · 카페', ko: '이거 하나 주세요 (둘: 후타츠 / 셋: 밋츠)', jp: 'これを一つください', kana: 'これを ひとつ ください', pron: '코레오 히토츠 구다사이' },
+      { id: 'p17', cat: 'dining', catLabel: '식당 · 카페', ko: '생맥주 두 잔 주세요', jp: '生ビールを二つください', kana: 'なまビールを ふたつ ください', pron: '나마비-루오 후타츠 구다사이' },
+      { id: 'p18', cat: 'dining', catLabel: '식당 · 카페', ko: '물 좀 주시겠어요?', jp: 'お水をください', kana: 'おみずを ください', pron: '오미즈오 구다사이' },
+      { id: 'p19', cat: 'dining', catLabel: '식당 · 카페', ko: '고수(파)는 빼 주세요', jp: 'パクチーは抜いてください', kana: 'パクチーは ぬいて ください', pron: '파쿠치-와 누이테 구다사이' },
+      { id: 'p20', cat: 'dining', catLabel: '식당 · 카페', ko: '안 맵게 해 주세요', jp: '辛くしないでください', kana: 'からく しないで ください', pron: '카라쿠 시나이데 구다사이' },
+      { id: 'p21', cat: 'dining', catLabel: '식당 · 카페', ko: '포장(테이크아웃) 해 주세요', jp: '持ち帰りでお願いします', kana: 'もちかえりで おねがいします', pron: '모치카에리데 오네가이시마스' },
+      { id: 'p22', cat: 'dining', catLabel: '식당 · 카페', ko: '여기서 먹고 갈게요', jp: '店内で食べます', kana: 'てんないで たべます', pron: '텐나이데 타베마스' },
+      { id: 'p23', cat: 'dining', catLabel: '식당 · 카페', ko: '앞접시 좀 주세요', jp: '取り皿をください', kana: 'とりざらを ください', pron: '토리자라오 구다사이' },
+      { id: 'p24', cat: 'dining', catLabel: '식당 · 카페', ko: '화장실은 어디인가요?', jp: 'トイレはどこですか？', kana: 'トイレは どこですか？', pron: '토이레와 도코데스카?' },
+      { id: 'p25', cat: 'dining', catLabel: '식당 · 카페', ko: '계산 부탁합니다', jp: 'お会計お願いします', kana: 'おかいけい おねがいします', pron: '오카이케이 오네가이시마스' },
+      { id: 'p26', cat: 'dining', catLabel: '식당 · 카페', ko: '잘 먹었습니다 (나갈 때 인사)', jp: 'ごちそうさまでした', kana: 'ごちそうさまでした', pron: '고치소-사마데시타' },
+
+      // 편의점 · 쇼핑 (12)
+      { id: 'p27', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '이거 얼마인가요?', jp: 'これはいくらですか？', kana: 'これは いくらですか？', pron: '코레와 이쿠라데스카?' },
+      { id: 'p28', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '봉투(비닐봉지) 주세요', jp: '袋をください', kana: 'ふくろを ください', pron: '후쿠로오 구다사이' },
+      { id: 'p29', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '봉투는 괜찮습니다', jp: '袋は大丈夫です', kana: 'ふくろは だいじょうぶです', pron: '후쿠로와 다이죠-부데스' },
+      { id: 'p30', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '전자레인지에 데워 주세요', jp: '温めてください', kana: 'あたためて ください', pron: '아타타메테 구다사이' },
+      { id: 'p31', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '젓가락 / 숟가락 주세요', jp: 'お箸 / スプーンをください', kana: 'おはし / スプーンを ください', pron: '오하시 / 스푸-응오 구다사이' },
+      { id: 'p32', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '면세(택스프리) 가능한가요?', jp: '免税はできますか？', kana: 'めんぜいは できますか？', pron: '멘제이와 데키마스카?' },
+      { id: 'p33', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '카드로 결제할게요', jp: 'カードで払います', kana: 'カードで はらいます', pron: '카-도데 하라이마스' },
+      { id: 'p34', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '현금으로 결제할게요', jp: '現金で払います', kana: 'げんきんで はらいます', pron: '겡킨데 하라이마스' },
+      { id: 'p35', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '입어 봐도 될까요?', jp: '試着してもいいですか？', kana: 'しちゃく しても いいですか？', pron: '시챠쿠 시테모 이-데스카?' },
+      { id: 'p36', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '더 큰(작은) 사이즈 있나요?', jp: 'もっと大きいサイズはありますか？', kana: 'もっと おおきい サイズは ありますか？', pron: '못토 오-키이 사이즈와 아리마스카?' },
+      { id: 'p37', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '새 제품으로 주세요', jp: '新しいものをください', kana: 'あたらしい ものを ください', pron: '아타라시이 모노오 구다사이' },
+      { id: 'p38', cat: 'shop', catLabel: '편의점 · 쇼핑', ko: '영수증 주세요', jp: 'レシートをください', kana: 'レシートを ください', pron: '레시-토오 구다사이' },
+
+      // 공항 · 교통 (12)
+      { id: 'p39', cat: 'transit', catLabel: '공항 · 교통', ko: '관광하러 왔습니다 (입국심사)', jp: '観光です', kana: 'かんこうです', pron: '칸코-데스' },
+      { id: 'p40', cat: 'transit', catLabel: '공항 · 교통', ko: '3박 4일 머뭅니다', jp: '3泊4日です', kana: 'さんぱく よっかです', pron: '산파쿠 욕카데스' },
+      { id: 'p41', cat: 'transit', catLabel: '공항 · 교통', ko: '전철역(버스정류장)은 어디인가요?', jp: '駅はどこですか？', kana: 'えきは どこですか？', pron: '에키와 도코데스카?' },
+      { id: 'p42', cat: 'transit', catLabel: '공항 · 교통', ko: '이 열차는 신주쿠에 가나요?', jp: 'この電車は新宿に行きますか？', kana: 'この でんしゃは しんじゅくに いきますか？', pron: '코노 덴샤와 신주쿠니 이키마스카?' },
+      { id: 'p43', cat: 'transit', catLabel: '공항 · 교통', ko: '몇 번 플랫폼인가요?', jp: '何番線ですか？', kana: 'なんばんせんですか？', pron: '난반센데스카?' },
+      { id: 'p44', cat: 'transit', catLabel: '공항 · 교통', ko: '교통카드 충전하고 싶어요', jp: 'チャージしたいです', kana: 'チャージ したいです', pron: '챠-지 시타이데스' },
+      { id: 'p45', cat: 'transit', catLabel: '공항 · 교통', ko: '이 주소로 가 주세요 (택시)', jp: 'この住所までお願いします', kana: 'この じゅうしょまで おねがいします', pron: '코노 쥬-쇼마데 오네가이시마스' },
+      { id: 'p46', cat: 'transit', catLabel: '공항 · 교통', ko: '여기서 내려 주세요', jp: 'ここで降ろしてください', kana: 'ここで おろして ください', pron: '코코데 오로시테 구다사이' },
+      { id: 'p47', cat: 'transit', catLabel: '공항 · 교통', ko: '트렁크 좀 열어 주세요', jp: 'トランクを開けてください', kana: 'トランクを あけて ください', pron: '토랑쿠오 아케테 구다사이' },
+      { id: 'p48', cat: 'transit', catLabel: '공항 · 교통', ko: '여기서 얼마나 걸리나요?', jp: 'ここからどのくらいかかりますか？', kana: 'ここから どのくらい かかりますか？', pron: '코코카라 도노쿠라이 카카리마스카?' },
+      { id: 'p49', cat: 'transit', catLabel: '공항 · 교통', ko: '코인라커는 어디에 있나요?', jp: 'コインロッカーはどこですか？', kana: 'コインロッカーは どこですか？', pron: '코인롯카-와 도코데스카?' },
+      { id: 'p50', cat: 'transit', catLabel: '공항 · 교통', ko: '잠시 내릴게요 (만원 전철)', jp: '降ります、すみません', kana: 'おります、すみません', pron: '오리마스, 스미마센' },
+
+      // 호텔 · 긴급 (10)
+      { id: 'p51', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '체크인 부탁합니다', jp: 'チェックインお願いします', kana: 'チェックイン おねがいします', pron: '쳇쿠인 오네가이시마스' },
+      { id: 'p52', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '체크아웃 부탁합니다', jp: 'チェックアウトお願いします', kana: 'チェックアウト おねがいします', pron: '쳇쿠아우토 오네가이시마스' },
+      { id: 'p53', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '짐을 맡길 수 있을까요?', jp: '荷物を預けられますか？', kana: 'にもつを あずけられますか？', pron: '니모츠오 아즈케라레마스카?' },
+      { id: 'p54', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '와이파이 비밀번호가 뭔가요?', jp: 'Wi-Fiのパスワードは何ですか？', kana: 'ワイファイの パスワードは なんですか？', pron: '와이파이노 파스와-도와 난데스카?' },
+      { id: 'p55', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '수건을 더 주실 수 있나요?', jp: 'タオルを追加でいただけますか？', kana: 'タオルを ついかで いただけますか？', pron: '타오루오 츠이카데 이타다케마스카?' },
+      { id: 'p56', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '방 청소는 괜찮습니다', jp: '部屋の掃除は不要です', kana: 'へやの そうじは ふようです', pron: '헤야노 소-지와 후요-데스' },
+      { id: 'p57', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '택시 좀 불러 주시겠어요?', jp: 'タクシーを呼んでいただけますか？', kana: 'タクシーを よんで いただけますか？', pron: '타쿠시-오 욘데 이타다케마스카?' },
+      { id: 'p58', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '지갑(여권)을 잃어버렸어요', jp: '財布をなくしました', kana: 'さいふを なくしました', pron: '사이후오 나쿠시마시타' },
+      { id: 'p59', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '몸이 안 좋습니다 / 약국이 어디인가요?', jp: '具合が悪いです。薬局はどこですか？', kana: 'ぐあいが わるいです。やっきょくは どこですか？', pron: '구아이가 와루이데스. 약쿄쿠와 도코데스카?' },
+      { id: 'p60', cat: 'hotel', catLabel: '호텔 · 긴급', ko: '도와주세요!', jp: '助けてください！', kana: 'たすけて ください！', pron: '타스케테 구다사이!' },
+    ];
+
+    // =========================================================
+    // 2. 식당 메뉴판 읽기 데이터 (54종)
+    // =========================================================
+    const MENU_CATS = [
+      { id: 'all', label: '전체' },
+      { id: 'noodle', label: '라멘 · 면류' },
+      { id: 'rice', label: '덮밥 · 정식' },
+      { id: 'izakaya', label: '이자카야 · 술' },
+      { id: 'meat', label: '고기 · 해산물' },
+      { id: 'cafe', label: '카페 · 디저트' },
+      { id: 'option', label: '옵션 · 재료' },
+    ];
+
+    const MENUS = [
+      // 라멘 · 면류 (9)
+      { id: 'm01', cat: 'noodle', catLabel: '라멘 · 면류', jp: '醤油ラーメン', kana: 'しょうゆラーメン', pron: '쇼-유 라-멘', ko: '간장 라멘', tip: '깔끔한 간장 베이스 국물' },
+      { id: 'm02', cat: 'noodle', catLabel: '라멘 · 면류', jp: '塩ラーメン', kana: 'しおラーメン', pron: '시오 라-멘', ko: '소금 라멘', tip: '맑고 담백한 소금 육수' },
+      { id: 'm03', cat: 'noodle', catLabel: '라멘 · 면류', jp: '味噌ラーメン', kana: 'みそラーメン', pron: '미소 라-멘', ko: '된장 라멘', tip: '진하고 구수한 일본 된장 육수' },
+      { id: 'm04', cat: 'noodle', catLabel: '라멘 · 면류', jp: '豚骨ラーメン', kana: 'とんこつラーメン', pron: '톤코츠 라-멘', ko: '돼지뼈 라멘', tip: '후쿠오카식 뽀얗고 진한 사골 국물' },
+      { id: 'm05', cat: 'noodle', catLabel: '라멘 · 면류', jp: 'つけ麺', kana: 'つけめん', pron: '츠케멘', ko: '찍어 먹는 면', tip: '면과 진한 소스를 따로 주는 메뉴' },
+      { id: 'm06', cat: 'noodle', catLabel: '라멘 · 면류', jp: '油そば', kana: 'あぶらそば', pron: '아부라소바', ko: '비빔 라멘', tip: '국물 없이 기름·소스에 비벼 먹는 면' },
+      { id: 'm07', cat: 'noodle', catLabel: '라멘 · 면류', jp: 'きつねうどん', kana: 'きつねうどん', pron: '키츠네 우동', ko: '유부 우동', tip: '달콤하게 조린 유부가 올라간 우동' },
+      { id: 'm08', cat: 'noodle', catLabel: '라멘 · 면류', jp: 'ざるそば', kana: 'ざるそば', pron: '자루소바', ko: '판 메밀소바', tip: '차가운 메밀면을 쯔유에 찍어 먹음' },
+      { id: 'm09', cat: 'noodle', catLabel: '라멘 · 면류', jp: '替え玉', kana: 'かえだま', pron: '카에다마', ko: '면 사리 추가', tip: '라멘 국물에 면만 추가 주문할 때' },
+
+      // 덮밥 · 정식 (9)
+      { id: 'm10', cat: 'rice', catLabel: '덮밥 · 정식', jp: '定食', kana: 'ていしょく', pron: '테이쇼쿠', ko: '정식 (세트)', tip: '메인 요리 + 밥 + 국 + 반찬 구성' },
+      { id: 'm11', cat: 'rice', catLabel: '덮밥 · 정식', jp: '牛丼', kana: 'ぎゅうどん', pron: '규-동', ko: '소고기 덮밥', tip: '달짝지근한 소고기 불고기 덮밥' },
+      { id: 'm12', cat: 'rice', catLabel: '덮밥 · 정식', jp: 'カツ丼', kana: 'カツどん', pron: '카츠동', ko: '돈가스 덮밥', tip: '돈가스와 계란을 간장 소스로 조린 덮밥' },
+      { id: 'm13', cat: 'rice', catLabel: '덮밥 · 정식', jp: '親子丼', kana: 'おやこどん', pron: '오야코동', ko: '닭고기 계란 덮밥', tip: '닭고기(어미)와 계란(자식) 덮밥' },
+      { id: 'm14', cat: 'rice', catLabel: '덮밥 · 정식', jp: '天丼', kana: 'てんどん', pron: '텐동', ko: '튀김 덮밥', tip: '새우·채소 튀김에 간장 소스를 뿌린 덮밥' },
+      { id: 'm15', cat: 'rice', catLabel: '덮밥 · 정식', jp: '海鮮丼', kana: 'かいせんどん', pron: '카이센동', ko: '해산물 덮밥', tip: '신선한 회를 밥 위에 얹은 덮밥' },
+      { id: 'm16', cat: 'rice', catLabel: '덮밥 · 정식', jp: 'うな重', kana: 'うなじゅう', pron: '우나쥬-', ko: '장어 덮밥 (찬합)', tip: '네모난 찬합에 나오는 고급 장어덮밥' },
+      { id: 'm17', cat: 'rice', catLabel: '덮밥 · 정식', jp: '生姜焼き', kana: 'しょうがやき', pron: '쇼-가야키', ko: '돼지고기 생강구이', tip: '일본 백반집 인기 1순위 메뉴' },
+      { id: 'm18', cat: 'rice', catLabel: '덮밥 · 정식', jp: 'おにぎり', kana: 'おにぎり', pron: '오니기리', ko: '삼각김밥 / 주먹밥', tip: '연어(しゃけ), 명란(めんたいこ) 등' },
+
+      // 이자카야 · 술 (10)
+      { id: 'm19', cat: 'izakaya', catLabel: '이자카야 · 술', jp: '生ビール', kana: 'なまビール', pron: '나마비-루', ko: '생맥주', tip: '주로 중(中) 사이즈를 기본으로 줌' },
+      { id: 'm20', cat: 'izakaya', catLabel: '이자카야 · 술', jp: 'ハイボール', kana: 'ハイボール', pron: '하이보-루', ko: '하이볼', tip: '위스키에 탄산수를 섞은 술' },
+      { id: 'm21', cat: 'izakaya', catLabel: '이자카야 · 술', jp: 'レモンサワー', kana: 'レモンサワー', pron: '레몬사와-', ko: '레몬 사와', tip: '소주 베이스에 레몬과 탄산을 섞은 술' },
+      { id: 'm22', cat: 'izakaya', catLabel: '이자카야 · 술', jp: '飲み放題', kana: 'のみほうだい', pron: '노미호-다이', ko: '술·음료 무한리필', tip: '보통 90분~120분 시간 제한' },
+      { id: 'm23', cat: 'izakaya', catLabel: '이자카야 · 술', jp: 'お通し', kana: 'おとおし', pron: '오토-시', ko: '기본 안주 (자릿세)', tip: '이자카야 착석 시 자동 청구되는 기본 안주' },
+      { id: 'm24', cat: 'izakaya', catLabel: '이자카야 · 술', jp: '焼き鳥', kana: 'やきとり', pron: '야키토리', ko: '닭꼬치 구이', tip: '소금(塩) 또는 양념(タレ) 선택' },
+      { id: 'm25', cat: 'izakaya', catLabel: '이자카야 · 술', jp: '唐揚げ', kana: 'からあげ', pron: '카라아게', ko: '일본식 닭튀김', tip: '간장·마늘 밑간한 순살 닭튀김' },
+      { id: 'm26', cat: 'izakaya', catLabel: '이자카야 · 술', jp: '枝豆', kana: 'えだまめ', pron: '에다마메', ko: '삶은 풋콩', tip: '맥주와 가장 잘 어울리는 기본 안주' },
+      { id: 'm27', cat: 'izakaya', catLabel: '이자카야 · 술', jp: '出し巻き卵', kana: 'だしまきたまご', pron: '다시마키 타마고', ko: '육수 계란말이', tip: '가쓰오 육수를 넣어 촉촉한 계란말이' },
+      { id: 'm28', cat: 'izakaya', catLabel: '이자카야 · 술', jp: 'もつ鍋', kana: 'もつなべ', pron: '모츠나베', ko: '곱창 전골', tip: '후쿠오카 명물 대창·부추 전골' },
+
+      // 고기 · 해산물 (9)
+      { id: 'm29', cat: 'meat', catLabel: '고기 · 해산물', jp: 'カルビ', kana: 'カルビ', pron: '카루비', ko: '소갈비살', tip: '야키니쿠집 대표 부위' },
+      { id: 'm30', cat: 'meat', catLabel: '고기 · 해산물', jp: 'ロース', kana: 'ロース', pron: '로-스', ko: '등심', tip: '돈가스(로스가츠)나 야키니쿠에 사용' },
+      { id: 'm31', cat: 'meat', catLabel: '고기 · 해산물', jp: 'ヒレ', kana: 'ヒレ', pron: '히레', ko: '안심', tip: '기름기가 적고 부드러운 부위' },
+      { id: 'm32', cat: 'meat', catLabel: '고기 · 해산물', jp: '牛タン', kana: 'ぎゅうたん', pron: '규-탕', ko: '소 혀 구이', tip: '레몬즙을 뿌려 먹는 쫄깃한 인기 메뉴' },
+      { id: 'm33', cat: 'meat', catLabel: '고기 · 해산물', jp: 'ハラミ', kana: 'ハラミ', pron: '하라미', ko: '안창살', tip: '부드럽고 육즙이 풍부한 부위' },
+      { id: 'm34', cat: 'meat', catLabel: '고기 · 해산물', jp: 'まぐろ', kana: 'まぐろ', pron: '마구로', ko: '참치', tip: '붉은살(赤身), 중뱃살(中トロ), 대뱃살(大トロ)' },
+      { id: 'm35', cat: 'meat', catLabel: '고기 · 해산물', jp: 'サーモン', kana: 'サーモン', pron: '사-몬', ko: '연어', tip: '초밥·덮밥 단골 메뉴' },
+      { id: 'm36', cat: 'meat', catLabel: '고기 · 해산물', jp: 'えび', kana: 'えび', pron: '에비', ko: '새우', tip: '단새우(甘えび), 새우튀김(えびフライ)' },
+      { id: 'm37', cat: 'meat', catLabel: '고기 · 해산물', jp: 'ほたて', kana: 'ほたて', pron: '호타테', ko: '가리비', tip: '초밥·버터구이 인기 해산물' },
+
+      // 카페 · 디저트 (8)
+      { id: 'm38', cat: 'cafe', catLabel: '카페 · 디저트', jp: 'ブレンドコーヒー', kana: 'ブレンドコーヒー', pron: '부렌도 코-히-', ko: '블렌드 커피', tip: '일본 카페의 기본 드립 커피' },
+      { id: 'm39', cat: 'cafe', catLabel: '카페 · 디저트', jp: 'アイスコーヒー', kana: 'アイスコーヒー', pron: '아이스 코-히-', ko: '아이스 커피', tip: '아메리카노 대신 흔히 쓰이는 표현' },
+      { id: 'm40', cat: 'cafe', catLabel: '카페 · 디저트', jp: '抹茶ラテ', kana: 'まっちゃラテ', pron: '맛챠 라테', ko: '말차(녹차) 라떼', tip: '진한 일본식 가루 녹차 라떼' },
+      { id: 'm41', cat: 'cafe', catLabel: '카페 · 디저트', jp: '烏龍茶', kana: 'うーろんちゃ', pron: '우-론챠', ko: '우롱차', tip: '기름진 음식 먹을 때 많이 시키는 차' },
+      { id: 'm42', cat: 'cafe', catLabel: '카페 · 디저트', jp: 'ソフトクリーム', kana: 'ソフトクリーム', pron: '소후토쿠리-무', ko: '소프트 아이스크림', tip: '관광지·휴게소 대표 간식' },
+      { id: 'm43', cat: 'cafe', catLabel: '카페 · 디저트', jp: 'プリン', kana: 'プリン', pron: '푸린', ko: '푸딩', tip: '편의점·카페 필수 디저트' },
+      { id: 'm44', cat: 'cafe', catLabel: '카페 · 디저트', jp: 'モーニング', kana: 'モーニング', pron: '모-닝구', ko: '조식 세트', tip: '오전 카페에서 커피+토스트를 저렴하게 제공' },
+      { id: 'm45', cat: 'cafe', catLabel: '카페 · 디저트', jp: 'かき氷', kana: 'かきごおり', pron: '카키고-리', ko: '빙수', tip: '시럽·연유를 얹은 일본식 얼음 빙수' },
+
+      // 옵션 · 재료 (9)
+      { id: 'm46', cat: 'option', catLabel: '옵션 · 재료', jp: '大盛り / 並盛り', kana: 'おおもり / なみもり', pron: '오-모리 / 나미모리', ko: '곱빼기 / 보통 사이즈', tip: '소(小) 사이즈는 小盛り(코모리)' },
+      { id: 'm47', cat: 'option', catLabel: '옵션 · 재료', jp: '食べ放題', kana: 'たべほうだい', pron: '타베호-다이', ko: '음식 무한리필', tip: '뷔페·야키니쿠 무한리필 코스' },
+      { id: 'm48', cat: 'option', catLabel: '옵션 · 재료', jp: 'おすすめ', kana: 'おすすめ', pron: '오스스메', ko: '추천 메뉴', tip: '메뉴판에 이 표시가 있으면 대표 요리' },
+      { id: 'm49', cat: 'option', catLabel: '옵션 · 재료', jp: '期間限定', kana: 'きかんげんてい', pron: '키칸 겐테이', ko: '기간 한정', tip: '계절·시즌 한정 특별 메뉴' },
+      { id: 'm50', cat: 'option', catLabel: '옵션 · 재료', jp: '売り切れ', kana: 'うりきれ', pron: '우리키레', ko: '품절 (매진)', tip: '자판기·메뉴판에서 빨간 글씨로 표시' },
+      { id: 'm51', cat: 'option', catLabel: '옵션 · 재료', jp: '税込 / 税抜', kana: 'ぜいこみ / ぜいぬき', pron: '제이코미 / 제이누키', ko: '세금 포함 / 세금 별도', tip: '외식 소비세는 보통 10% (포장 8%)' },
+      { id: 'm52', cat: 'option', catLabel: '옵션 · 재료', jp: '抜き', kana: 'ぬき', pron: '누키', ko: '~ 빼고', tip: '예: わさび抜き (와사비 빼고), ネギ抜き (파 빼고)' },
+      { id: 'm53', cat: 'option', catLabel: '옵션 · 재료', jp: '辛口 / 甘口', kana: 'からくち / あまくち', pron: '카라쿠치 / 아마쿠치', ko: '매운맛 / 순한(단)맛', tip: '카레·소스·사케(드라이/스위트) 선택' },
+      { id: 'm54', cat: 'option', catLabel: '옵션 · 재료', jp: '塩 / タレ', kana: 'しお / タレ', pron: '시오 / 타레', ko: '소금구이 / 간장양념', tip: '꼬치·야키니쿠 주문 시 거의 항상 물어봄' },
+    ];
+
+    // =========================================================
+    // 상태 관리
+    // =========================================================
+    const state = {
+      mainTab: 'phrase',
+      speechRate: 0.96,
+      phraseCat: 'all',
+      phraseQuery: '',
+      menuCat: 'all',
+      menuQuery: '',
+      favs: new Set(),
+      modalItem: null,
+      quiz: {
+        mode: 'menu', // 'menu' | 'phrase' | 'listen'
+        questions: [],
+        idx: 0,
+        score: 0,
+        answered: false,
+        wrongs: [],
+        best: { menu: 0, phrase: 0, listen: 0 },
+      },
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function loadStorage() {
+      try {
+        const rawFav = localStorage.getItem(FAV_KEY);
+        if (rawFav) state.favs = new Set(JSON.parse(rawFav));
+      } catch (e) {}
+      try {
+        const rawBest = localStorage.getItem(QUIZ_BEST_KEY);
+        if (rawBest) {
+          const parsed = JSON.parse(rawBest);
+          state.quiz.best = Object.assign({ menu: 0, phrase: 0, listen: 0 }, parsed);
+        }
+      } catch (e) {}
+    }
+
+    function saveFavs() {
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(state.favs)));
+      } catch (e) {}
+    }
+
+    function saveQuizBest() {
+      try {
+        localStorage.setItem(QUIZ_BEST_KEY, JSON.stringify(state.quiz.best));
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // TTS 원어민 발음 (Web Speech API)
+    // =========================================================
+    let jpVoice = null;
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      jpVoice =
+        voices.find(v => v.lang === 'ja-JP' && /google|kyoko|haruka|nanami|o-ren/i.test(v.name)) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja')) ||
+        null;
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakJP(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('현재 브라우저에서는 음성 재생을 지원하지 않습니다.');
+        return;
+      }
+      const cleanText = String(text).replace(/\s*\/\s*/g, '、');
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = 'ja-JP';
+      utter.rate = state.speechRate;
+      if (jpVoice) utter.voice = jpVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('일본어 문장이 복사되었습니다.')).catch(() => {});
+      }
+    }
+
+    // =========================================================
+    // 1. 여행 회화 렌더링
+    // =========================================================
+    function renderPhraseCats() {
+      const wrap = document.getElementById('phraseCatTabs');
+      wrap.innerHTML = PHRASE_CATS.map(c => {
+        let count = 0;
+        if (c.id === 'all') count = PHRASES.length;
+        else if (c.id === 'fav') count = state.favs.size;
+        else count = PHRASES.filter(p => p.cat === c.id).length;
+
+        const active = state.phraseCat === c.id;
+        return `
+          <button type="button" data-pcat="${c.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${
+              active ? 'bg-violet-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            <span>${c.label}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-pcat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.phraseCat = btn.getAttribute('data-pcat');
+          renderPhraseCats();
+          renderPhrases();
+        });
+      });
+    }
+
+    function renderPhrases() {
+      const q = state.phraseQuery.trim().toLowerCase();
+      const filtered = PHRASES.filter(p => {
+        const matchCat =
+          state.phraseCat === 'all' ||
+          (state.phraseCat === 'fav' ? state.favs.has(p.id) : p.cat === state.phraseCat);
+        if (!matchCat) return false;
+        if (!q) return true;
+        return `${p.ko} ${p.jp} ${p.kana} ${p.pron} ${p.catLabel}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('phraseCount').textContent = filtered.length;
+      document.getElementById('favCount').textContent = state.favs.size;
+
+      const grid = document.getElementById('phraseGrid');
+      const empty = document.getElementById('phraseEmpty');
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        const isFav = state.favs.has(p.id);
+        return `
+          <article class="card-hover bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-50 text-violet-700">${p.catLabel}</span>
+                <button type="button" data-fav="${p.id}" title="즐겨찾기"
+                  class="text-lg leading-none transition hover:scale-110 ${isFav ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}">
+                  ${isFav ? '★' : '☆'}
+                </button>
+              </div>
+              <div class="text-sm sm:text-base font-extrabold text-slate-900">${p.ko}</div>
+              <div class="jp-text text-lg sm:text-xl font-black text-violet-700 leading-snug break-keep">${p.jp}</div>
+              <div class="space-y-0.5">
+                <div class="jp-text text-xs text-slate-400">${p.kana}</div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-600">${p.pron}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+              <button type="button" data-speak-phrase="${p.id}"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">
+                <span>🔊</span>
+                <span>발음 듣기</span>
+              </button>
+              <button type="button" data-big-phrase="${p.id}"
+                class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                <span>🔍</span>
+                <span>크게 보기</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-fav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-fav');
+          if (state.favs.has(id)) {
+            state.favs.delete(id);
+            showToast('즐겨찾기에서 해제했습니다.');
+          } else {
+            state.favs.add(id);
+            showToast('나만의 여행 회화장에 저장했습니다.');
+          }
+          saveFavs();
+          renderPhraseCats();
+          renderPhrases();
+        });
+      });
+
+      grid.querySelectorAll('[data-speak-phrase]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = PHRASES.find(x => x.id === btn.getAttribute('data-speak-phrase'));
+          if (item) speakJP(item.jp);
+        });
+      });
+
+      grid.querySelectorAll('[data-big-phrase]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = PHRASES.find(x => x.id === btn.getAttribute('data-big-phrase'));
+          if (item) openBigModal(item);
+        });
+      });
+    }
+
+    // =========================================================
+    // 2. 식당 메뉴판 렌더링
+    // =========================================================
+    function renderMenuCats() {
+      const wrap = document.getElementById('menuCatTabs');
+      wrap.innerHTML = MENU_CATS.map(c => {
+        const count = c.id === 'all' ? MENUS.length : MENUS.filter(m => m.cat === c.id).length;
+        const active = state.menuCat === c.id;
+        return `
+          <button type="button" data-mcat="${c.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${
+              active ? 'bg-orange-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            <span>${c.label}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-mcat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.menuCat = btn.getAttribute('data-mcat');
+          renderMenuCats();
+          renderMenus();
+        });
+      });
+    }
+
+    function renderMenus() {
+      const q = state.menuQuery.trim().toLowerCase();
+      const filtered = MENUS.filter(m => {
+        const matchCat = state.menuCat === 'all' || m.cat === state.menuCat;
+        if (!matchCat) return false;
+        if (!q) return true;
+        return `${m.jp} ${m.kana} ${m.pron} ${m.ko} ${m.tip} ${m.catLabel}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('menuCount').textContent = filtered.length;
+      const grid = document.getElementById('menuGrid');
+      const empty = document.getElementById('menuEmpty');
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(m => `
+        <article class="card-hover bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700">${m.catLabel}</span>
+              <button type="button" data-speak-menu="${m.id}"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-600 hover:text-white text-slate-700 text-xs font-bold transition">
+                🔊 듣기
+              </button>
+            </div>
+            <div class="jp-text text-xl font-black text-slate-900 pt-1">${m.jp}</div>
+            <div class="jp-text text-xs text-slate-400">${m.kana} · ${m.pron}</div>
+            <div class="text-sm font-extrabold text-orange-700 pt-1">${m.ko}</div>
+            <p class="text-xs text-slate-500 leading-relaxed">${m.tip}</p>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-speak-menu]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = MENUS.find(x => x.id === btn.getAttribute('data-speak-menu'));
+          if (item) speakJP(item.jp);
+        });
+      });
+    }
+
+    // =========================================================
+    // 3. 크게 보기 모달
+    // =========================================================
+    function openBigModal(item) {
+      state.modalItem = item;
+      document.getElementById('modalCat').textContent = item.catLabel;
+      document.getElementById('modalJp').textContent = item.jp;
+      document.getElementById('modalKana').textContent = item.kana;
+      document.getElementById('modalKo').textContent = item.ko;
+      document.getElementById('modalPron').textContent = item.pron;
+      document.getElementById('bigModal').classList.remove('hidden');
+    }
+
+    function closeBigModal() {
+      document.getElementById('bigModal').classList.add('hidden');
+    }
+
+    // =========================================================
+    // 4. 실전 퀴즈 로직
+    // =========================================================
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(mode) {
+      state.quiz.mode = mode || state.quiz.mode;
+      const pool = state.quiz.mode === 'menu' ? MENUS : PHRASES;
+      const selected = shuffle(pool).slice(0, 10);
+
+      state.quiz.questions = selected.map(correct => {
+        const distractors = shuffle(pool.filter(x => x.id !== correct.id)).slice(0, 3);
+        const options = shuffle([correct, ...distractors]);
+        return { correct, options };
+      });
+      state.quiz.idx = 0;
+      state.quiz.score = 0;
+      state.quiz.answered = false;
+      state.quiz.wrongs = [];
+
+      document.getElementById('quizBestScore').textContent = state.quiz.best[state.quiz.mode] || 0;
+      document.getElementById('quizPlayArea').classList.remove('hidden');
+      document.getElementById('quizResultArea').classList.add('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const qObj = state.quiz.questions[state.quiz.idx];
+      const mode = state.quiz.mode;
+      state.quiz.answered = false;
+
+      const num = state.quiz.idx + 1;
+      document.getElementById('quizProgressText').textContent = `${num} / 10`;
+      document.getElementById('quizScoreText').textContent = state.quiz.score;
+      document.getElementById('quizProgressBar').style.width = `${num * 10}%`;
+
+      const tagEl = document.getElementById('quizPromptTag');
+      const mainEl = document.getElementById('quizQuestionMain');
+      const subEl = document.getElementById('quizQuestionSub');
+
+      if (mode === 'menu') {
+        tagEl.textContent = `메뉴판 읽기 · ${qObj.correct.catLabel}`;
+        mainEl.textContent = qObj.correct.jp;
+        subEl.textContent = '이 일본어 메뉴의 뜻은 무엇일까요?';
+      } else if (mode === 'phrase') {
+        tagEl.textContent = `상황 회화 · ${qObj.correct.catLabel}`;
+        mainEl.textContent = qObj.correct.ko;
+        subEl.textContent = '이 상황에서 쓰는 알맞은 일본어 표현을 고르세요.';
+      } else {
+        tagEl.textContent = '원어민 발음 듣고 맞히기';
+        mainEl.textContent = '🔊 소리를 듣고 뜻을 고르세요';
+        subEl.textContent = '아래 버튼을 눌러 발음을 다시 들을 수 있습니다.';
+        setTimeout(() => speakJP(qObj.correct.jp), 200);
+      }
+
+      const optsWrap = document.getElementById('quizOptions');
+      optsWrap.innerHTML = qObj.options.map((opt, idx) => {
+        const label = mode === 'phrase'
+          ? `<div class="jp-text font-extrabold text-slate-900 text-base">${opt.jp}</div><div class="text-xs text-slate-500 mt-0.5">${opt.pron}</div>`
+          : `<div class="font-bold text-slate-900 text-sm sm:text-base">${opt.ko}</div>`;
+        return `
+          <button type="button" data-opt-idx="${idx}"
+            class="quiz-opt-btn text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-violet-400 transition">
+            ${label}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('quizFeedback').classList.add('hidden');
+
+      optsWrap.querySelectorAll('[data-opt-idx]').forEach(btn => {
+        btn.addEventListener('click', () => handleQuizAnswer(Number(btn.getAttribute('data-opt-idx'))));
+      });
+    }
+
+    function handleQuizAnswer(optIdx) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+
+      const qObj = state.quiz.questions[state.quiz.idx];
+      const chosen = qObj.options[optIdx];
+      const isRight = chosen.id === qObj.correct.id;
+
+      if (isRight) {
+        state.quiz.score++;
+      } else {
+        state.quiz.wrongs.push(qObj.correct);
+      }
+
+      const btns = document.querySelectorAll('.quiz-opt-btn');
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        const o = qObj.options[i];
+        if (o.id === qObj.correct.id) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else if (i === optIdx && !isRight) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      const fbText = document.getElementById('quizFeedbackText');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'bg-rose-50', 'text-rose-900');
+
+      if (isRight) {
+        fb.classList.add('bg-emerald-50', 'text-emerald-900');
+        fbText.innerHTML = `<strong>✅ 정답입니다!</strong> ${qObj.correct.jp} (${qObj.correct.pron}) — ${qObj.correct.ko}`;
+      } else {
+        fb.classList.add('bg-rose-50', 'text-rose-900');
+        fbText.innerHTML = `<strong>❌ 아쉽습니다.</strong> 정답은 <strong>${qObj.correct.jp}</strong> (${qObj.correct.pron}) — ${qObj.correct.ko}`;
+      }
+
+      document.getElementById('quizScoreText').textContent = state.quiz.score;
+      document.getElementById('btnQuizNext').textContent = state.quiz.idx === 9 ? '결과 보기 →' : '다음 문제 →';
+    }
+
+    function finishQuiz() {
+      const mode = state.quiz.mode;
+      if (state.quiz.score > (state.quiz.best[mode] || 0)) {
+        state.quiz.best[mode] = state.quiz.score;
+        saveQuizBest();
+      }
+      document.getElementById('quizBestScore').textContent = state.quiz.best[mode];
+      document.getElementById('quizPlayArea').classList.add('hidden');
+      document.getElementById('quizResultArea').classList.remove('hidden');
+      document.getElementById('quizFinalScore').textContent = state.quiz.score;
+
+      const s = state.quiz.score;
+      document.getElementById('quizResultEmoji').textContent = s >= 9 ? '🏆' : s >= 7 ? '🎉' : '📚';
+      document.getElementById('quizResultMsg').textContent =
+        s >= 9 ? '일본 현지에서 바로 써먹을 수 있는 완벽한 실력입니다.' :
+        s >= 7 ? '여행에 필요한 핵심 표현을 잘 익히셨습니다.' :
+        '틀린 표현만 한 번 더 들어보시면 금방 익숙해집니다.';
+
+      const wrongWrap = document.getElementById('quizWrongWrap');
+      const wrongList = document.getElementById('quizWrongList');
+      if (state.quiz.wrongs.length) {
+        wrongWrap.classList.remove('hidden');
+        wrongList.innerHTML = state.quiz.wrongs.map(w => `
+          <div class="bg-white rounded-xl border border-rose-100 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="jp-text font-black text-slate-900 text-sm">${w.jp}</span>
+              <span class="text-slate-400 ml-1">(${w.pron})</span>
+              <div class="text-slate-600 font-semibold mt-0.5">${w.ko}</div>
+            </div>
+            <button type="button" data-wrong-speak="${w.jp.replace(/"/g, '&quot;')}"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-violet-600 hover:text-white font-bold shrink-0 transition">
+              🔊 듣기
+            </button>
+          </div>
+        `).join('');
+        wrongList.querySelectorAll('[data-wrong-speak]').forEach(btn => {
+          btn.addEventListener('click', () => speakJP(btn.getAttribute('data-wrong-speak')));
+        });
+      } else {
+        wrongWrap.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 초기화 및 이벤트 바인딩
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      renderPhraseCats();
+      renderPhrases();
+      renderMenuCats();
+      renderMenus();
+
+      // 메인 탭 전환
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-main-tab');
+          state.mainTab = tab;
+          document.querySelectorAll('[data-main-tab]').forEach(b => {
+            const active = b.getAttribute('data-main-tab') === tab;
+            b.className = `main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          document.getElementById('panelPhrase').classList.toggle('hidden', tab !== 'phrase');
+          document.getElementById('panelMenu').classList.toggle('hidden', tab !== 'menu');
+          document.getElementById('panelQuiz').classList.toggle('hidden', tab !== 'quiz');
+
+          if (tab === 'quiz' && !state.quiz.questions.length) {
+            startQuiz('menu');
+          }
+        });
+      });
+
+      // 음성 속도 토글
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speechRate = parseFloat(btn.getAttribute('data-rate'));
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            const active = b === btn;
+            b.className = `speed-btn px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+              active ? 'bg-white text-violet-700 shadow-2xs' : 'text-slate-600'
+            }`;
+          });
+          showToast(state.speechRate < 0.85 ? '음성 속도: 느리게 (학습용)' : '음성 속도: 보통');
+        });
+      });
+
+      // 검색 입력
+      document.getElementById('phraseSearch').addEventListener('input', (e) => {
+        state.phraseQuery = e.target.value;
+        renderPhrases();
+      });
+      document.getElementById('menuSearch').addEventListener('input', (e) => {
+        state.menuQuery = e.target.value;
+        renderMenus();
+      });
+
+      // 크게 보기 모달 이벤트
+      document.getElementById('btnCloseModal').addEventListener('click', closeBigModal);
+      document.getElementById('bigModal').addEventListener('click', (e) => {
+        if (e.target.id === 'bigModal') closeBigModal();
+      });
+      document.getElementById('btnModalSpeak').addEventListener('click', () => {
+        if (state.modalItem) speakJP(state.modalItem.jp);
+      });
+      document.getElementById('btnModalCopy').addEventListener('click', () => {
+        if (state.modalItem) copyText(state.modalItem.jp);
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeBigModal();
+      });
+
+      // 퀴즈 이벤트
+      document.querySelectorAll('[data-quiz-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.getAttribute('data-quiz-mode');
+          document.querySelectorAll('[data-quiz-mode]').forEach(b => {
+            const active = b.getAttribute('data-quiz-mode') === m;
+            b.className = `quiz-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          startQuiz(m);
+        });
+      });
+
+      document.getElementById('btnQuizSpeak').addEventListener('click', () => {
+        const qObj = state.quiz.questions[state.quiz.idx];
+        if (qObj) speakJP(qObj.correct.jp);
+      });
+
+      document.getElementById('btnQuizNext').addEventListener('click', () => {
+        if (state.quiz.idx < 9) {
+          state.quiz.idx++;
+          renderQuizQuestion();
+        } else {
+          finishQuiz();
+        }
+      });
+
+      document.getElementById('btnQuizRestart').addEventListener('click', () => startQuiz());
+      document.getElementById('btnQuizRetry').addEventListener('click', () => startQuiz());
+    });
+  </script>
+</body>
+</html>
