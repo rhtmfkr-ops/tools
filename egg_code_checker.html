@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 달걀 껍데기 난각번호 10자리를 입력하면 산란일자(신선도·경과일), 생산자 고유번호, 사육환경(1~4번 방사·평사·케이지)과 면적 비교를 한눈에 알려주는 무료 해석기입니다." />
+  <title>달걀 난각번호 해석기 (산란일자 · 사육환경 1~4번) | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(254, 243, 199, 0.55) 0px, transparent 44%),
+        radial-gradient(at 92% 12%, rgba(219, 234, 254, 0.45) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(220, 252, 231, 0.42) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .egg-shell {
+      border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+      background: radial-gradient(circle at 32% 28%, #fffdf9 0%, #f7e6cf 58%, #e8cba6 100%);
+      box-shadow:
+        inset -10px -14px 24px rgba(180, 128, 72, 0.28),
+        inset 8px 10px 18px rgba(255, 255, 255, 0.85),
+        0 14px 30px -12px rgba(120, 74, 24, 0.28);
+    }
+    .stamp-font {
+      font-family: 'Inter', monospace;
+      letter-spacing: 0.14em;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full shadow-xs transition">
+          <span>워크스마트 랩 블로그</span>
+          <span>↗</span>
+        </a>
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 flex-1">
+
+    <!-- 상단 타이틀 -->
+    <section class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 로컬 처리 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        🥚 달걀 난각번호 해석기
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+        달걀 껍데기에 찍힌 10자리 난각번호를 입력하면 <strong>산란일자(신선도·경과일)</strong>, <strong>생산자 고유번호</strong>, <strong>사육환경(1~4번)</strong>을 즉시 분석해 드립니다.
+      </p>
+    </section>
+
+    <!-- 메인 모드 탭 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist">
+        <button type="button" data-main-tab="decode"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-xs">
+          🔎 난각번호 해석기
+        </button>
+        <button type="button" data-main-tab="env"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          🐔 사육환경 1~4번 비교
+        </button>
+        <button type="button" data-main-tab="guide"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          💡 보관법 · 오해 Q&amp;A
+        </button>
+      </div>
+      <div class="text-[11px] text-slate-400 font-medium hidden sm:block">
+        예시: 1225M3FDS1 (산란일 4 + 농장 5 + 환경 1)
+      </div>
+    </section>
+
+    <!-- ===================== 1. 난각번호 해석기 탭 ===================== -->
+    <section id="panelDecode" class="space-y-5">
+
+      <!-- 입력 & 달걀 프리뷰 카드 -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+          <!-- 좌측: 입력 폼 (7열) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="space-y-1.5">
+              <label for="eggInput" class="text-xs sm:text-sm font-extrabold text-slate-800 block">
+                난각번호 10자리 입력 (공백·하이픈 자동 제거)
+              </label>
+              <form id="eggForm" class="flex gap-2" autocomplete="off">
+                <input id="eggInput" type="text" maxlength="14" placeholder="예: 1225M3FDS1"
+                  class="flex-1 px-4 py-3.5 text-lg sm:text-xl font-black uppercase tracking-widest bg-slate-50 border-2 border-slate-300 rounded-2xl focus:bg-white focus:outline-none focus:border-amber-500" />
+                <button type="submit"
+                  class="px-5 sm:px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition shrink-0">
+                  해석하기
+                </button>
+              </form>
+              <p id="inputError" class="hidden text-xs font-bold text-rose-600 pt-0.5"></p>
+            </div>
+
+            <!-- 구조 안내 배지 -->
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">앞 4자리: 산란일자 (월일)</span>
+              <span class="text-slate-300">+</span>
+              <span class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200">중간 5자리: 생산자 번호</span>
+              <span class="text-slate-300">+</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">끝 1자리: 사육환경 (1~4)</span>
+            </div>
+
+            <!-- 샘플 원클릭 버튼 -->
+            <div class="space-y-1.5 pt-1">
+              <div class="text-[11px] font-bold text-slate-400">빠른 샘플 체험</div>
+              <div class="flex flex-wrap gap-1.5" id="sampleBtns"></div>
+            </div>
+
+            <!-- 최근 조회 기록 -->
+            <div id="recentWrap" class="hidden space-y-1.5 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-400">최근 조회한 번호</span>
+                <button type="button" id="btnClearRecent" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500">지우기</button>
+              </div>
+              <div id="recentList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- 우측: 실시간 달걀 껍데기 시각화 (5열) -->
+          <div class="lg:col-span-5 flex flex-col items-center justify-center py-2">
+            <div class="egg-shell w-48 h-60 sm:w-52 sm:h-64 flex flex-col items-center justify-center px-4 text-center select-none relative">
+              <div class="text-[10px] font-bold text-amber-900/50 mb-2">난각 표시 미리보기</div>
+              <div id="eggStampLine1" class="stamp-font text-lg sm:text-xl font-black text-rose-800/85 leading-tight">
+                1225
+              </div>
+              <div id="eggStampLine2" class="stamp-font text-lg sm:text-xl font-black text-rose-800/85 leading-tight mt-0.5">
+                M3FDS<span class="underline decoration-2 underline-offset-4">1</span>
+              </div>
+              <div id="eggStampBadge" class="mt-3 px-2.5 py-0.5 rounded-full bg-emerald-600/90 text-white text-[10px] font-extrabold shadow-2xs">
+                1번 · 방사 사육
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 분석 결과 리포트 -->
+      <div id="resultSection" class="space-y-4">
+
+        <!-- 1) 사육환경 핵심 결과 카드 -->
+        <div id="envResultCard" class="rounded-2xl border-2 p-5 sm:p-6 bg-white shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div id="resEnvIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-emerald-50">
+                🌿
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="resEnvBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">사육환경 1번</span>
+                  <span id="resEnvWelfare" class="text-xs font-bold text-slate-500">자유 방목</span>
+                </div>
+                <h2 id="resEnvTitle" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">방사 (초지·방목장 자유 사육)</h2>
+              </div>
+            </div>
+            <div class="text-left sm:text-right">
+              <div class="text-[11px] font-bold text-slate-400">마리당 기준 면적</div>
+              <div id="resEnvArea" class="text-base sm:text-lg font-black text-emerald-700">1.1㎡ 이상 (A4 약 17.6장)</div>
+            </div>
+          </div>
+
+          <p id="resEnvDesc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+
+          <!-- 4단계 비교 바 -->
+          <div class="grid grid-cols-4 gap-1.5 pt-1" id="envMiniBar"></div>
+
+          <!-- 중요 팩트 체크 안내 -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+            <strong class="text-slate-800">참고:</strong> 사육환경 번호(1~4번)는 닭의 <strong>사육 방식과 사육 밀도</strong>를 나타내는 표시이며, 달걀의 신선도·영양 성분·품질 등급(1+·1·2등급)과는 별개입니다. 신선도는 아래 <strong>산란일자</strong>와 냉장 유통 여부로 확인하세요.
+          </div>
+        </div>
+
+        <!-- 2) 산란일자 & 생산자 고유번호 2열 카드 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- 산란일자 & 신선도 계산 카드 -->
+          <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700">앞 4자리 · 산란일자</span>
+              <span id="resFreshBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700">초신선</span>
+            </div>
+
+            <div>
+              <div id="resLayDate" class="text-xl sm:text-2xl font-black text-slate-900">2026년 12월 25일</div>
+              <div id="resDaysAgo" class="text-xs sm:text-sm font-bold text-blue-700 mt-0.5">산란 후 5일 경과</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                <span>산란일</span>
+                <span>권장 소비 (냉장 30일)</span>
+                <span>최대 45일</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div id="resFreshBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 15%;"></div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs text-slate-600 space-y-1">
+              <div class="flex justify-between">
+                <span>냉장 권장 소비 기준 (30일)</span>
+                <strong id="resBestBy30" class="text-slate-900">-</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>냉장 유통 기준 (최대 45일)</span>
+                <strong id="resBestBy45" class="text-slate-700">-</strong>
+              </div>
+              <p class="text-[11px] text-slate-400 pt-1">* 난각에는 연도가 표기되지 않으므로 오늘 날짜 기준 가장 가까운 과거 산란일로 추정합니다. 정확한 소비기한은 포장지를 확인하세요.</p>
+            </div>
+          </div>
+
+          <!-- 생산자 고유번호 카드 -->
+          <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-50 text-violet-700">중간 5자리 · 생산자 고유번호</span>
+                <button type="button" id="btnCopyProducer"
+                  class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
+                  📋 번호 복사
+                </button>
+              </div>
+              <div>
+                <div id="resProducerCode" class="text-2xl sm:text-3xl font-black tracking-widest text-slate-900 font-mono">M3FDS</div>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                  관할 지자체에서 가축사육업 허가·등록 시 농장별로 발급하는 5자리 고유번호입니다.
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-3 border-t border-slate-100">
+              <p class="text-[11px] text-slate-500">
+                실제 농장명과 소재지(주소)는 공공 데이터베이스인 <strong>식품안전나라</strong>에서 위 5자리 번호로 바로 조회할 수 있습니다.
+              </p>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <a href="https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoEgg.do?menu_grp=MENU_NEW04&menu_no=2813"
+                  target="_blank" rel="noopener noreferrer" id="btnGoFoodSafety"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-xs transition">
+                  <span>🔍 식품안전나라 농장 조회</span>
+                  <span>↗</span>
+                </a>
+                <a href="https://mtrace.go.kr" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  <span>축산물이력제</span>
+                  <span>↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 사육환경 1~4번 비교 탭 ===================== -->
+    <section id="panelEnv" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="space-y-1">
+          <h2 class="text-lg font-black text-slate-900">🐔 사육환경 1~4번 한눈에 비교</h2>
+          <p class="text-xs sm:text-sm text-slate-500">끝자리 숫자에 따라 닭 한 마리가 지내는 공간(A4 용지 1장 = 약 0.062㎡ 기준)과 사육 방식이 달라집니다.</p>
+        </div>
+        <div id="envCompareGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 보관법 · 오해 Q&A 탭 ===================== -->
+    <section id="panelGuide" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-lg font-black text-slate-900">💡 달걀 난각번호 · 보관법 자주 묻는 오해 TOP 6</h2>
+        <div id="faqGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 (일상·재미 카테고리) -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="life"></script>
+
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    농림축산식품부 축산물위생관리법 난각 표시 기준을 바탕으로 작성되었으며, 입력 기록은 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const RECENT_KEY = 'worksmart_egg_recent_v1';
+
+    const ENV_INFO = {
+      '1': {
+        num: '1',
+        name: '방사 (자유 방목)',
+        short: '1번 · 방사 사육',
+        icon: '🌿',
+        welfare: '동물복지 최상위',
+        area: '마리당 1.1㎡ 이상',
+        a4: 'A4 용지 약 17.6장 이상',
+        a4Ratio: 100,
+        borderCls: 'border-emerald-300',
+        badgeCls: 'bg-emerald-100 text-emerald-800',
+        iconBg: 'bg-emerald-50',
+        areaCls: 'text-emerald-700',
+        stampBg: 'bg-emerald-600/90',
+        desc: '닭들이 야외 방목장이나 초지에 자유롭게 드나들며 햇빛을 쬐고 흙목욕을 하면서 자라는 방식입니다. 사육 밀도가 가장 낮고 스트레스도 적지만 생산량이 적어 가격대가 높은 편입니다.',
+      },
+      '2': {
+        num: '2',
+        name: '평사 (케이지 없는 실내 자유 사육)',
+        short: '2번 · 평사 사육',
+        icon: '🏡',
+        welfare: '동물복지 우수',
+        area: '1㎡당 9마리 이하 (약 0.11㎡)',
+        a4: 'A4 용지 약 1.8장',
+        a4Ratio: 65,
+        borderCls: 'border-sky-300',
+        badgeCls: 'bg-sky-100 text-sky-800',
+        iconBg: 'bg-sky-50',
+        areaCls: 'text-sky-700',
+        stampBg: 'bg-sky-600/90',
+        desc: '철장(케이지)을 사용하지 않고 개방형 축사 바닥이나 다단식 계사 안에서 닭이 자유롭게 걸어 다니고 횃대에 오르며 자라는 방식입니다. 국내 동물복지 인증 유정란·무항생제 달걀에 많습니다.',
+      },
+      '3': {
+        num: '3',
+        name: '개선 케이지 (확장형 케이지)',
+        short: '3번 · 개선 케이지',
+        icon: '📦',
+        welfare: '기준 개선형',
+        area: '마리당 0.075㎡',
+        a4: 'A4 용지 약 1.2장',
+        a4Ratio: 38,
+        borderCls: 'border-amber-300',
+        badgeCls: 'bg-amber-100 text-amber-800',
+        iconBg: 'bg-amber-50',
+        areaCls: 'text-amber-700',
+        stampBg: 'bg-amber-600/90',
+        desc: '기존 밀집 케이지(4번)보다 사육 면적을 50% 넓힌 개선 케이지(마리당 0.075㎡)에서 자라는 방식입니다. 가격과 사육 환경의 절충선으로 대형 마트에서 흔히 볼 수 있습니다.',
+      },
+      '4': {
+        num: '4',
+        name: '기존 케이지 (밀집형 케이지)',
+        short: '4번 · 기존 케이지',
+        icon: '🏢',
+        welfare: '일반 밀집형',
+        area: '마리당 0.05㎡',
+        a4: 'A4 용지 약 0.8장',
+        a4Ratio: 20,
+        borderCls: 'border-rose-300',
+        badgeCls: 'bg-rose-100 text-rose-800',
+        iconBg: 'bg-rose-50',
+        areaCls: 'text-rose-700',
+        stampBg: 'bg-rose-600/90',
+        desc: '마리당 A4 용지 한 장보다 작은 0.05㎡ 면적의 기존 케이지에서 사육되는 방식입니다. 대량 생산으로 가격이 가장 저렴하지만 닭의 활동 반경이 매우 좁습니다.',
+      },
+    };
+
+    const FAQS = [
+      {
+        q: '1번 달걀이 4번 달걀보다 더 신선하고 영양가가 높나요?',
+        a: '아닙니다. 사육환경번호(1~4번)는 닭을 키운 공간·방식의 차이일 뿐, 신선도나 단백질·영양 성분 차이를 보장하지 않습니다. 신선도는 앞 4자리(산란일자)와 냉장 유통 여부로 판단해야 합니다.'
+      },
+      {
+        q: '난각번호 숫자가 10자리가 아니라 6자리만 찍혀 있어요.',
+        a: '2019년 2월 이전 제도의 표기이거나 인쇄가 일부 번져 앞 4자리(산란일자)가 지워진 경우입니다. 현재 국내 유통되는 모든 식용 달걀은 10자리(산란일4+생산자5+사육환경1) 표기가 의무입니다.'
+      },
+      {
+        q: '달걀은 사 오자마자 물로 씻어서 냉장고에 넣어야 하나요?',
+        a: '씻지 않고 보관하는 것이 좋습니다. 껍데기 표면의 천연 보호막(큐티클)이 물에 씻겨 나가면 세균이 기공을 통해 내부로 침투하기 쉬워집니다. 조리 직전에 씻는 것이 안전합니다.'
+      },
+      {
+        q: '달걀을 냉장고 문 쪽 수납칸에 보관해도 괜찮나요?',
+        a: '냉장고 문 쪽은 열고 닫을 때마다 온도 변화와 진동이 커서 신선도가 빨리 떨어집니다. 뾰족한 쪽이 아래로 향하게 하여 냉장고 안쪽 선반(0~5℃)에 보관하는 것이 가장 좋습니다.'
+      },
+      {
+        q: '산란일자로부터 며칠까지 먹어도 안전한가요?',
+        a: '냉장 보관(0~5℃)이 잘 유지되었다면 산란일로부터 보통 30일 이내 섭취를 권장하며, 유통·소비 기준은 포장지 표기를 따릅니다. 깨뜨렸을 때 노른자가 퍼지거나 이상한 냄새가 나면 폐기하세요.'
+      },
+      {
+        q: '갈색 달걀(황란)과 흰색 달걀(백란)은 영양 차이가 있나요?',
+        a: '영양학적 차이는 거의 없습니다. 껍데기 색은 단순히 닭의 품종(깃털·귀불 색)에 따라 결정됩니다.'
+      },
+    ];
+
+    let recentCodes = [];
+    let currentProducerCode = '';
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function formatMMDD(date) {
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${m}${d}`;
+    }
+
+    function formatKoDate(date) {
+      return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date.getTime());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function loadRecent() {
+      try {
+        const raw = localStorage.getItem(RECENT_KEY);
+        if (raw) recentCodes = JSON.parse(raw);
+      } catch (e) {}
+      renderRecent();
+    }
+
+    function saveRecent(code) {
+      recentCodes = [code, ...recentCodes.filter(c => c !== code)].slice(0, 6);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(recentCodes));
+      } catch (e) {}
+      renderRecent();
+    }
+
+    function renderRecent() {
+      const wrap = document.getElementById('recentWrap');
+      const list = document.getElementById('recentList');
+      if (!recentCodes.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      list.innerHTML = recentCodes.map(c => `
+        <button type="button" data-recent="${c}"
+          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 text-xs font-mono font-bold transition">
+          ${c}
+        </button>
+      `).join('');
+      list.querySelectorAll('[data-recent]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-recent');
+          document.getElementById('eggInput').value = code;
+          decodeEggCode(code, false);
+        });
+      });
+    }
+
+    function renderSamples() {
+      const today = new Date();
+      const samples = [
+        { label: '1번 방사 (2일 전)', code: `${formatMMDD(addDays(today, -2))}A7K2B1` },
+        { label: '2번 평사 (5일 전)', code: `${formatMMDD(addDays(today, -5))}M3FDS2` },
+        { label: '3번 개선케이지 (9일 전)', code: `${formatMMDD(addDays(today, -9))}P9C4H3` },
+        { label: '4번 기존케이지 (18일 전)', code: `${formatMMDD(addDays(today, -18))}K1N8E4` },
+      ];
+      const wrap = document.getElementById('sampleBtns');
+      wrap.innerHTML = samples.map(s => `
+        <button type="button" data-sample="${s.code}"
+          class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 text-xs font-bold transition">
+          ${s.label}
+        </button>
+      `).join('');
+      wrap.querySelectorAll('[data-sample]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-sample');
+          document.getElementById('eggInput').value = code;
+          decodeEggCode(code, true);
+        });
+      });
+      // 초기 기본값 세팅
+      document.getElementById('eggInput').value = samples[0].code;
+      decodeEggCode(samples[0].code, false);
+    }
+
+    function parseLayDate(mmdd) {
+      const mm = Number(mmdd.slice(0, 2));
+      const dd = Number(mmdd.slice(2, 4));
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // 올해 날짜로 먼저 생성해 유효성(예: 0230 방지) 확인
+      let candidate = new Date(today.getFullYear(), mm - 1, dd);
+      if (candidate.getMonth() !== mm - 1 || candidate.getDate() !== dd) return null;
+
+      // 미래 날짜라면 작년 산란으로 처리 (예: 1월 초에 12월 말 산란 달걀 조회)
+      if (candidate > today) {
+        candidate = new Date(today.getFullYear() - 1, mm - 1, dd);
+        if (candidate.getMonth() !== mm - 1 || candidate.getDate() !== dd) return null;
+      }
+      const diffDays = Math.round((today - candidate) / (1000 * 60 * 60 * 24));
+      return { date: candidate, diffDays };
+    }
+
+    function decodeEggCode(rawInput, shouldSave) {
+      const errEl = document.getElementById('inputError');
+      const cleaned = String(rawInput || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+
+      if (cleaned.length !== 10) {
+        errEl.textContent = `현재 ${cleaned.length}자리입니다. 달걀 난각번호 10자리를 정확히 입력해 주세요. (예: 1225M3FDS1)`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const mmdd = cleaned.slice(0, 4);
+      const producer = cleaned.slice(4, 9);
+      const envNum = cleaned.slice(9, 10);
+
+      if (!/^\d{4}$/.test(mmdd)) {
+        errEl.textContent = '앞 4자리는 산란일자(월일, 숫자 4자리)여야 합니다. 예: 1225';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const layInfo = parseLayDate(mmdd);
+      if (!layInfo) {
+        errEl.textContent = `앞 4자리 '${mmdd}'는 올바른 월/일 날짜가 아닙니다. 다시 확인해 주세요.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!ENV_INFO[envNum]) {
+        errEl.textContent = `마지막 자리('${envNum}')는 사육환경 번호(1, 2, 3, 4 중 하나)여야 합니다.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const env = ENV_INFO[envNum];
+      currentProducerCode = producer;
+
+      if (shouldSave) saveRecent(cleaned);
+
+      // 1. 달걀 그래픽 미리보기 업데이트
+      document.getElementById('eggStampLine1').textContent = mmdd;
+      document.getElementById('eggStampLine2').innerHTML = `${producer}<span class="underline decoration-2 underline-offset-4">${envNum}</span>`;
+      const stampBadge = document.getElementById('eggStampBadge');
+      stampBadge.textContent = env.short;
+      stampBadge.className = `mt-3 px-2.5 py-0.5 rounded-full ${env.stampBg} text-white text-[10px] font-extrabold shadow-2xs`;
+
+      // 2. 사육환경 카드 업데이트
+      const envCard = document.getElementById('envResultCard');
+      envCard.className = `rounded-2xl border-2 ${env.borderCls} p-5 sm:p-6 bg-white shadow-sm space-y-4`;
+      const iconBox = document.getElementById('resEnvIcon');
+      iconBox.textContent = env.icon;
+      iconBox.className = `w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 ${env.iconBg}`;
+
+      const badge = document.getElementById('resEnvBadge');
+      badge.textContent = `사육환경 ${env.num}번`;
+      badge.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${env.badgeCls}`;
+
+      document.getElementById('resEnvWelfare').textContent = env.welfare;
+      document.getElementById('resEnvTitle').textContent = env.name;
+      const areaEl = document.getElementById('resEnvArea');
+      areaEl.textContent = `${env.area} (${env.a4})`;
+      areaEl.className = `text-base sm:text-lg font-black ${env.areaCls}`;
+      document.getElementById('resEnvDesc').textContent = env.desc;
+
+      // 4단계 미니 바
+      document.getElementById('envMiniBar').innerHTML = ['1', '2', '3', '4'].map(n => {
+        const item = ENV_INFO[n];
+        const isCur = n === envNum;
+        return `
+          <div class="rounded-xl px-2 py-2 text-center border transition ${
+            isCur ? `${item.borderCls} ${item.iconBg} shadow-2xs` : 'border-slate-100 bg-slate-50/70 opacity-55'
+          }">
+            <div class="text-xs font-black ${isCur ? 'text-slate-900' : 'text-slate-500'}">${n}번</div>
+            <div class="text-[10px] font-bold text-slate-500 truncate">${item.name.split(' ')[0]}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. 산란일자 & 신선도 계산
+      document.getElementById('resLayDate').textContent = formatKoDate(layInfo.date);
+      document.getElementById('resDaysAgo').textContent =
+        layInfo.diffDays === 0 ? '오늘 산란한 달걀 (D-Day)' : `산란 후 ${layInfo.diffDays}일 경과`;
+
+      const fBadge = document.getElementById('resFreshBadge');
+      const fBar = document.getElementById('resFreshBar');
+      const pct = Math.min(100, Math.max(4, Math.round((layInfo.diffDays / 45) * 100)));
+      fBar.style.width = `${pct}%`;
+
+      if (layInfo.diffDays <= 7) {
+        fBadge.textContent = '✨ 매우 신선 (7일 이내)';
+        fBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700';
+        fBar.className = 'h-full bg-emerald-500 transition-all duration-300';
+      } else if (layInfo.diffDays <= 21) {
+        fBadge.textContent = '👍 신선 (냉장 보관 권장)';
+        fBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-700';
+        fBar.className = 'h-full bg-blue-500 transition-all duration-300';
+      } else if (layInfo.diffDays <= 35) {
+        fBadge.textContent = '⚠️ 빠른 섭취 권장';
+        fBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
+        fBar.className = 'h-full bg-amber-500 transition-all duration-300';
+      } else {
+        fBadge.textContent = '🚨 신선도·소비기한 확인 필요';
+        fBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700';
+        fBar.className = 'h-full bg-rose-500 transition-all duration-300';
+      }
+
+      document.getElementById('resBestBy30').textContent = formatKoDate(addDays(layInfo.date, 30));
+      document.getElementById('resBestBy45').textContent = formatKoDate(addDays(layInfo.date, 45));
+
+      // 4. 생산자 고유번호
+      document.getElementById('resProducerCode').textContent = producer;
+    }
+
+    function renderEnvCompareTab() {
+      const grid = document.getElementById('envCompareGrid');
+      grid.innerHTML = ['1', '2', '3', '4'].map(n => {
+        const e = ENV_INFO[n];
+        return `
+          <article class="rounded-2xl border-2 ${e.borderCls} bg-white p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-xl ${e.iconBg} flex items-center justify-center text-xl">${e.icon}</span>
+                <div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${e.badgeCls}">끝자리 ${e.num}번</span>
+                  <h3 class="text-sm sm:text-base font-black text-slate-900 mt-0.5">${e.name}</h3>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-slate-500">마리당 사육 면적</span>
+                <span class="${e.areaCls}">${e.area}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full ${e.stampBg}" style="width: ${e.a4Ratio}%;"></div>
+              </div>
+              <div class="text-[11px] text-slate-500 text-right">체감 크기: <strong>${e.a4}</strong></div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${e.desc}</p>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderFaqs() {
+      document.getElementById('faqGrid').innerHTML = FAQS.map((f, i) => `
+        <article class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-1.5">
+          <h3 class="text-xs sm:text-sm font-black text-slate-900">Q${i + 1}. ${f.q}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${f.a}</p>
+        </article>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadRecent();
+      renderSamples();
+      renderEnvCompareTab();
+      renderFaqs();
+
+      // 메인 탭 전환
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-main-tab');
+          document.querySelectorAll('[data-main-tab]').forEach(b => {
+            const active = b.getAttribute('data-main-tab') === tab;
+            b.className = `main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          document.getElementById('panelDecode').classList.toggle('hidden', tab !== 'decode');
+          document.getElementById('panelEnv').classList.toggle('hidden', tab !== 'env');
+          document.getElementById('panelGuide').classList.toggle('hidden', tab !== 'guide');
+        });
+      });
+
+      // 폼 제출 및 실시간 10자리 완성 시 자동 해석
+      document.getElementById('eggForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        decodeEggCode(document.getElementById('eggInput').value, true);
+      });
+      document.getElementById('eggInput').addEventListener('input', (e) => {
+        const cleaned = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, '');
+        if (cleaned.length === 10) {
+          decodeEggCode(cleaned, false);
+        }
+      });
+
+      // 생산자 번호 복사 & 식품안전나라 이동 시 자동 복사
+      function copyProducer(msg) {
+        if (!currentProducerCode) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(currentProducerCode).then(() => showToast(msg)).catch(() => {});
+        }
+      }
+      document.getElementById('btnCopyProducer').addEventListener('click', () => {
+        copyProducer(`생산자 고유번호(${currentProducerCode})가 복사되었습니다.`);
+      });
+      document.getElementById('btnGoFoodSafety').addEventListener('click', () => {
+        copyProducer(`번호(${currentProducerCode})가 자동 복사되었습니다. 조회창에 붙여넣기 하세요.`);
+      });
+
+      // 최근 기록 초기화
+      document.getElementById('btnClearRecent').addEventListener('click', () => {
+        recentCodes = [];
+        try { localStorage.removeItem(RECENT_KEY); } catch (e) {}
+        renderRecent();
+        showToast('최근 조회 기록을 지웠습니다.');
+      });
+    });
+  </script>
+</body>
+</html>
