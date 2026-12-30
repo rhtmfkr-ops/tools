@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 바로 학습하는 한자 급수(8급~5급) 120자 및 필수 사자성어 60선 마스터. 급수별 훈음·부수·활용어휘, 3D 플래시카드, 사자성어 빈칸 채우기 퀴즈 및 자동 오답노트를 제공합니다." />
+  <title>한자 급수(8급~5급) · 사자성어 마스터 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+            serifkr: ['Noto Serif KR', 'Noto Sans KR', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(237, 233, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.42) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .hanja-font {
+      font-family: 'Noto Serif KR', 'Noto Sans KR', serif;
+    }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+    }
+    .flashcard-perspective {
+      perspective: 1000px;
+    }
+    .flashcard-inner {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full shadow-xs transition">
+          <span>워크스마트 랩 블로그</span>
+          <span>↗</span>
+        </a>
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 flex-1">
+
+    <!-- 상단 타이틀 -->
+    <section class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 로컬 처리 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        한자 급수(8급~5급) · 사자성어 마스터
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+        급수별 핵심 한자 120자(부수·획수·활용 어휘)와 필수 사자성어 60선, 3D 플래시카드, 사자성어 빈칸 채우기 퀴즈 및 자동 오답노트를 지원합니다.
+      </p>
+    </section>
+
+    <!-- 학습 진도 요약 바 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl bg-violet-50/70 border border-violet-100 px-3.5 py-2.5">
+        <div class="text-[11px] font-bold text-violet-700">암기 완료 한자</div>
+        <div class="text-lg font-black text-slate-900 mt-0.5"><span id="statHanjaDone">0</span> <span class="text-xs font-semibold text-slate-400">/ 120</span></div>
+      </div>
+      <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 px-3.5 py-2.5">
+        <div class="text-[11px] font-bold text-indigo-700">마스터 사자성어</div>
+        <div class="text-lg font-black text-slate-900 mt-0.5"><span id="statIdiomDone">0</span> <span class="text-xs font-semibold text-slate-400">/ 60</span></div>
+      </div>
+      <div class="rounded-xl bg-rose-50/70 border border-rose-100 px-3.5 py-2.5">
+        <div class="text-[11px] font-bold text-rose-700">오답노트</div>
+        <div class="text-lg font-black text-slate-900 mt-0.5"><span id="statWrongTotal">0</span><span class="text-xs font-semibold text-slate-400"> 개</span></div>
+      </div>
+      <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 px-3.5 py-2.5">
+        <div class="text-[11px] font-bold text-emerald-700">퀴즈 최고 점수</div>
+        <div class="text-lg font-black text-slate-900 mt-0.5"><span id="statBestQuiz">0</span> <span class="text-xs font-semibold text-slate-400">/ 10</span></div>
+      </div>
+    </section>
+
+    <!-- 메인 모드 탭 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist">
+        <button type="button" data-main-tab="hanja"
+          class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-xs">
+          📖 급수별 한자 (120)
+        </button>
+        <button type="button" data-main-tab="idiom"
+          class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          🀄 사자성어 (60)
+        </button>
+        <button type="button" data-main-tab="flash"
+          class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          🃏 플래시카드
+        </button>
+        <button type="button" data-main-tab="quiz"
+          class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          🎯 실전 퀴즈
+        </button>
+      </div>
+      <button type="button" id="btnResetAll"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+        기록 초기화
+      </button>
+    </section>
+
+    <!-- ===================== 1. 급수별 한자 탭 ===================== -->
+    <section id="panelHanja" class="space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
+        <div id="hanjaGradeTabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+          <input id="hanjaSearch" type="search" placeholder="한자, 훈(뜻), 음(소리), 활용 어휘 검색 (예: 學, 배울, 학교, 8급)..."
+            class="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+            <button type="button" id="btnHideHanja"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              👁️ 훈음 가리기 OFF
+            </button>
+            <span class="text-xs text-slate-500 font-semibold">표시 <strong id="hanjaCount" class="text-slate-900">120</strong>자</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="hanjaGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+      <div id="hanjaEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+        <div class="text-3xl">🔎</div>
+        <p class="text-sm font-semibold text-slate-700">조건에 맞는 한자가 없습니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 사자성어 탭 ===================== -->
+    <section id="panelIdiom" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
+        <div id="idiomCatTabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+          <input id="idiomSearch" type="search" placeholder="사자성어, 독음, 뜻 검색 (예: 고진감래, 역지사지, 유비무환)..."
+            class="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <span class="text-xs text-slate-500 font-semibold px-1 shrink-0 text-right">표시 <strong id="idiomCount" class="text-slate-900">60</strong>개</span>
+        </div>
+      </div>
+
+      <div id="idiomGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      <div id="idiomEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+        <div class="text-3xl">🀄</div>
+        <p class="text-sm font-semibold text-slate-700">조건에 맞는 사자성어가 없습니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 플래시카드 탭 ===================== -->
+    <section id="panelFlash" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="flashScope" class="text-xs font-bold text-slate-600">학습 범위</label>
+            <select id="flashScope"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500"></select>
+            <button type="button" id="btnFlashShuffle"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              🔀 섞기
+            </button>
+          </div>
+          <div class="text-xs font-bold text-slate-500">
+            카드 <strong id="flashCounter" class="text-slate-900">1 / 30</strong>
+          </div>
+        </div>
+
+        <div id="flashEmpty" class="hidden py-12 text-center space-y-2">
+          <div class="text-4xl">📭</div>
+          <p class="text-sm font-bold text-slate-700">선택한 범위에 학습할 카드가 없습니다.</p>
+        </div>
+
+        <div id="flashStage" class="space-y-5">
+          <div class="flashcard-perspective max-w-xl mx-auto">
+            <div id="flashcardInner" class="flashcard-inner w-full min-h-[280px] sm:min-h-[300px] cursor-pointer select-none">
+              <!-- 앞면 -->
+              <div class="flashcard-face absolute inset-0 rounded-3xl bg-gradient-to-br from-white to-violet-50/70 border-2 border-violet-200 shadow-sm p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4">
+                <span id="flashFrontTag" class="px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">8급 한자</span>
+                <div id="flashFrontMain" class="hanja-font text-6xl sm:text-7xl font-black text-slate-900 tracking-wider">學</div>
+                <p id="flashFrontSub" class="text-xs text-slate-400">카드를 클릭하거나 Space 키를 눌러 뜻을 확인하세요</p>
+              </div>
+              <!-- 뒷면 -->
+              <div class="flashcard-face flashcard-back absolute inset-0 rounded-3xl bg-gradient-to-br from-white to-emerald-50/70 border-2 border-emerald-200 shadow-sm p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3">
+                <span id="flashBackTop" class="hanja-font text-lg font-black text-slate-400">學</span>
+                <div id="flashBackTitle" class="text-2xl sm:text-3xl font-black text-emerald-700">배울 학</div>
+                <div id="flashBackMeta" class="text-xs font-semibold text-slate-500">부수: 子 · 총 16획</div>
+                <div id="flashBackDetail" class="w-full rounded-2xl bg-white/90 border border-slate-200/80 p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  활용 어휘: 學校(학교), 學習(학습)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="max-w-xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <button type="button" id="btnFlashPrev"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+              ← 이전
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnFlashWrong"
+                class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold transition">
+                📌 오답노트
+              </button>
+              <button type="button" id="btnFlashDone"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                ✅ 외웠어요
+              </button>
+            </div>
+            <button type="button" id="btnFlashNext"
+              class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+              다음 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 실전 퀴즈 탭 ===================== -->
+    <section id="panelQuiz" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-qmode="hanja"
+              class="qmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-600 text-white transition">
+              📖 한자 훈음
+            </button>
+            <button type="button" data-qmode="blank"
+              class="qmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              🀄 사자성어 빈칸
+            </button>
+            <button type="button" data-qmode="meaning"
+              class="qmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              💡 사자성어 뜻
+            </button>
+            <select id="quizGradeFilter"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-800">
+              <option value="all">전체 급수 (120)</option>
+              <option value="8">8급 (30)</option>
+              <option value="7">7급 (30)</option>
+              <option value="6">6급 (30)</option>
+              <option value="5">5급 (30)</option>
+            </select>
+          </div>
+          <button type="button" id="btnQuizStart"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition self-start sm:self-auto">
+            🔄 새 10문제 시작
+          </button>
+        </div>
+
+        <div id="quizPlayArea" class="space-y-5">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>문제 <strong id="qProg" class="text-slate-900">1 / 10</strong></span>
+              <span>현재 점수 <strong id="qScore" class="text-violet-600">0</strong>점</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="qBar" class="h-full bg-violet-600 transition-all duration-300" style="width: 10%;"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-6 sm:p-8 text-center space-y-3">
+            <div id="qTag" class="inline-block px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">8급 한자</div>
+            <div id="qMain" class="hanja-font text-5xl sm:text-6xl font-black text-slate-900 tracking-wider">學</div>
+            <div id="qSub" class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">이 한자의 알맞은 훈(뜻)과 음(소리)을 고르세요.</div>
+          </div>
+
+          <div id="qOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div id="qFeedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div id="qFeedbackText" class="leading-relaxed"></div>
+            <button type="button" id="btnQNext"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shrink-0">
+              다음 문제 →
+            </button>
+          </div>
+        </div>
+
+        <div id="quizResultArea" class="hidden text-center py-4 space-y-5">
+          <div id="qResEmoji" class="text-5xl">🏆</div>
+          <div class="space-y-1">
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+              퀴즈 완료! <span id="qResScore" class="text-violet-600">0</span> / 10
+            </h2>
+            <p id="qResMsg" class="text-xs sm:text-sm text-slate-500"></p>
+          </div>
+          <div id="qWrongWrap" class="hidden text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2">
+            <h3 class="text-xs sm:text-sm font-bold text-rose-800">틀린 문제 복습 (오답노트에 자동 저장됨)</h3>
+            <div id="qWrongList" class="space-y-2"></div>
+          </div>
+          <button type="button" id="btnQRetry"
+            class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-xs transition">
+            🔄 다시 도전하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 (학습·언어 카테고리) -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="study"></script>
+
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    암기 진도, 오답노트, 퀴즈 최고 점수는 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'worksmart_hanja_idiom_v1';
+
+    const HANJA = [{"id": "h001", "ch": "一", "hun": "한", "eum": "일", "grade": "8", "rad": "一", "strokes": 1, "words": "一日(일일), 統一(통일)"}, {"id": "h002", "ch": "二", "hun": "두", "eum": "이", "grade": "8", "rad": "二", "strokes": 2, "words": "二月(이월), 二重(이중)"}, {"id": "h003", "ch": "三", "hun": "석", "eum": "삼", "grade": "8", "rad": "一", "strokes": 3, "words": "三月(삼월), 三角(삼각)"}, {"id": "h004", "ch": "四", "hun": "넉", "eum": "사", "grade": "8", "rad": "囗", "strokes": 5, "words": "四季(사계), 四方(사방)"}, {"id": "h005", "ch": "五", "hun": "다섯", "eum": "오", "grade": "8", "rad": "二", "strokes": 4, "words": "五月(오월), 五感(오감)"}, {"id": "h006", "ch": "六", "hun": "여섯", "eum": "륙", "grade": "8", "rad": "八", "strokes": 4, "words": "六月(유월), 六感(육감)"}, {"id": "h007", "ch": "七", "hun": "일곱", "eum": "칠", "grade": "8", "rad": "一", "strokes": 2, "words": "七月(칠월), 七夕(칠석)"}, {"id": "h008", "ch": "八", "hun": "여덟", "eum": "팔", "grade": "8", "rad": "八", "strokes": 2, "words": "八月(팔월), 八方(팔방)"}, {"id": "h009", "ch": "九", "hun": "아홉", "eum": "구", "grade": "8", "rad": "乙", "strokes": 2, "words": "九月(구월), 九九(구구)"}, {"id": "h010", "ch": "十", "hun": "열", "eum": "십", "grade": "8", "rad": "十", "strokes": 2, "words": "十月(시월), 十字(십자)"}, {"id": "h011", "ch": "日", "hun": "날", "eum": "일", "grade": "8", "rad": "日", "strokes": 4, "words": "日記(일기), 平日(평일)"}, {"id": "h012", "ch": "月", "hun": "달", "eum": "월", "grade": "8", "rad": "月", "strokes": 4, "words": "月曜(월요), 滿月(만월)"}, {"id": "h013", "ch": "火", "hun": "불", "eum": "화", "grade": "8", "rad": "火", "strokes": 4, "words": "火山(화산), 火災(화재)"}, {"id": "h014", "ch": "水", "hun": "물", "eum": "수", "grade": "8", "rad": "水", "strokes": 4, "words": "水道(수도), 海水(해수)"}, {"id": "h015", "ch": "木", "hun": "나무", "eum": "목", "grade": "8", "rad": "木", "strokes": 4, "words": "木材(목재), 樹木(수목)"}, {"id": "h016", "ch": "金", "hun": "쇠", "eum": "금", "grade": "8", "rad": "金", "strokes": 8, "words": "金屬(금속), 現金(현금)"}, {"id": "h017", "ch": "土", "hun": "흙", "eum": "토", "grade": "8", "rad": "土", "strokes": 3, "words": "土地(토지), 國土(국토)"}, {"id": "h018", "ch": "山", "hun": "뫼", "eum": "산", "grade": "8", "rad": "山", "strokes": 3, "words": "登山(등산), 山脈(산맥)"}, {"id": "h019", "ch": "川", "hun": "내", "eum": "천", "grade": "8", "rad": "巛", "strokes": 3, "words": "河川(하천), 仁川(인천)"}, {"id": "h020", "ch": "大", "hun": "큰", "eum": "대", "grade": "8", "rad": "大", "strokes": 3, "words": "大學(대학), 最大(최대)"}, {"id": "h021", "ch": "中", "hun": "가운데", "eum": "중", "grade": "8", "rad": "丨", "strokes": 4, "words": "中心(중심), 中央(중앙)"}, {"id": "h022", "ch": "小", "hun": "작을", "eum": "소", "grade": "8", "rad": "小", "strokes": 3, "words": "小學(소학), 最小(최소)"}, {"id": "h023", "ch": "人", "hun": "사람", "eum": "인", "grade": "8", "rad": "人", "strokes": 2, "words": "人間(인간), 人口(인구)"}, {"id": "h024", "ch": "父", "hun": "아비", "eum": "부", "grade": "8", "rad": "父", "strokes": 4, "words": "父母(부모), 祖父(조부)"}, {"id": "h025", "ch": "母", "hun": "어미", "eum": "모", "grade": "8", "rad": "毋", "strokes": 5, "words": "母校(모교), 父母(부모)"}, {"id": "h026", "ch": "兄", "hun": "형", "eum": "형", "grade": "8", "rad": "儿", "strokes": 5, "words": "兄弟(형제), 兄嫂(형수)"}, {"id": "h027", "ch": "弟", "hun": "아우", "eum": "제", "grade": "8", "rad": "弓", "strokes": 7, "words": "弟子(제자), 兄弟(형제)"}, {"id": "h028", "ch": "學", "hun": "배울", "eum": "학", "grade": "8", "rad": "子", "strokes": 16, "words": "學校(학교), 學習(학습)"}, {"id": "h029", "ch": "校", "hun": "학교", "eum": "교", "grade": "8", "rad": "木", "strokes": 10, "words": "校門(교문), 下校(하교)"}, {"id": "h030", "ch": "韓", "hun": "한국", "eum": "한", "grade": "8", "rad": "韋", "strokes": 17, "words": "韓國(한국), 韓服(한복)"}, {"id": "h031", "ch": "家", "hun": "집", "eum": "가", "grade": "7", "rad": "宀", "strokes": 10, "words": "家族(가족), 國家(국가)"}, {"id": "h032", "ch": "間", "hun": "사이", "eum": "간", "grade": "7", "rad": "門", "strokes": 12, "words": "時間(시간), 空間(공간)"}, {"id": "h033", "ch": "江", "hun": "강", "eum": "강", "grade": "7", "rad": "水", "strokes": 6, "words": "江山(강산), 漢江(한강)"}, {"id": "h034", "ch": "車", "hun": "수레", "eum": "차", "grade": "7", "rad": "車", "strokes": 7, "words": "電車(전차), 停車(정차)"}, {"id": "h035", "ch": "古", "hun": "예", "eum": "고", "grade": "7", "rad": "口", "strokes": 5, "words": "古代(고대), 古典(고전)"}, {"id": "h036", "ch": "工", "hun": "장인", "eum": "공", "grade": "7", "rad": "工", "strokes": 3, "words": "工場(공장), 人工(인공)"}, {"id": "h037", "ch": "空", "hun": "빌", "eum": "공", "grade": "7", "rad": "穴", "strokes": 8, "words": "空氣(공기), 空港(공항)"}, {"id": "h038", "ch": "口", "hun": "입", "eum": "구", "grade": "7", "rad": "口", "strokes": 3, "words": "入口(입구), 出口(출구)"}, {"id": "h039", "ch": "記", "hun": "기록할", "eum": "기", "grade": "7", "rad": "言", "strokes": 10, "words": "記憶(기억), 記者(기자)"}, {"id": "h040", "ch": "氣", "hun": "기운", "eum": "기", "grade": "7", "rad": "气", "strokes": 10, "words": "天氣(천기), 勇氣(용기)"}, {"id": "h041", "ch": "道", "hun": "길", "eum": "도", "grade": "7", "rad": "辵", "strokes": 13, "words": "道路(도로), 道理(도리)"}, {"id": "h042", "ch": "冬", "hun": "겨울", "eum": "동", "grade": "7", "rad": "冫", "strokes": 5, "words": "冬至(동지), 冬季(동계)"}, {"id": "h043", "ch": "春", "hun": "봄", "eum": "춘", "grade": "7", "rad": "日", "strokes": 9, "words": "春秋(춘추), 靑春(청춘)"}, {"id": "h044", "ch": "夏", "hun": "여름", "eum": "하", "grade": "7", "rad": "夊", "strokes": 10, "words": "夏季(하계), 盛夏(성하)"}, {"id": "h045", "ch": "秋", "hun": "가을", "eum": "추", "grade": "7", "rad": "禾", "strokes": 9, "words": "秋夕(추석), 秋收(추수)"}, {"id": "h046", "ch": "力", "hun": "힘", "eum": "력", "grade": "7", "rad": "力", "strokes": 2, "words": "努力(노력), 實力(실력)"}, {"id": "h047", "ch": "立", "hun": "설", "eum": "립", "grade": "7", "rad": "立", "strokes": 5, "words": "獨立(독립), 設立(설립)"}, {"id": "h048", "ch": "名", "hun": "이름", "eum": "명", "grade": "7", "rad": "口", "strokes": 6, "words": "名譽(명예), 署名(서명)"}, {"id": "h049", "ch": "命", "hun": "목숨", "eum": "명", "grade": "7", "rad": "口", "strokes": 8, "words": "生命(생명), 命令(명령)"}, {"id": "h050", "ch": "文", "hun": "글월", "eum": "문", "grade": "7", "rad": "文", "strokes": 4, "words": "文化(문화), 文書(문서)"}, {"id": "h051", "ch": "問", "hun": "물을", "eum": "문", "grade": "7", "rad": "口", "strokes": 11, "words": "問題(문제), 質問(질문)"}, {"id": "h052", "ch": "方", "hun": "모", "eum": "방", "grade": "7", "rad": "方", "strokes": 4, "words": "方法(방법), 方向(방향)"}, {"id": "h053", "ch": "百", "hun": "일백", "eum": "백", "grade": "7", "rad": "白", "strokes": 6, "words": "百年(백년), 百貨(백화)"}, {"id": "h054", "ch": "千", "hun": "일천", "eum": "천", "grade": "7", "rad": "十", "strokes": 3, "words": "千萬(천만), 千里(천리)"}, {"id": "h055", "ch": "萬", "hun": "일만", "eum": "만", "grade": "7", "rad": "艸", "strokes": 13, "words": "萬歲(만세), 萬能(만능)"}, {"id": "h056", "ch": "心", "hun": "마음", "eum": "심", "grade": "7", "rad": "心", "strokes": 4, "words": "安心(안심), 決心(결심)"}, {"id": "h057", "ch": "語", "hun": "말씀", "eum": "어", "grade": "7", "rad": "言", "strokes": 14, "words": "國語(국어), 英語(영어)"}, {"id": "h058", "ch": "正", "hun": "바를", "eum": "정", "grade": "7", "rad": "止", "strokes": 5, "words": "正解(정해), 修正(수정)"}, {"id": "h059", "ch": "天", "hun": "하늘", "eum": "천", "grade": "7", "rad": "大", "strokes": 4, "words": "天才(천재), 天氣(천기)"}, {"id": "h060", "ch": "海", "hun": "바다", "eum": "해", "grade": "7", "rad": "水", "strokes": 10, "words": "海外(해외), 東海(동해)"}, {"id": "h061", "ch": "界", "hun": "지경", "eum": "계", "grade": "6", "rad": "田", "strokes": 9, "words": "世界(세계), 限界(한계)"}, {"id": "h062", "ch": "計", "hun": "셀", "eum": "계", "grade": "6", "rad": "言", "strokes": 9, "words": "計劃(계획), 計算(계산)"}, {"id": "h063", "ch": "高", "hun": "높을", "eum": "고", "grade": "6", "rad": "高", "strokes": 10, "words": "高速(고속), 最高(최고)"}, {"id": "h064", "ch": "公", "hun": "공평할", "eum": "공", "grade": "6", "rad": "八", "strokes": 4, "words": "公園(공원), 公開(공개)"}, {"id": "h065", "ch": "共", "hun": "함께", "eum": "공", "grade": "6", "rad": "八", "strokes": 6, "words": "共同(공동), 共有(공유)"}, {"id": "h066", "ch": "果", "hun": "열매", "eum": "과", "grade": "6", "rad": "木", "strokes": 8, "words": "結果(결과), 效果(효과)"}, {"id": "h067", "ch": "科", "hun": "과목", "eum": "과", "grade": "6", "rad": "禾", "strokes": 9, "words": "科學(과학), 科目(과목)"}, {"id": "h068", "ch": "光", "hun": "빛", "eum": "광", "grade": "6", "rad": "儿", "strokes": 6, "words": "觀光(관광), 陽光(양광)"}, {"id": "h069", "ch": "廣", "hun": "넓을", "eum": "광", "grade": "6", "rad": "广", "strokes": 15, "words": "廣告(광고), 廣場(광장)"}, {"id": "h070", "ch": "急", "hun": "급할", "eum": "급", "grade": "6", "rad": "心", "strokes": 9, "words": "緊急(긴급), 急行(급행)"}, {"id": "h071", "ch": "期", "hun": "기약할", "eum": "기", "grade": "6", "rad": "月", "strokes": 12, "words": "期間(기간), 期待(기대)"}, {"id": "h072", "ch": "多", "hun": "많을", "eum": "다", "grade": "6", "rad": "夕", "strokes": 6, "words": "多數(다수), 多樣(다양)"}, {"id": "h073", "ch": "代", "hun": "대신할", "eum": "대", "grade": "6", "rad": "人", "strokes": 5, "words": "代表(대표), 時代(시대)"}, {"id": "h074", "ch": "對", "hun": "대할", "eum": "대", "grade": "6", "rad": "寸", "strokes": 14, "words": "對話(대화), 反對(반대)"}, {"id": "h075", "ch": "度", "hun": "법도", "eum": "도", "grade": "6", "rad": "广", "strokes": 9, "words": "溫度(온도), 態度(태도)"}, {"id": "h076", "ch": "動", "hun": "움직일", "eum": "동", "grade": "6", "rad": "力", "strokes": 11, "words": "運動(운동), 活動(활동)"}, {"id": "h077", "ch": "頭", "hun": "머리", "eum": "두", "grade": "6", "rad": "頁", "strokes": 16, "words": "頭腦(두뇌), 先頭(선두)"}, {"id": "h078", "ch": "等", "hun": "무리", "eum": "등", "grade": "6", "rad": "竹", "strokes": 12, "words": "等級(등급), 平等(평등)"}, {"id": "h079", "ch": "樂", "hun": "즐거울", "eum": "락", "grade": "6", "rad": "木", "strokes": 15, "words": "音樂(음악), 娛樂(오락)"}, {"id": "h080", "ch": "理", "hun": "다스릴", "eum": "리", "grade": "6", "rad": "玉", "strokes": 11, "words": "理解(이해), 論理(논리)"}, {"id": "h081", "ch": "明", "hun": "밝을", "eum": "명", "grade": "6", "rad": "日", "strokes": 8, "words": "說明(설명), 明白(명백)"}, {"id": "h082", "ch": "發", "hun": "필", "eum": "발", "grade": "6", "rad": "癶", "strokes": 12, "words": "發展(발전), 發表(발표)"}, {"id": "h083", "ch": "法", "hun": "법", "eum": "법", "grade": "6", "rad": "水", "strokes": 8, "words": "法律(법률), 方法(방법)"}, {"id": "h084", "ch": "病", "hun": "병", "eum": "병", "grade": "6", "rad": "疒", "strokes": 10, "words": "病院(병원), 疾病(질병)"}, {"id": "h085", "ch": "福", "hun": "복", "eum": "복", "grade": "6", "rad": "示", "strokes": 14, "words": "幸福(행복), 福祉(복지)"}, {"id": "h086", "ch": "思", "hun": "생각", "eum": "사", "grade": "6", "rad": "心", "strokes": 9, "words": "思考(사고), 意思(의사)"}, {"id": "h087", "ch": "社", "hun": "모일", "eum": "사", "grade": "6", "rad": "示", "strokes": 8, "words": "社會(사회), 會社(회사)"}, {"id": "h088", "ch": "新", "hun": "새", "eum": "신", "grade": "6", "rad": "斤", "strokes": 13, "words": "新聞(신문), 革新(혁신)"}, {"id": "h089", "ch": "信", "hun": "믿을", "eum": "신", "grade": "6", "rad": "人", "strokes": 9, "words": "信賴(신뢰), 自信(자신)"}, {"id": "h090", "ch": "實", "hun": "열매", "eum": "실", "grade": "6", "rad": "宀", "strokes": 14, "words": "事實(사실), 實踐(실천)"}, {"id": "h091", "ch": "價", "hun": "값", "eum": "가", "grade": "5", "rad": "人", "strokes": 15, "words": "價値(가치), 物價(물가)"}, {"id": "h092", "ch": "感", "hun": "느낄", "eum": "감", "grade": "5", "rad": "心", "strokes": 13, "words": "感謝(감사), 感情(감정)"}, {"id": "h093", "ch": "決", "hun": "결단할", "eum": "결", "grade": "5", "rad": "水", "strokes": 7, "words": "決定(결정), 解決(해결)"}, {"id": "h094", "ch": "經", "hun": "지날", "eum": "경", "grade": "5", "rad": "糸", "strokes": 13, "words": "經濟(경제), 經驗(경험)"}, {"id": "h095", "ch": "競", "hun": "다툴", "eum": "경", "grade": "5", "rad": "立", "strokes": 20, "words": "競爭(경쟁), 競技(경기)"}, {"id": "h096", "ch": "觀", "hun": "볼", "eum": "관", "grade": "5", "rad": "見", "strokes": 25, "words": "觀察(관찰), 客觀(객관)"}, {"id": "h097", "ch": "規", "hun": "법", "eum": "규", "grade": "5", "rad": "見", "strokes": 11, "words": "規則(규칙), 規模(규모)"}, {"id": "h098", "ch": "基", "hun": "터", "eum": "기", "grade": "5", "rad": "土", "strokes": 11, "words": "基本(기본), 基準(기준)"}, {"id": "h099", "ch": "論", "hun": "논할", "eum": "론", "grade": "5", "rad": "言", "strokes": 15, "words": "討論(토론), 結論(결론)"}, {"id": "h100", "ch": "能", "hun": "능할", "eum": "능", "grade": "5", "rad": "肉", "strokes": 10, "words": "能力(능력), 可能(가능)"}, {"id": "h101", "ch": "達", "hun": "통달할", "eum": "달", "grade": "5", "rad": "辵", "strokes": 13, "words": "達成(달성), 發達(발달)"}, {"id": "h102", "ch": "德", "hun": "큰", "eum": "덕", "grade": "5", "rad": "彳", "strokes": 15, "words": "道德(도덕), 美德(미덕)"}, {"id": "h103", "ch": "獨", "hun": "홀로", "eum": "독", "grade": "5", "rad": "犬", "strokes": 16, "words": "獨立(독립), 獨特(독특)"}, {"id": "h104", "ch": "滿", "hun": "찰", "eum": "만", "grade": "5", "rad": "水", "strokes": 14, "words": "滿足(만족), 充滿(충만)"}, {"id": "h105", "ch": "務", "hun": "힘쓸", "eum": "무", "grade": "5", "rad": "力", "strokes": 11, "words": "業務(업무), 義務(의무)"}, {"id": "h106", "ch": "變", "hun": "변할", "eum": "변", "grade": "5", "rad": "言", "strokes": 23, "words": "變化(변화), 變更(변경)"}, {"id": "h107", "ch": "保", "hun": "지킬", "eum": "보", "grade": "5", "rad": "人", "strokes": 9, "words": "保護(보호), 保險(보험)"}, {"id": "h108", "ch": "備", "hun": "갖출", "eum": "비", "grade": "5", "rad": "人", "strokes": 12, "words": "準備(준비), 設備(설비)"}, {"id": "h109", "ch": "選", "hun": "가릴", "eum": "선", "grade": "5", "rad": "辵", "strokes": 16, "words": "選擇(선택), 選擧(선거)"}, {"id": "h110", "ch": "成", "hun": "이룰", "eum": "성", "grade": "5", "rad": "戈", "strokes": 7, "words": "成功(성공), 成長(성장)"}, {"id": "h111", "ch": "誠", "hun": "정성", "eum": "성", "grade": "5", "rad": "言", "strokes": 13, "words": "誠實(성실), 眞誠(진성)"}, {"id": "h112", "ch": "義", "hun": "옳을", "eum": "의", "grade": "5", "rad": "羊", "strokes": 13, "words": "正義(정의), 意味(의미)"}, {"id": "h113", "ch": "益", "hun": "더할", "eum": "익", "grade": "5", "rad": "皿", "strokes": 10, "words": "利益(이익), 有益(유익)"}, {"id": "h114", "ch": "資", "hun": "재물", "eum": "자", "grade": "5", "rad": "貝", "strokes": 13, "words": "資料(자료), 資産(자산)"}, {"id": "h115", "ch": "財", "hun": "재물", "eum": "재", "grade": "5", "rad": "貝", "strokes": 10, "words": "財産(재산), 財政(재정)"}, {"id": "h116", "ch": "專", "hun": "오로지", "eum": "전", "grade": "5", "rad": "寸", "strokes": 11, "words": "專門(전문), 專攻(전공)"}, {"id": "h117", "ch": "節", "hun": "마디", "eum": "절", "grade": "5", "rad": "竹", "strokes": 15, "words": "節約(절약), 季節(계절)"}, {"id": "h118", "ch": "創", "hun": "비롯할", "eum": "창", "grade": "5", "rad": "刀", "strokes": 12, "words": "創意(창의), 創業(창업)"}, {"id": "h119", "ch": "責", "hun": "꾸짖을", "eum": "책", "grade": "5", "rad": "貝", "strokes": 11, "words": "責任(책임), 責務(책무)"}, {"id": "h120", "ch": "協", "hun": "화합할", "eum": "협", "grade": "5", "rad": "十", "strokes": 8, "words": "協力(협력), 協業(협업)"}];
+    const IDIOMS = [{"id": "i01", "hanja": "苦盡甘來", "read": "고진감래", "cat": "effort", "parts": "苦 쓸 고 · 盡 다할 진 · 甘 달 감 · 來 올 래", "mean": "고생 끝에 낙이 온다.", "ex": "긴 준비 끝에 합격하며 고진감래의 보람을 느꼈다."}, {"id": "i02", "hanja": "七顚八起", "read": "칠전팔기", "cat": "effort", "parts": "七 일곱 칠 · 顚 넘어질 전 · 八 여덟 팔 · 起 일어날 기", "mean": "일곱 번 넘어져도 여덟 번 일어남. 실패에도 굴하지 않고 계속 도전함.", "ex": "여러 번의 실패를 딛고 칠전팔기의 정신으로 창업에 성공했다."}, {"id": "i03", "hanja": "大器晩成", "read": "대기만성", "cat": "effort", "parts": "大 큰 대 · 器 그릇 기 · 晩 늦을 만 · 成 이룰 성", "mean": "큰 그릇은 늦게 이루어짐. 크게 될 사람은 오랜 수련 끝에 성공함.", "ex": "조급해하지 말고 대기만성의 마음으로 실력을 쌓아 가자."}, {"id": "i04", "hanja": "臥薪嘗膽", "read": "와신상담", "cat": "effort", "parts": "臥 누울 와 · 薪 섶 신 · 嘗 맛볼 상 · 膽 쓸개 담", "mean": "목표를 이루기 위해 온갖 어려움과 고통을 참고 견딤.", "ex": "팀은 지난 패배를 잊지 않고 와신상담하여 우승을 차지했다."}, {"id": "i05", "hanja": "晝耕夜讀", "read": "주경야독", "cat": "effort", "parts": "晝 낮 주 · 耕 밭갈 경 · 夜 밤 야 · 讀 읽을 독", "mean": "낮에는 일하고 밤에는 공부함. 바쁜 가운데 틈을 내어 꾸준히 배움.", "ex": "직장을 다니며 주경야독으로 자격증을 취득했다."}, {"id": "i06", "hanja": "初志一貫", "read": "초지일관", "cat": "effort", "parts": "初 처음 초 · 志 뜻 지 · 一 한 일 · 貫 꿸 관", "mean": "처음에 세운 뜻을 끝까지 밀고 나감.", "ex": "흔들리지 않고 초지일관으로 프로젝트를 완수했다."}, {"id": "i07", "hanja": "百折不屈", "read": "백절불굴", "cat": "effort", "parts": "百 일백 백 · 折 꺾일 절 · 不 아닐 불 · 屈 굽힐 굴", "mean": "백 번 꺾여도 굴하지 않음. 어떤 시련에도 굽히지 않는 강한 의지.", "ex": "백절불굴의 의지로 난관을 돌파했다."}, {"id": "i08", "hanja": "日就月將", "read": "일취월장", "cat": "effort", "parts": "日 날 일 · 就 이룰 취 · 月 달 월 · 將 나아갈 장", "mean": "날로 달로 끊임없이 성장하고 발전함.", "ex": "매일 꾸준히 연습하더니 실력이 일취월장했다."}, {"id": "i09", "hanja": "水滴穿石", "read": "수적천석", "cat": "effort", "parts": "水 물 수 · 滴 물방울 적 · 穿 뚫을 천 · 石 돌 석", "mean": "작은 물방울이 바위를 뚫듯, 작은 노력도 꾸준히 쌓이면 큰 일을 이름.", "ex": "매일 10분 학습이 수적천석처럼 큰 변화를 만든다."}, {"id": "i10", "hanja": "有志竟成", "read": "유지경성", "cat": "effort", "parts": "有 있을 유 · 志 뜻 지 · 竟 마침내 경 · 成 이룰 성", "mean": "이루고자 하는 확고한 뜻이 있으면 마침내 반드시 이루어짐.", "ex": "유지경성을 믿고 끝까지 도전해 보기로 했다."}, {"id": "i11", "hanja": "事必歸正", "read": "사필귀정", "cat": "effort", "parts": "事 일 사 · 必 반드시 필 · 歸 돌아갈 귀 · 正 바를 정", "mean": "모든 일은 결국 반드시 바른 이치대로 돌아감.", "ex": "잠시 억울하더라도 사필귀정이니 원칙대로 대응하자."}, {"id": "i12", "hanja": "愚公移山", "read": "우공이산", "cat": "effort", "parts": "愚 어리석을 우 · 公 공 공 · 移 옮길 이 · 山 뫼 산", "mean": "남들이 보기에 어리석어 보여도 꾸준히 밀고 나가면 큰일을 해냄.", "ex": "우공이산의 자세로 레거시 시스템을 하나씩 개선했다."}, {"id": "i13", "hanja": "刮目相對", "read": "괄목상대", "cat": "effort", "parts": "刮 긁을 괄 · 目 눈 목 · 相 서로 상 · 對 대할 대", "mean": "눈을 비비고 다시 볼 만큼 상대의 실력이 크게 발전함.", "ex": "1년 만에 다시 만난 동료는 괄목상대할 만큼 성장해 있었다."}, {"id": "i14", "hanja": "靑出於藍", "read": "청출어람", "cat": "effort", "parts": "靑 푸를 청 · 出 날 출 · 於 어조사 어 · 藍 쪽 람", "mean": "제자나 후배가 스승이나 선배보다 더 뛰어난 실력을 갖춤.", "ex": "후배가 나보다 더 훌륭한 설계를 내놓으니 청출어람이다."}, {"id": "i15", "hanja": "捲土重來", "read": "권토중래", "cat": "effort", "parts": "捲 말 권 · 土 흙 토 · 重 거듭 중 · 來 올 래", "mean": "한 번 실패에 굴하지 않고 힘을 길러 다시 도전함.", "ex": "이번 탈락을 교훈 삼아 내년에 권토중래를 노리자."}, {"id": "i16", "hanja": "易地思之", "read": "역지사지", "cat": "relation", "parts": "易 바꿀 역 · 地 땅 지 · 思 생각 사 · 之 갈 지", "mean": "상대방의 처지가 되어 생각해 봄.", "ex": "협업 중 갈등이 생길 때는 먼저 역지사지의 태도가 필요하다."}, {"id": "i17", "hanja": "同苦同樂", "read": "동고동락", "cat": "relation", "parts": "同 한가지 동 · 苦 괴로울 고 · 同 한가지 동 · 樂 즐거울 락", "mean": "괴로움과 즐거움을 함께 나눔.", "ex": "10년 넘게 동고동락한 팀원들과 성과를 축하했다."}, {"id": "i18", "hanja": "以心傳心", "read": "이심전심", "cat": "relation", "parts": "以 써 이 · 心 마음 심 · 傳 전할 전 · 心 마음 심", "mean": "말로 표현하지 않아도 마음과 마음이 서로 통함.", "ex": "오래 호흡을 맞춘 덕분에 눈빛만 봐도 이심전심이다."}, {"id": "i19", "hanja": "竹馬故友", "read": "죽마고우", "cat": "relation", "parts": "竹 대 죽 · 馬 말 마 · 故 옛 고 · 友 벗 우", "mean": "어릴 때부터 함께 어울려 자란 매우 친한 친구.", "ex": "주말에 초등학교 때부터 이어온 죽마고우를 만났다."}, {"id": "i20", "hanja": "殺身成仁", "read": "살신성인", "cat": "relation", "parts": "殺 죽일 살 · 身 몸 신 · 成 이룰 성 · 仁 어질 인", "mean": "자신의 몸을 희생하여 옳은 도리를 이룸.", "ex": "위험을 무릅쓰고 타인을 구한 살신성인의 정신이 빛났다."}, {"id": "i21", "hanja": "結草報恩", "read": "결초보은", "cat": "relation", "parts": "結 맺을 결 · 草 풀 초 · 報 갚을 보 · 恩 은혜 은", "mean": "죽은 뒤에도 잊지 않고 입은 은혜를 반드시 갚음.", "ex": "어려울 때 도와주신 은혜는 결초보은의 마음으로 간직하겠다."}, {"id": "i22", "hanja": "同病相憐", "read": "동병상련", "cat": "relation", "parts": "同 한가지 동 · 病 병 병 · 相 서로 상 · 憐 불쌍히 여길 련", "mean": "같은 처지나 어려움을 겪는 사람끼리 서로 공감하고 위로함.", "ex": "야근하는 옆 팀 담당자와 동병상련을 느꼈다."}, {"id": "i23", "hanja": "吳越同舟", "read": "오월동주", "cat": "relation", "parts": "吳 오나라 오 · 越 월나라 월 · 同 한가지 동 · 舟 배 주", "mean": "서로 사이가 좋지 않은 이들도 공동의 목적이나 위기 앞에서는 협력함.", "ex": "경쟁하던 두 부서가 이번 위기 해결을 위해 오월동주했다."}, {"id": "i24", "hanja": "換骨奪胎", "read": "환골탈태", "cat": "relation", "parts": "換 바꿀 환 · 骨 뼈 골 · 奪 빼앗을 탈 · 胎 아이밸 태", "mean": "몸과 마음을 완전히 새롭게 바꾸어 몰라보게 달라짐.", "ex": "대규모 개편을 거쳐 서비스가 환골탈태했다."}, {"id": "i25", "hanja": "和氣靄靄", "read": "화기애애", "cat": "relation", "parts": "和 화할 화 · 氣 기운 기 · 靄 아지랑이 애 · 靄 아지랑이 애", "mean": "여러 사람이 모여 부드럽고 정다운 분위기가 넘침.", "ex": "이번 워크숍은 시종일관 화기애애한 분위기로 진행됐다."}, {"id": "i26", "hanja": "甘言利說", "read": "감언이설", "cat": "relation", "parts": "甘 달 감 · 言 말씀 언 · 利 이로울 리 · 說 말씀 설", "mean": "귀가 솔깃하도록 달콤하고 이로운 말로 남을 꾀는 것.", "ex": "투자 제안이 너무 좋을 때는 감언이설이 아닌지 검증해야 한다."}, {"id": "i27", "hanja": "表裏不同", "read": "표리부동", "cat": "relation", "parts": "表 겉 표 · 裏 속 리 · 不 아닐 부 · 同 같을 동", "mean": "겉으로 드러나는 언행과 속마음이 서로 다름.", "ex": "표리부동한 태도는 조직 내 신뢰를 빠르게 무너뜨린다."}, {"id": "i28", "hanja": "信賞必罰", "read": "신상필벌", "cat": "relation", "parts": "信 믿을 신 · 賞 상줄 상 · 必 반드시 필 · 罰 벌할 벌", "mean": "공이 있으면 반드시 상을 주고, 잘못이 있으면 반드시 벌을 줌.", "ex": "공정한 신상필벌 원칙이 세워져야 팀 기강이 선다."}, {"id": "i29", "hanja": "肝膽相照", "read": "간담상조", "cat": "relation", "parts": "肝 간 간 · 膽 쓸개 담 · 相 서로 상 · 照 비출 조", "mean": "서로 속마음을 터놓고 진심으로 사귐.", "ex": "두 대표는 오랜 파트너로서 간담상조하는 사이다."}, {"id": "i30", "hanja": "他山之石", "read": "타산지석", "cat": "relation", "parts": "他 다를 타 · 山 뫼 산 · 之 갈 지 · 石 돌 석", "mean": "다른 사람의 잘못이나 사례를 거울삼아 자신을 수양하고 개선함.", "ex": "경쟁사의 장애 사례를 타산지석으로 삼아 점검 체계를 보강했다."}, {"id": "i31", "hanja": "溫故知新", "read": "온고지신", "cat": "wisdom", "parts": "溫 익힐 온 · 故 옛 고 · 知 알 지 · 新 새 신", "mean": "옛것을 익히고 그것을 바탕으로 새로운 지식이나 도리를 깨달음.", "ex": "기존 업무 프로세스를 분석해 온고지신의 지혜로 새 시스템을 설계했다."}, {"id": "i32", "hanja": "有備無患", "read": "유비무환", "cat": "wisdom", "parts": "有 있을 유 · 備 갖출 비 · 無 없을 무 · 患 근심 환", "mean": "미리 준비가 철저하면 뒤에 근심할 일이 없음.", "ex": "정기 백업과 모의 훈련이야말로 IT 운영의 유비무환이다."}, {"id": "i33", "hanja": "一石二鳥", "read": "일석이조", "cat": "wisdom", "parts": "一 한 일 · 石 돌 석 · 二 두 이 · 鳥 새 조", "mean": "돌 하나를 던져 새 두 마리를 잡듯, 한 가지 일로 두 가지 이익을 얻음.", "ex": "출퇴근길에 오디오북을 들으면 운동과 공부 일석이조다."}, {"id": "i34", "hanja": "實事求是", "read": "실사구시", "cat": "wisdom", "parts": "實 열매 실 · 事 일 사 · 求 구할 구 · 是 옳을 시", "mean": "사실에 토대를 두어 객관적이고 실질적인 해답을 찾음.", "ex": "형식적인 보고보다 데이터에 기반한 실사구시가 중요하다."}, {"id": "i35", "hanja": "過猶不及", "read": "과유불급", "cat": "wisdom", "parts": "過 지날 과 · 猶 같을 유 · 不 아닐 불 · 及 미칠 급", "mean": "정도가 지나친 것은 오히려 모자란 것과 같음.", "ex": "기능을 너무 많이 넣으면 복잡해지니 과유불급을 경계해야 한다."}, {"id": "i36", "hanja": "塞翁之馬", "read": "새옹지마", "cat": "wisdom", "parts": "塞 변방 새 · 翁 늙은이 옹 · 之 갈 지 · 馬 말 마", "mean": "인생의 길흉화복은 변화가 많아 당장의 좋고 나쁨을 단정할 수 없음.", "ex": "당장 아쉬운 결과도 새옹지마처럼 더 좋은 기회로 이어질 수 있다."}, {"id": "i37", "hanja": "自業自得", "read": "자업자득", "cat": "wisdom", "parts": "自 스스로 자 · 業 일 업 · 自 스스로 자 · 得 얻을 득", "mean": "자기가 저지른 일의 결과를 자기 자신이 그대로 돌려받음.", "ex": "약속을 계속 어겨 신뢰를 잃었으니 자업자득이다."}, {"id": "i38", "hanja": "因果應報", "read": "인과응보", "cat": "wisdom", "parts": "因 원인 인 · 果 열매 과 · 應 응할 응 · 報 갚을 보", "mean": "원인에 따라 그에 합당한 결과가 반드시 따름.", "ex": "철저한 준비가 좋은 성과로 이어진 인과응보다."}, {"id": "i39", "hanja": "見物生心", "read": "견물생심", "cat": "wisdom", "parts": "見 볼 견 · 物 물건 물 · 生 날 생 · 心 마음 심", "mean": "눈앞에 물건을 보면 그것을 가지고 싶은 욕심이 생김.", "ex": "매장에서 실물을 직접 보니 견물생심으로 구매하게 됐다."}, {"id": "i40", "hanja": "燈下不明", "read": "등하불명", "cat": "wisdom", "parts": "燈 등잔 등 · 下 아래 하 · 不 아닐 불 · 明 밝을 명", "mean": "등잔 밑이 어둡듯, 가까이 있는 일을 오히려 잘 알아보지 못함.", "ex": "오류 원인이 먼 곳이 아니라 설정 파일 첫 줄에 있었으니 등하불명이다."}, {"id": "i41", "hanja": "漁父之利", "read": "어부지리", "cat": "wisdom", "parts": "漁 고기잡을 어 · 父 아비 부 · 之 갈 지 · 利 이로울 리", "mean": "둘이 다투는 사이에 제삼자가 힘들이지 않고 이익을 가로챔.", "ex": "양대 경쟁사가 가격 전쟁을 벌이는 사이 신생 업체가 어부지리를 얻었다."}, {"id": "i42", "hanja": "朝三暮四", "read": "조삼모사", "cat": "wisdom", "parts": "朝 아침 조 · 三 석 삼 · 暮 저물 모 · 四 넉 사", "mean": "눈앞의 작은 차이에만 현혹되어 본질이 같음을 알지 못함.", "ex": "할인율만 바꾸고 정가를 올리는 것은 조삼모사식 마케팅이다."}, {"id": "i43", "hanja": "小貪大失", "read": "소탐대실", "cat": "wisdom", "parts": "小 작을 소 · 貪 탐낼 탐 · 大 큰 대 · 失 잃을 실", "mean": "작은 이익을 탐내다가 오히려 큰 것을 잃게 됨.", "ex": "보안 비용을 아끼려다 대형 사고가 나면 소탐대실이다."}, {"id": "i44", "hanja": "桑田碧海", "read": "상전벽해", "cat": "wisdom", "parts": "桑 뽕나무 상 · 田 밭 전 · 碧 푸를 벽 · 海 바다 해", "mean": "뽕나무밭이 푸른 바다로 변하듯, 세상이 몰라보게 크게 변함.", "ex": "10년 전과 비교하면 AI 기술의 발전 속도는 상전벽해 수준이다."}, {"id": "i45", "hanja": "先見之明", "read": "선견지명", "cat": "wisdom", "parts": "先 먼저 선 · 見 볼 견 · 之 갈 지 · 明 밝을 명", "mean": "앞일을 미리 내다보는 뛰어난 안목.", "ex": "클라우드 전환을 일찍 준비한 팀장의 선견지명이 빛을 발했다."}, {"id": "i46", "hanja": "錦上添花", "read": "금상첨화", "cat": "situation", "parts": "錦 비단 금 · 上 위 상 · 添 더할 첨 · 花 꽃 화", "mean": "비단 위에 꽃을 더하듯, 좋은 일에 또 좋은 일이 겹침.", "ex": "매출 신기록에 우수 기업 수상까지 겹쳐 금상첨화다."}, {"id": "i47", "hanja": "雪上加霜", "read": "설상가상", "cat": "situation", "parts": "雪 눈 설 · 上 위 상 · 加 더할 가 · 霜 서리 상", "mean": "눈 위에 서리가 덮이듯, 어려운 일에 또 나쁜 일이 겹침.", "ex": "서버 장애에 담당자 부재까지 겹쳐 설상가상이었다."}, {"id": "i48", "hanja": "進退兩難", "read": "진퇴양난", "cat": "situation", "parts": "進 나아갈 진 · 退 물러날 퇴 · 兩 두 량 · 難 어려울 난", "mean": "앞으로 나아갈 수도 뒤로 물러설 수도 없는 곤란한 상황.", "ex": "일정도 빠듯하고 예산도 부족해 진퇴양난에 빠졌다."}, {"id": "i49", "hanja": "四面楚歌", "read": "사면초가", "cat": "situation", "parts": "四 넉 사 · 面 낯 면 · 楚 초나라 초 · 歌 노래 가", "mean": "사방이 적에게 둘러싸여 도움을 청할 곳 없는 고립된 처지.", "ex": "내외부 반대가 동시에 쏟아지며 사면초가에 놓였다."}, {"id": "i50", "hanja": "東問西答", "read": "동문서답", "cat": "situation", "parts": "東 동녘 동 · 問 물을 문 · 西 서녘 서 · 答 대답할 답", "mean": "묻는 말과는 전혀 엉뚱한 대답을 함.", "ex": "원인을 물었는데 일정만 이야기하니 동문서답이었다."}, {"id": "i51", "hanja": "有名無實", "read": "유명무실", "cat": "situation", "parts": "有 있을 유 · 名 이름 명 · 無 없을 무 · 實 열매 실", "mean": "이름만 그럴듯하고 실속이나 실제 내용은 없음.", "ex": "규정이 유명무실해지지 않도록 정기 점검을 도입했다."}, {"id": "i52", "hanja": "畫龍點睛", "read": "화룡점정", "cat": "situation", "parts": "畫 그림 화 · 龍 용 룡 · 點 점 점 · 睛 눈동자 정", "mean": "가장 핵심적인 마지막 부분을 완성하여 전체를 빛나게 함.", "ex": "마지막 요약 대시보드가 이번 보고서의 화룡점정이었다."}, {"id": "i53", "hanja": "烏飛梨落", "read": "오비이락", "cat": "situation", "parts": "烏 까마귀 오 · 飛 날 비 · 梨 배나무 리 · 落 떨어질 락", "mean": "까마귀 날자 배 떨어지듯, 우연한 일치가 겹쳐 오해를 받음.", "ex": "공교롭게 내가 퇴근하자마자 알람이 울려 오비이락이 됐다."}, {"id": "i54", "hanja": "危機一髮", "read": "위기일발", "cat": "situation", "parts": "危 위태할 위 · 機 틀 기 · 一 한 일 · 髮 터럭 발", "mean": "머리카락 한 올 차이의 매우 아슬아슬한 위기 순간.", "ex": "마감 1분 전 파일을 복구해 위기일발의 상황을 넘겼다."}, {"id": "i55", "hanja": "漸入佳境", "read": "점입가경", "cat": "situation", "parts": "漸 점점 점 · 入 들 입 · 佳 아름다울 가 · 境 지경 경", "mean": "갈수록 상황이 더욱 흥미롭거나(또는 더욱 심각하게) 깊어짐.", "ex": "이야기가 중반으로 넘어가며 전개가 점입가경이다."}, {"id": "i56", "hanja": "大同小異", "read": "대동소이", "cat": "situation", "parts": "大 큰 대 · 同 한가지 동 · 小 작을 소 · 異 다를 이", "mean": "큰 차이는 없고 아주 작은 부분만 서로 다름.", "ex": "두 견적서의 조건은 세부 항목만 다를 뿐 대동소이하다."}, {"id": "i57", "hanja": "九死一生", "read": "구사일생", "cat": "situation", "parts": "九 아홉 구 · 死 죽을 사 · 一 한 일 · 生 날 생", "mean": "죽을 고비를 여러 번 넘기고 겨우 살아남.", "ex": "백업 서버가 작동해 데이터 유실 위기에서 구사일생했다."}, {"id": "i58", "hanja": "一瀉千里", "read": "일사천리", "cat": "situation", "parts": "一 한 일 · 瀉 쏟을 사 · 千 일천 천 · 里 마을 리", "mean": "일이 거침없이 매우 빠르고 순조롭게 진행됨.", "ex": "의사결정이 끝나자 실행 단계가 일사천리로 진행됐다."}, {"id": "i59", "hanja": "朝令暮改", "read": "조령모개", "cat": "situation", "parts": "朝 아침 조 · 令 명령 령 · 暮 저물 모 · 改 고칠 개", "mean": "아침에 내린 지시를 저녁에 바꿀 만큼 방침이 자주 바뀜.", "ex": "조령모개식 일정 변경은 팀 피로도를 높인다."}, {"id": "i60", "hanja": "百發百中", "read": "백발백중", "cat": "situation", "parts": "百 일백 백 · 發 쏠 발 · 百 일백 백 · 中 맞힐 중", "mean": "쏘는 족족 다 맞듯, 예측이나 계획이 한 번도 어긋나지 않음.", "ex": "경험이 풍부한 분석가의 수요 예측은 거의 백발백중이다."}];
+
+    const HANJA_GRADES = [
+      { id: 'all', label: '전체' },
+      { id: '8', label: '8급' },
+      { id: '7', label: '7급' },
+      { id: '6', label: '6급' },
+      { id: '5', label: '5급' },
+      { id: 'wrong', label: '📌 오답노트' },
+      { id: 'done', label: '✅ 암기 완료' },
+    ];
+
+    const IDIOM_CATS = [
+      { id: 'all', label: '전체' },
+      { id: 'effort', label: '노력 · 성공' },
+      { id: 'relation', label: '인간관계 · 처세' },
+      { id: 'wisdom', label: '지혜 · 교훈' },
+      { id: 'situation', label: '상황 · 비유' },
+      { id: 'wrong', label: '📌 오답노트' },
+      { id: 'done', label: '✅ 마스터' },
+    ];
+    const IDIOM_CAT_MAP = Object.fromEntries(IDIOM_CATS.map(c => [c.id, c.label]));
+
+    const state = {
+      mainTab: 'hanja',
+      hanjaGrade: 'all',
+      hanjaQuery: '',
+      hideHanja: false,
+      idiomCat: 'all',
+      idiomQuery: '',
+      done: new Set(),
+      wrong: new Set(),
+      bestQuiz: 0,
+      flash: { scope: '8', deck: [], idx: 0, flipped: false },
+      quiz: { mode: 'hanja', grade: 'all', questions: [], idx: 0, score: 0, answered: false, wrongs: [] },
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.done)) state.done = new Set(d.done);
+        if (Array.isArray(d.wrong)) state.wrong = new Set(d.wrong);
+        if (typeof d.bestQuiz === 'number') state.bestQuiz = d.bestQuiz;
+      } catch (e) {}
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          done: Array.from(state.done),
+          wrong: Array.from(state.wrong),
+          bestQuiz: state.bestQuiz,
+        }));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function updateStats() {
+      const hDone = HANJA.filter(h => state.done.has(h.id)).length;
+      const iDone = IDIOMS.filter(i => state.done.has(i.id)).length;
+      document.getElementById('statHanjaDone').textContent = hDone;
+      document.getElementById('statIdiomDone').textContent = iDone;
+      document.getElementById('statWrongTotal').textContent = state.wrong.size;
+      document.getElementById('statBestQuiz').textContent = state.bestQuiz;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // =========================================================
+    // 1. 급수별 한자장
+    // =========================================================
+    function getHanjaPool(grade) {
+      if (grade === 'all') return HANJA;
+      if (grade === 'wrong') return HANJA.filter(h => state.wrong.has(h.id));
+      if (grade === 'done') return HANJA.filter(h => state.done.has(h.id));
+      return HANJA.filter(h => h.grade === grade);
+    }
+
+    function renderHanjaTabs() {
+      const wrap = document.getElementById('hanjaGradeTabs');
+      wrap.innerHTML = HANJA_GRADES.map(g => {
+        const cnt = getHanjaPool(g.id).length;
+        const active = state.hanjaGrade === g.id;
+        return `
+          <button type="button" data-hg="${g.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${
+              active ? 'bg-violet-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            <span>${g.label}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}">${cnt}</span>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-hg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.hanjaGrade = btn.getAttribute('data-hg');
+          renderHanjaTabs();
+          renderHanjaGrid();
+        });
+      });
+    }
+
+    function renderHanjaGrid() {
+      const q = state.hanjaQuery.trim().toLowerCase();
+      const list = getHanjaPool(state.hanjaGrade).filter(h => {
+        if (!q) return true;
+        return `${h.ch} ${h.hun} ${h.eum} ${h.grade}급 ${h.rad} ${h.words}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('hanjaCount').textContent = list.length;
+      const grid = document.getElementById('hanjaGrid');
+      const empty = document.getElementById('hanjaEmpty');
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(h => {
+        const isDone = state.done.has(h.id);
+        const isWrong = state.wrong.has(h.id);
+        return `
+          <article class="card-hover bg-white rounded-2xl border ${isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} p-4 flex flex-col justify-between gap-2.5 text-center">
+            <div class="flex items-center justify-between gap-1">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-50 text-violet-700">${h.grade}급</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-hw="${h.id}" title="오답노트"
+                  class="px-1.5 py-0.5 rounded-md text-[10px] font-bold transition ${isWrong ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-400 hover:text-rose-600'}">📌</button>
+                <button type="button" data-hd="${h.id}" title="암기 완료"
+                  class="px-1.5 py-0.5 rounded-md text-[10px] font-bold transition ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400 hover:text-emerald-600'}">✓</button>
+              </div>
+            </div>
+
+            <div class="hanja-font text-5xl font-black text-slate-900 py-1">${h.ch}</div>
+
+            <div class="${state.hideHanja ? 'blur-xs hover:blur-none transition cursor-pointer select-none' : ''}">
+              <div class="text-sm font-black text-violet-700">${h.hun} <span class="text-slate-900">${h.eum}</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">부수 ${h.rad} · ${h.strokes}획</div>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-1.5 text-[11px] text-slate-600 leading-snug ${state.hideHanja ? 'blur-xs hover:blur-none transition' : ''}">
+              ${h.words}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-hd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-hd');
+          if (state.done.has(id)) state.done.delete(id);
+          else { state.done.add(id); state.wrong.delete(id); }
+          saveStorage();
+          renderHanjaTabs();
+          renderHanjaGrid();
+          populateFlashScopes();
+        });
+      });
+      grid.querySelectorAll('[data-hw]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-hw');
+          if (state.wrong.has(id)) { state.wrong.delete(id); showToast('오답노트에서 해제했습니다.'); }
+          else { state.wrong.add(id); showToast('오답노트에 추가했습니다.'); }
+          saveStorage();
+          renderHanjaTabs();
+          renderHanjaGrid();
+          populateFlashScopes();
+        });
+      });
+    }
+
+    // =========================================================
+    // 2. 사자성어 사전
+    // =========================================================
+    function getIdiomPool(cat) {
+      if (cat === 'all') return IDIOMS;
+      if (cat === 'wrong') return IDIOMS.filter(i => state.wrong.has(i.id));
+      if (cat === 'done') return IDIOMS.filter(i => state.done.has(i.id));
+      return IDIOMS.filter(i => i.cat === cat);
+    }
+
+    function renderIdiomTabs() {
+      const wrap = document.getElementById('idiomCatTabs');
+      wrap.innerHTML = IDIOM_CATS.map(c => {
+        const cnt = getIdiomPool(c.id).length;
+        const active = state.idiomCat === c.id;
+        return `
+          <button type="button" data-ic="${c.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${
+              active ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            <span>${c.label}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}">${cnt}</span>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-ic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.idiomCat = btn.getAttribute('data-ic');
+          renderIdiomTabs();
+          renderIdiomGrid();
+        });
+      });
+    }
+
+    function renderIdiomGrid() {
+      const q = state.idiomQuery.trim().toLowerCase();
+      const list = getIdiomPool(state.idiomCat).filter(it => {
+        if (!q) return true;
+        return `${it.hanja} ${it.read} ${it.parts} ${it.mean} ${it.ex} ${IDIOM_CAT_MAP[it.cat]}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('idiomCount').textContent = list.length;
+      const grid = document.getElementById('idiomGrid');
+      const empty = document.getElementById('idiomEmpty');
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(it => {
+        const isDone = state.done.has(it.id);
+        const isWrong = state.wrong.has(it.id);
+        return `
+          <article class="card-hover bg-white rounded-2xl border ${isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">${IDIOM_CAT_MAP[it.cat]}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-iw="${it.id}" title="오답노트"
+                  class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${isWrong ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-400 hover:text-rose-600'}">📌</button>
+                <button type="button" data-id="${it.id}" title="마스터"
+                  class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400 hover:text-emerald-600'}">✓</button>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <div class="hanja-font text-2xl sm:text-3xl font-black text-slate-900 tracking-wider">${it.hanja}</div>
+              <div class="text-sm sm:text-base font-extrabold text-indigo-700">${it.read}</div>
+            </div>
+            <div class="text-[11px] text-slate-500">${it.parts}</div>
+            <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">${it.mean}</p>
+            <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 text-xs text-slate-600">
+              <strong class="text-slate-700">예문:</strong> ${it.ex}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          if (state.done.has(id)) state.done.delete(id);
+          else { state.done.add(id); state.wrong.delete(id); }
+          saveStorage();
+          renderIdiomTabs();
+          renderIdiomGrid();
+          populateFlashScopes();
+        });
+      });
+      grid.querySelectorAll('[data-iw]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-iw');
+          if (state.wrong.has(id)) { state.wrong.delete(id); showToast('오답노트에서 해제했습니다.'); }
+          else { state.wrong.add(id); showToast('오답노트에 추가했습니다.'); }
+          saveStorage();
+          renderIdiomTabs();
+          renderIdiomGrid();
+          populateFlashScopes();
+        });
+      });
+    }
+
+    // =========================================================
+    // 3. 플래시카드 학습
+    // =========================================================
+    function getFlashDeck(scope) {
+      if (scope === 'all_hanja') return HANJA.map(h => ({ kind: 'hanja', item: h }));
+      if (['8', '7', '6', '5'].includes(scope)) return HANJA.filter(h => h.grade === scope).map(h => ({ kind: 'hanja', item: h }));
+      if (scope === 'idiom') return IDIOMS.map(i => ({ kind: 'idiom', item: i }));
+      if (scope === 'wrong') {
+        const hw = HANJA.filter(h => state.wrong.has(h.id)).map(h => ({ kind: 'hanja', item: h }));
+        const iw = IDIOMS.filter(i => state.wrong.has(i.id)).map(i => ({ kind: 'idiom', item: i }));
+        return [...hw, ...iw];
+      }
+      return [];
+    }
+
+    function populateFlashScopes() {
+      const sel = document.getElementById('flashScope');
+      const prev = sel.value || '8';
+      const opts = [
+        { v: '8', l: `8급 한자 (${HANJA.filter(h => h.grade === '8').length})` },
+        { v: '7', l: `7급 한자 (${HANJA.filter(h => h.grade === '7').length})` },
+        { v: '6', l: `6급 한자 (${HANJA.filter(h => h.grade === '6').length})` },
+        { v: '5', l: `5급 한자 (${HANJA.filter(h => h.grade === '5').length})` },
+        { v: 'all_hanja', l: `전체 한자 (${HANJA.length})` },
+        { v: 'idiom', l: `사자성어 (${IDIOMS.length})` },
+        { v: 'wrong', l: `📌 오답노트 (${state.wrong.size})` },
+      ];
+      sel.innerHTML = opts.map(o => `<option value="${o.v}">${o.l}</option>`).join('');
+      sel.value = prev;
+    }
+
+    function initFlash(scope, doShuffle) {
+      state.flash.scope = scope || state.flash.scope;
+      const deck = getFlashDeck(state.flash.scope);
+      state.flash.deck = doShuffle ? shuffle(deck) : deck;
+      state.flash.idx = 0;
+      state.flash.flipped = false;
+      renderFlashCard();
+    }
+
+    function renderFlashCard() {
+      const deck = state.flash.deck;
+      const empty = document.getElementById('flashEmpty');
+      const stage = document.getElementById('flashStage');
+      if (!deck.length) {
+        empty.classList.remove('hidden');
+        stage.classList.add('hidden');
+        document.getElementById('flashCounter').textContent = '0 / 0';
+        return;
+      }
+      empty.classList.add('hidden');
+      stage.classList.remove('hidden');
+
+      const cur = deck[state.flash.idx];
+      document.getElementById('flashCounter').textContent = `${state.flash.idx + 1} / ${deck.length}`;
+      const mainEl = document.getElementById('flashFrontMain');
+
+      if (cur.kind === 'hanja') {
+        const h = cur.item;
+        document.getElementById('flashFrontTag').textContent = `${h.grade}급 한자`;
+        mainEl.textContent = h.ch;
+        mainEl.className = 'hanja-font text-6xl sm:text-7xl font-black text-slate-900 tracking-wider';
+        document.getElementById('flashBackTop').textContent = `${h.ch} (${h.grade}급)`;
+        document.getElementById('flashBackTitle').textContent = `${h.hun} ${h.eum}`;
+        document.getElementById('flashBackMeta').textContent = `부수: ${h.rad} · 총 ${h.strokes}획`;
+        document.getElementById('flashBackDetail').textContent = `활용 어휘: ${h.words}`;
+      } else {
+        const it = cur.item;
+        document.getElementById('flashFrontTag').textContent = `사자성어 · ${IDIOM_CAT_MAP[it.cat]}`;
+        mainEl.textContent = it.hanja;
+        mainEl.className = 'hanja-font text-4xl sm:text-5xl font-black text-slate-900 tracking-widest';
+        document.getElementById('flashBackTop').textContent = it.hanja;
+        document.getElementById('flashBackTitle').textContent = it.read;
+        document.getElementById('flashBackMeta').textContent = it.parts;
+        document.getElementById('flashBackDetail').textContent = it.mean;
+      }
+
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', state.flash.flipped);
+    }
+
+    function moveFlash(delta) {
+      if (!state.flash.deck.length) return;
+      state.flash.idx = (state.flash.idx + delta + state.flash.deck.length) % state.flash.deck.length;
+      state.flash.flipped = false;
+      renderFlashCard();
+    }
+
+    // =========================================================
+    // 4. 실전 퀴즈 (한자 훈음 / 사자성어 빈칸 / 사자성어 뜻)
+    // =========================================================
+    function startQuiz() {
+      const mode = state.quiz.mode;
+      let questions = [];
+
+      if (mode === 'hanja') {
+        const pool = state.quiz.grade === 'all' ? HANJA : HANJA.filter(h => h.grade === state.quiz.grade);
+        const picked = shuffle(pool).slice(0, 10);
+        questions = picked.map(correct => {
+          const distractors = shuffle(HANJA.filter(x => x.id !== correct.id && `${x.hun} ${x.eum}` !== `${correct.hun} ${correct.eum}`)).slice(0, 3);
+          const opts = shuffle([correct, ...distractors]).map(o => ({
+            id: o.id,
+            label: `${o.hun} ${o.eum}`,
+            sub: o.words.split(',')[0],
+            isOk: o.id === correct.id,
+          }));
+          return {
+            id: correct.id,
+            tag: `${correct.grade}급 한자 훈음`,
+            main: correct.ch,
+            sub: `부수 ${correct.rad} · ${correct.strokes}획 — 이 한자의 알맞은 훈과 음은?`,
+            opts,
+            answerText: `${correct.ch} : ${correct.hun} ${correct.eum} (${correct.words})`,
+          };
+        });
+      } else if (mode === 'blank') {
+        const picked = shuffle(IDIOMS).slice(0, 10);
+        const allChars = Array.from(new Set(IDIOMS.flatMap(i => Array.from(i.hanja))));
+        questions = picked.map(it => {
+          const pos = Math.floor(Math.random() * 4);
+          const targetChar = it.hanja[pos];
+          const masked = it.hanja.slice(0, pos) + '□' + it.hanja.slice(pos + 1);
+          const distractors = shuffle(allChars.filter(c => c !== targetChar && !it.hanja.includes(c))).slice(0, 3);
+          const opts = shuffle([targetChar, ...distractors]).map(ch => ({
+            id: ch,
+            label: ch,
+            sub: '',
+            isOk: ch === targetChar,
+            isHanjaOpt: true,
+          }));
+          return {
+            id: it.id,
+            tag: `사자성어 빈칸 · ${it.read}`,
+            main: masked,
+            sub: `뜻: ${it.mean}`,
+            opts,
+            answerText: `${it.hanja} (${it.read}) — ${it.parts}`,
+          };
+        });
+      } else {
+        const picked = shuffle(IDIOMS).slice(0, 10);
+        questions = picked.map(it => {
+          const distractors = shuffle(IDIOMS.filter(x => x.id !== it.id)).slice(0, 3);
+          const opts = shuffle([it, ...distractors]).map(o => ({
+            id: o.id,
+            label: o.mean,
+            sub: '',
+            isOk: o.id === it.id,
+          }));
+          return {
+            id: it.id,
+            tag: `사자성어 뜻 · ${IDIOM_CAT_MAP[it.cat]}`,
+            main: it.hanja,
+            sub: `독음: ${it.read} — 알맞은 뜻풀이를 고르세요.`,
+            opts,
+            answerText: `${it.hanja} (${it.read}) — ${it.mean}`,
+          };
+        });
+      }
+
+      state.quiz.questions = questions;
+      state.quiz.idx = 0;
+      state.quiz.score = 0;
+      state.quiz.answered = false;
+      state.quiz.wrongs = [];
+
+      document.getElementById('quizPlayArea').classList.remove('hidden');
+      document.getElementById('quizResultArea').classList.add('hidden');
+      renderQuizQ();
+    }
+
+    function renderQuizQ() {
+      const q = state.quiz.questions[state.quiz.idx];
+      state.quiz.answered = false;
+      const num = state.quiz.idx + 1;
+
+      document.getElementById('qProg').textContent = `${num} / 10`;
+      document.getElementById('qScore').textContent = state.quiz.score;
+      document.getElementById('qBar').style.width = `${num * 10}%`;
+      document.getElementById('qTag').textContent = q.tag;
+      document.getElementById('qMain').textContent = q.main;
+      document.getElementById('qMain').className = state.quiz.mode === 'hanja'
+        ? 'hanja-font text-6xl font-black text-slate-900'
+        : 'hanja-font text-4xl sm:text-5xl font-black text-slate-900 tracking-widest';
+      document.getElementById('qSub').textContent = q.sub;
+
+      const wrap = document.getElementById('qOptions');
+      wrap.innerHTML = q.opts.map((o, idx) => `
+        <button type="button" data-qopt="${idx}"
+          class="qopt-btn p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-violet-400 transition ${o.isHanjaOpt ? 'text-center' : 'text-left'}">
+          <div class="${o.isHanjaOpt ? 'hanja-font text-3xl font-black text-slate-900' : 'text-sm sm:text-base font-extrabold text-slate-900'}">${o.label}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('qFeedback').classList.add('hidden');
+      wrap.querySelectorAll('[data-qopt]').forEach(btn => {
+        btn.addEventListener('click', () => handleQuizAns(Number(btn.getAttribute('data-qopt'))));
+      });
+    }
+
+    function handleQuizAns(optIdx) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+
+      const q = state.quiz.questions[state.quiz.idx];
+      const chosen = q.opts[optIdx];
+      const isRight = chosen.isOk;
+
+      if (isRight) {
+        state.quiz.score++;
+        state.done.add(q.id);
+        state.wrong.delete(q.id);
+      } else {
+        state.quiz.wrongs.push(q);
+        state.wrong.add(q.id);
+      }
+      saveStorage();
+      renderHanjaTabs();
+      renderIdiomTabs();
+      populateFlashScopes();
+
+      document.querySelectorAll('.qopt-btn').forEach((btn, i) => {
+        btn.disabled = true;
+        if (q.opts[i].isOk) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else if (i === optIdx && !isRight) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+
+      const fb = document.getElementById('qFeedback');
+      const fbText = document.getElementById('qFeedbackText');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-950', 'bg-rose-50', 'text-rose-950');
+      if (isRight) {
+        fb.classList.add('bg-emerald-50', 'text-emerald-950');
+        fbText.innerHTML = `<strong>✅ 정답입니다!</strong> ${q.answerText}`;
+      } else {
+        fb.classList.add('bg-rose-50', 'text-rose-950');
+        fbText.innerHTML = `<strong>❌ 아쉽습니다.</strong> 정답: <strong>${q.answerText}</strong>`;
+      }
+      document.getElementById('qScore').textContent = state.quiz.score;
+      document.getElementById('btnQNext').textContent = state.quiz.idx === 9 ? '결과 보기 →' : '다음 문제 →';
+    }
+
+    function finishQuiz() {
+      if (state.quiz.score > state.bestQuiz) {
+        state.bestQuiz = state.quiz.score;
+        saveStorage();
+      }
+      document.getElementById('quizPlayArea').classList.add('hidden');
+      document.getElementById('quizResultArea').classList.remove('hidden');
+      document.getElementById('qResScore').textContent = state.quiz.score;
+
+      const s = state.quiz.score;
+      document.getElementById('qResEmoji').textContent = s >= 9 ? '🏆' : s >= 7 ? '🎉' : '📚';
+      document.getElementById('qResMsg').textContent =
+        s >= 9 ? '한자 급수 시험과 실무 어휘 모두 탄탄한 실력입니다.' :
+        s >= 7 ? '잘하셨습니다! 틀린 문제만 오답노트에서 한 번 더 복습해 보세요.' :
+        '플래시카드 탭에서 급수별로 먼저 익힌 뒤 다시 도전해 보세요.';
+
+      const wrap = document.getElementById('qWrongWrap');
+      const list = document.getElementById('qWrongList');
+      if (state.quiz.wrongs.length) {
+        wrap.classList.remove('hidden');
+        list.innerHTML = state.quiz.wrongs.map(w => `
+          <div class="bg-white rounded-xl border border-rose-100 px-3.5 py-2.5 text-xs font-semibold text-slate-800">
+            ${w.answerText}
+          </div>
+        `).join('');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 초기화
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      updateStats();
+      renderHanjaTabs();
+      renderHanjaGrid();
+      renderIdiomTabs();
+      renderIdiomGrid();
+      populateFlashScopes();
+
+      // 메인 탭 전환
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-main-tab');
+          state.mainTab = tab;
+          document.querySelectorAll('[data-main-tab]').forEach(b => {
+            const active = b.getAttribute('data-main-tab') === tab;
+            b.className = `main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          document.getElementById('panelHanja').classList.toggle('hidden', tab !== 'hanja');
+          document.getElementById('panelIdiom').classList.toggle('hidden', tab !== 'idiom');
+          document.getElementById('panelFlash').classList.toggle('hidden', tab !== 'flash');
+          document.getElementById('panelQuiz').classList.toggle('hidden', tab !== 'quiz');
+
+          if (tab === 'flash' && !state.flash.deck.length) initFlash('8', false);
+          if (tab === 'quiz' && !state.quiz.questions.length) startQuiz();
+        });
+      });
+
+      // 검색 & 가리기
+      document.getElementById('hanjaSearch').addEventListener('input', (e) => {
+        state.hanjaQuery = e.target.value;
+        renderHanjaGrid();
+      });
+      document.getElementById('btnHideHanja').addEventListener('click', (e) => {
+        state.hideHanja = !state.hideHanja;
+        e.currentTarget.textContent = state.hideHanja ? '👁️ 훈음 가리기 ON' : '👁️ 훈음 가리기 OFF';
+        e.currentTarget.className = `px-3 py-2 rounded-xl text-xs font-bold transition ${
+          state.hideHanja ? 'bg-violet-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+        }`;
+        renderHanjaGrid();
+      });
+      document.getElementById('idiomSearch').addEventListener('input', (e) => {
+        state.idiomQuery = e.target.value;
+        renderIdiomGrid();
+      });
+
+      // 플래시카드 이벤트
+      document.getElementById('flashScope').addEventListener('change', (e) => initFlash(e.target.value, false));
+      document.getElementById('btnFlashShuffle').addEventListener('click', () => {
+        initFlash(state.flash.scope, true);
+        showToast('카드 순서를 섞었습니다.');
+      });
+      document.getElementById('flashcardInner').addEventListener('click', () => {
+        state.flash.flipped = !state.flash.flipped;
+        renderFlashCard();
+      });
+      document.getElementById('btnFlashPrev').addEventListener('click', () => moveFlash(-1));
+      document.getElementById('btnFlashNext').addEventListener('click', () => moveFlash(1));
+      document.getElementById('btnFlashDone').addEventListener('click', () => {
+        const cur = state.flash.deck[state.flash.idx];
+        if (!cur) return;
+        state.done.add(cur.item.id);
+        state.wrong.delete(cur.item.id);
+        saveStorage();
+        renderHanjaTabs();
+        renderIdiomTabs();
+        populateFlashScopes();
+        showToast('암기 완료로 저장했습니다.');
+        moveFlash(1);
+      });
+      document.getElementById('btnFlashWrong').addEventListener('click', () => {
+        const cur = state.flash.deck[state.flash.idx];
+        if (!cur) return;
+        state.wrong.add(cur.item.id);
+        saveStorage();
+        renderHanjaTabs();
+        renderIdiomTabs();
+        populateFlashScopes();
+        showToast('오답노트에 추가했습니다.');
+        moveFlash(1);
+      });
+      window.addEventListener('keydown', (e) => {
+        if (state.mainTab !== 'flash' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          state.flash.flipped = !state.flash.flipped;
+          renderFlashCard();
+        } else if (e.key === 'ArrowRight') moveFlash(1);
+        else if (e.key === 'ArrowLeft') moveFlash(-1);
+      });
+
+      // 퀴즈 이벤트
+      document.querySelectorAll('[data-qmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.getAttribute('data-qmode');
+          state.quiz.mode = m;
+          document.querySelectorAll('[data-qmode]').forEach(b => {
+            const active = b.getAttribute('data-qmode') === m;
+            b.className = `qmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          document.getElementById('quizGradeFilter').classList.toggle('hidden', m !== 'hanja');
+          startQuiz();
+        });
+      });
+      document.getElementById('quizGradeFilter').addEventListener('change', (e) => {
+        state.quiz.grade = e.target.value;
+        startQuiz();
+      });
+      document.getElementById('btnQuizStart').addEventListener('click', startQuiz);
+      document.getElementById('btnQRetry').addEventListener('click', startQuiz);
+      document.getElementById('btnQNext').addEventListener('click', () => {
+        if (state.quiz.idx < 9) {
+          state.quiz.idx++;
+          renderQuizQ();
+        } else {
+          finishQuiz();
+        }
+      });
+
+      // 기록 초기화
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        if (!confirm('암기 완료 기록, 오답노트, 퀴즈 최고 점수를 모두 초기화할까요?')) return;
+        state.done.clear();
+        state.wrong.clear();
+        state.bestQuiz = 0;
+        saveStorage();
+        renderHanjaTabs();
+        renderHanjaGrid();
+        renderIdiomTabs();
+        renderIdiomGrid();
+        populateFlashScopes();
+        showToast('모든 기록이 초기화되었습니다.');
+      });
+    });
+  </script>
+</body>
+</html>

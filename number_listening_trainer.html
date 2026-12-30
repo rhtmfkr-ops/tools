@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 바로 훈련하는 영어·일본어 숫자·금액·시간·날짜·전화번호 듣기 훈련기. 원어민 발음 속도 조절, 전용 키패드, 3단계 난이도 및 헷갈리는 숫자 발음 치트시트를 제공합니다." />
+  <title>영어 · 일본어 숫자 · 금액 · 시간 듣기 훈련기 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'Noto Sans JP', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(237, 233, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.42) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .keypad-btn {
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+    .keypad-btn:active {
+      transform: scale(0.95);
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.35); }
+      70% { box-shadow: 0 0 0 14px rgba(124, 58, 237, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); }
+    }
+    .speaking-pulse {
+      animation: pulseRing 1.1s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full shadow-xs transition">
+          <span>워크스마트 랩 블로그</span>
+          <span>↗</span>
+        </a>
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 flex-1">
+
+    <!-- 상단 타이틀 -->
+    <section class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 로컬 처리 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        영어 · 일본어 숫자 · 금액 · 시간 듣기 훈련기
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+        원어민 발음으로 무작위 금액($·엔), 시간, 날짜, 전화번호를 듣고 키패드로 받아적는 실전 리스닝 훈련기입니다.
+      </p>
+    </section>
+
+    <!-- 기록 요약 바 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl bg-blue-50/70 border border-blue-100 px-3.5 py-2.5">
+        <div class="text-[11px] font-bold text-blue-700">🇺🇸 영어 최고 기록</div>
+        <div class="text-lg font-black text-slate-900 mt-0.5"><span id="statBestEn">0</span> <span class="text-xs font-semibold text-slate-400">/ 10</span></div>
+      </div>
+      <div class="rounded-xl bg-violet-50/70 border border-violet-100 px-3.5 py-2.5">
+        <div class="text-[11px] font-bold text-violet-700">🇯🇵 일본어 최고 기록</div>
+        <div class="text-lg font-black text-slate-900 mt-0.5"><span id="statBestJa">0</span> <span class="text-xs font-semibold text-slate-400">/ 10</span></div>
+      </div>
+      <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 px-3.5 py-2.5">
+        <div class="text-[11px] font-bold text-emerald-700">누적 정답 수</div>
+        <div class="text-lg font-black text-slate-900 mt-0.5"><span id="statTotalCorrect">0</span><span class="text-xs font-semibold text-slate-400"> 문제</span></div>
+      </div>
+      <div class="rounded-xl bg-amber-50/70 border border-amber-100 px-3.5 py-2.5">
+        <div class="text-[11px] font-bold text-amber-700">최고 연속 정답</div>
+        <div class="text-lg font-black text-slate-900 mt-0.5"><span id="statBestStreak">0</span><span class="text-xs font-semibold text-slate-400"> 콤보</span></div>
+      </div>
+    </section>
+
+    <!-- 메인 모드 탭 + 언어 선택 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" role="tablist">
+        <button type="button" data-main-tab="train"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-xs">
+          🎧 실전 듣기 훈련
+        </button>
+        <button type="button" data-main-tab="cheat"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          📖 헷갈리는 발음 치트시트
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <span class="text-xs font-bold text-slate-500">언어</span>
+        <div class="inline-flex rounded-xl bg-slate-100 p-1">
+          <button type="button" data-lang="en"
+            class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-2xs transition">
+            🇺🇸 영어
+          </button>
+          <button type="button" data-lang="ja"
+            class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">
+            🇯🇵 일본어
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 실전 듣기 훈련 탭 ===================== -->
+    <section id="panelTrain" class="space-y-4">
+      <!-- 설정 바 (유형 · 난이도 · 속도) -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center gap-1.5" id="typeTabs"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-500">난이도</span>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                <button type="button" data-diff="easy" class="diff-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 transition">초급</button>
+                <button type="button" data-diff="normal" class="diff-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-2xs transition">중급</button>
+                <button type="button" data-diff="hard" class="diff-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 transition">고급</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-500">속도</span>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                <button type="button" data-rate="0.74" class="rate-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 transition">느리게</button>
+                <button type="button" data-rate="0.96" class="rate-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-2xs transition">보통</button>
+                <button type="button" data-rate="1.18" class="rate-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 transition">빠르게</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="btnNewRound"
+            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition self-start sm:self-auto">
+            🔄 새 10문제 시작
+          </button>
+        </div>
+      </div>
+
+      <!-- 훈련 메인 카드 -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <!-- 진행 상태 -->
+        <div id="trainPlayArea" class="space-y-5">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>문제 <strong id="qProgress" class="text-slate-900">1 / 10</strong></span>
+              <div class="flex items-center gap-3">
+                <span>연속 <strong id="qStreak" class="text-amber-600">0</strong></span>
+                <span>점수 <strong id="qScore" class="text-violet-600">0</strong></span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="qProgressBar" class="h-full bg-violet-600 transition-all duration-300" style="width: 10%;"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- 좌측: 오디오 재생 & 입력 디스플레이 (7열) -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 sm:p-6 text-center space-y-4">
+                <div class="flex items-center justify-center gap-2">
+                  <span id="qLangBadge" class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-extrabold">🇺🇸 영어</span>
+                  <span id="qTypeBadge" class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-extrabold">💰 금액 · 가격</span>
+                </div>
+
+                <div class="pt-1">
+                  <button type="button" id="btnPlayAudio"
+                    class="w-20 h-20 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-3xl shadow-md inline-flex items-center justify-center transition">
+                    🔊
+                  </button>
+                </div>
+
+                <div class="space-y-1">
+                  <p id="qFormatGuide" class="text-xs font-bold text-slate-600">예시 형식: 14.50 (달러 기호 생략)</p>
+                  <p class="text-[11px] text-slate-400">단축키: Space(다시 듣기) · 숫자키 입력 · Enter(채점/다음)</p>
+                </div>
+
+                <div class="flex items-center justify-center gap-2">
+                  <button type="button" id="btnPlaySlow"
+                    class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-violet-400 text-xs font-bold text-slate-700 transition">
+                    🐢 천천히 듣기
+                  </button>
+                  <button type="button" id="btnShowHint"
+                    class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-violet-400 text-xs font-bold text-slate-700 transition">
+                    💡 발음 텍스트 힌트
+                  </button>
+                </div>
+
+                <div id="qHintText" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-xs font-bold text-amber-900"></div>
+              </div>
+
+              <!-- 입력창 -->
+              <form id="answerForm" class="flex gap-2" autocomplete="off">
+                <input id="answerInput" type="text" inputmode="decimal" placeholder="들은 숫자를 입력하세요..."
+                  class="flex-1 px-4 py-3.5 text-xl sm:text-2xl font-black tracking-wider text-center bg-white border-2 border-slate-300 rounded-2xl focus:outline-none focus:border-violet-600" />
+                <button type="submit" id="btnSubmit"
+                  class="px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition shrink-0">
+                  확인
+                </button>
+              </form>
+
+              <!-- 피드백 영역 -->
+              <div id="feedbackBox" class="hidden rounded-2xl p-4 text-xs sm:text-sm space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div class="space-y-1">
+                    <div id="feedbackTitle" class="font-black text-sm sm:text-base"></div>
+                    <div id="feedbackReading" class="text-xs opacity-90"></div>
+                  </div>
+                  <button type="button" id="btnNextQ"
+                    class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shrink-0 self-end sm:self-center">
+                    다음 문제 →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 우측: 전용 숫자 키패드 (5열) -->
+            <div class="lg:col-span-5 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 space-y-2.5">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[11px] font-extrabold text-slate-500">전용 키패드 (모바일·터치 편리)</span>
+                <button type="button" id="btnKeyClear" class="text-[11px] font-bold text-rose-600 hover:underline">전체 지우기</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-key="1" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">1</button>
+                <button type="button" data-key="2" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">2</button>
+                <button type="button" data-key="3" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">3</button>
+                <button type="button" data-key="4" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">4</button>
+                <button type="button" data-key="5" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">5</button>
+                <button type="button" data-key="6" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">6</button>
+                <button type="button" data-key="7" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">7</button>
+                <button type="button" data-key="8" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">8</button>
+                <button type="button" data-key="9" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">9</button>
+                <button type="button" id="btnKeySymbol" data-key="." class="keypad-btn py-3.5 rounded-xl bg-violet-50 border border-violet-200 hover:bg-violet-100 text-lg font-black text-violet-700 shadow-2xs">.</button>
+                <button type="button" data-key="0" class="keypad-btn py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-violet-50 text-lg font-black text-slate-800 shadow-2xs">0</button>
+                <button type="button" id="btnKeyBack" class="keypad-btn py-3.5 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 text-base font-black text-slate-700 shadow-2xs">⌫</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-0.5">
+                <button type="button" data-key=":" class="keypad-btn py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-600">: (시간)</button>
+                <button type="button" data-key="/" class="keypad-btn py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-600">/ (날짜)</button>
+                <button type="button" data-key="-" class="keypad-btn py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-600">- (번호)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="trainResultArea" class="hidden text-center py-4 space-y-5">
+          <div id="resEmoji" class="text-5xl">🏆</div>
+          <div class="space-y-1">
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">
+              훈련 완료! <span id="resScore" class="text-violet-600">0</span> / 10
+            </h2>
+            <p id="resMsg" class="text-xs sm:text-sm text-slate-500"></p>
+          </div>
+          <div id="resWrongWrap" class="hidden text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs sm:text-sm font-bold text-rose-800">틀린 문제 다시 듣기</h3>
+            <div id="resWrongList" class="space-y-2"></div>
+          </div>
+          <button type="button" id="btnRetryRound"
+            class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-xs transition">
+            🔄 새 10문제 다시 도전
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 헷갈리는 발음 치트시트 탭 ===================== -->
+    <section id="panelCheat" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 id="cheatTitle" class="text-base sm:text-lg font-black text-slate-900">🇺🇸 영어 헷갈리는 숫자 · 금액 · 시간 발음</h2>
+            <p class="text-xs text-slate-500">각 항목의 🔊 버튼을 눌러 원어민 발음을 바로 비교해 보세요.</p>
+          </div>
+        </div>
+        <div id="cheatSections" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 (학습·언어 카테고리) -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="study"></script>
+
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    최고 기록과 누적 정답 수는 외부 서버 전송 없이 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'worksmart_num_listening_v1';
+
+    const TYPES = [
+      { id: 'mixed', label: '🎲 종합 랜덤' },
+      { id: 'money', label: '💰 금액 · 가격' },
+      { id: 'number', label: '🔢 기본 숫자' },
+      { id: 'time', label: '⏰ 시간' },
+      { id: 'date', label: '📅 날짜' },
+      { id: 'phone', label: '📞 전화번호' },
+    ];
+    const TYPE_MAP = Object.fromEntries(TYPES.map(t => [t.id, t.label]));
+
+    const state = {
+      mainTab: 'train',
+      lang: 'en',     // 'en' | 'ja'
+      type: 'money',  // 'mixed' | 'money' | 'number' | 'time' | 'date' | 'phone'
+      diff: 'normal', // 'easy' | 'normal' | 'hard'
+      rate: 0.96,
+      stats: { bestEn: 0, bestJa: 0, totalCorrect: 0, bestStreak: 0 },
+      round: {
+        questions: [],
+        idx: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongs: [],
+      },
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        state.stats = Object.assign({ bestEn: 0, bestJa: 0, totalCorrect: 0, bestStreak: 0 }, d);
+      } catch (e) {}
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats));
+      } catch (e) {}
+      updateStatsBar();
+    }
+
+    function updateStatsBar() {
+      document.getElementById('statBestEn').textContent = state.stats.bestEn;
+      document.getElementById('statBestJa').textContent = state.stats.bestJa;
+      document.getElementById('statTotalCorrect').textContent = state.stats.totalCorrect;
+      document.getElementById('statBestStreak').textContent = state.stats.bestStreak;
+    }
+
+    // =========================================================
+    // TTS 음성 합성 (en-US / ja-JP)
+    // =========================================================
+    let voicesCache = [];
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      voicesCache = window.speechSynthesis.getVoices();
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickVoice(lang) {
+      if (!voicesCache.length) loadVoices();
+      if (lang === 'en') {
+        return voicesCache.find(v => v.lang === 'en-US' && /google|samantha|aria|jenny|zira/i.test(v.name)) ||
+               voicesCache.find(v => v.lang === 'en-US') ||
+               voicesCache.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || null;
+      }
+      return voicesCache.find(v => v.lang === 'ja-JP' && /google|kyoko|haruka|nanami|o-ren/i.test(v.name)) ||
+             voicesCache.find(v => v.lang === 'ja-JP') ||
+             voicesCache.find(v => v.lang && v.lang.toLowerCase().startsWith('ja')) || null;
+    }
+
+    function speakText(text, lang, rateOverride) {
+      if (!('speechSynthesis' in window)) {
+        showToast('현재 브라우저에서는 음성 합성을 지원하지 않습니다.');
+        return;
+      }
+      const btn = document.getElementById('btnPlayAudio');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = lang === 'en' ? 'en-US' : 'ja-JP';
+      u.rate = rateOverride || state.rate;
+      const v = pickVoice(lang);
+      if (v) u.voice = v;
+      u.onstart = () => btn && btn.classList.add('speaking-pulse');
+      u.onend = () => btn && btn.classList.remove('speaking-pulse');
+      u.onerror = () => btn && btn.classList.remove('speaking-pulse');
+      window.speechSynthesis.speak(u);
+    }
+
+    // =========================================================
+    // 숫자 -> 영어/일본어 읽기 변환기 (힌트 및 해설용)
+    // =========================================================
+    function intToEn(n) {
+      if (n === 0) return 'zero';
+      const ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+                    'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+      const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+      function under1000(num) {
+        let out = '';
+        if (num >= 100) {
+          out += ones[Math.floor(num / 100)] + ' hundred';
+          num %= 100;
+          if (num) out += ' ';
+        }
+        if (num >= 20) {
+          out += tens[Math.floor(num / 10)];
+          if (num % 10) out += '-' + ones[num % 10];
+        } else if (num > 0) {
+          out += ones[num];
+        }
+        return out;
+      }
+      let res = [];
+      if (n >= 1000) {
+        res.push(under1000(Math.floor(n / 1000)) + ' thousand');
+        n %= 1000;
+      }
+      if (n > 0) res.push(under1000(n));
+      return res.join(' ');
+    }
+
+    function intToJaKana(n) {
+      if (n === 0) return 'ぜろ';
+      const ones = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+      const hundreds = ['', 'ひゃく', 'にひゃく', 'さんびゃく', 'よんひゃく', 'ごひゃく', 'ろっぴゃく', 'ななひゃく', 'はっぴゃく', 'きゅうひゃく'];
+      const thousands = ['', 'せん', 'にせん', 'さんぜん', 'よんせん', 'ごせん', 'ろくせん', 'ななせん', 'はっせん', 'きゅうせん'];
+
+      function under10000(num) {
+        let s = '';
+        const th = Math.floor(num / 1000); num %= 1000;
+        const hu = Math.floor(num / 100); num %= 100;
+        const te = Math.floor(num / 10); num %= 10;
+        if (th) s += thousands[th];
+        if (hu) s += hundreds[hu];
+        if (te) s += (te === 1 ? 'じゅう' : ones[te] + 'じゅう');
+        if (num) s += ones[num];
+        return s;
+      }
+
+      let out = '';
+      if (n >= 10000) {
+        const man = Math.floor(n / 10000);
+        out += under10000(man) + 'まん';
+        n %= 10000;
+      }
+      if (n > 0) out += under10000(n);
+      return out;
+    }
+
+    const EN_MONTHS = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const EN_ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
+      'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth',
+      'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth', 'twenty-fifth', 'twenty-sixth', 'twenty-seventh', 'twenty-eighth', 'twenty-ninth', 'thirtieth', 'thirty-first'];
+
+    const JA_MONTHS = ['', 'いちがつ', 'にがつ', 'さんがつ', 'しがつ', 'ごがつ', 'ろくがつ', 'しちがつ', 'はちがつ', 'くがつ', 'じゅうがつ', 'じゅういちがつ', 'じゅうにがつ'];
+    const JA_DAYS = ['', 'ついたち', 'ふつか', 'みっか', 'よっか', 'いつか', 'むいか', 'なのか', 'ようか', 'ここのか', 'とおか',
+      'じゅういちにち', 'じゅうににち', 'じゅうさんにち', 'じゅうよっか', 'じゅうごにち', 'じゅうろくにち', 'じゅうしちにち', 'じゅうはちにち', 'じゅうくにち', 'はつか',
+      'にじゅういちにち', 'にじゅうににち', 'にじゅうさんにち', 'にじゅうよっか', 'にじゅうごにち', 'にじゅうろくにち', 'にじゅうしちにち', 'にじゅうはちにち', 'にじゅうくにち', 'さんじゅうにち', 'さんじゅういちにち'];
+    const JA_HOURS = ['れいじ', 'いちじ', 'にじ', 'さんじ', 'よじ', 'ごじ', 'ろくじ', 'しちじ', 'はちじ', 'くじ', 'じゅうじ', 'じゅういちじ', 'じゅうにじ'];
+
+    function jaMinuteKana(m) {
+      if (m === 0) return '';
+      if (m === 30) return 'はん (さんじゅっぷん)';
+      const te = Math.floor(m / 10);
+      const o = m % 10;
+      const ones = ['', 'いっぷん', 'にふん', 'さんぷん', 'よんぷん', 'ごふん', 'ろっぷん', 'ななふん', 'はっぷん', 'きゅうふん'];
+      if (o === 0) {
+        const tens = ['', 'じゅっぷん', 'にじゅっぷん', 'さんじゅっぷん', 'よんじゅっぷん', 'ごじゅっぷん'];
+        return tens[te];
+      }
+      const teStr = te === 0 ? '' : (te === 1 ? 'じゅう' : ['', '', 'に', 'さん', 'よん', 'ご'][te] + 'じゅう');
+      return teStr + ones[o];
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // =========================================================
+    // 문제 생성기 (언어 × 유형 × 난이도)
+    // =========================================================
+    function generateQuestion(lang, type, diff) {
+      const actualType = type === 'mixed' ? pick(['money', 'number', 'time', 'date', 'phone']) : type;
+
+      if (actualType === 'number') {
+        let n = 0;
+        if (diff === 'easy') {
+          n = randInt(11, 99);
+        } else if (diff === 'normal') {
+          // 고급 헷갈림(13/30 등) + 3~4자리
+          n = Math.random() < 0.35 ? pick([13, 30, 14, 40, 15, 50, 16, 60, 17, 70, 18, 80, 19, 90, 300, 600, 800]) : randInt(101, 2999);
+        } else {
+          n = lang === 'ja' ? randInt(3000, 89999) : randInt(1000, 99999);
+        }
+        const display = n.toLocaleString();
+        const speak = lang === 'en' ? intToEn(n) : String(n);
+        const reading = lang === 'en' ? intToEn(n) : intToJaKana(n);
+        return {
+          type: 'number',
+          lang,
+          speak,
+          display,
+          answer: String(n),
+          reading,
+          guide: '숫자만 입력 (쉼표 생략 가능 · 예: 3850)',
+        };
+      }
+
+      if (actualType === 'money') {
+        if (lang === 'en') {
+          let dollars, cents;
+          if (diff === 'easy') {
+            dollars = randInt(2, 49);
+            cents = pick([0, 25, 50, 75, 99]);
+          } else if (diff === 'normal') {
+            dollars = randInt(10, 299);
+            cents = randInt(1, 99);
+          } else {
+            dollars = randInt(300, 4999);
+            cents = randInt(1, 99);
+          }
+          const centsStr = String(cents).padStart(2, '0');
+          const display = cents === 0 ? `$${dollars.toLocaleString()}.00` : `$${dollars.toLocaleString()}.${centsStr}`;
+          const speak = cents === 0
+            ? `${intToEn(dollars)} dollars`
+            : `${intToEn(dollars)} dollars and ${intToEn(cents)} cents`;
+          return {
+            type: 'money',
+            lang,
+            speak,
+            display,
+            answer: `${dollars}.${centsStr}`,
+            reading: speak,
+            guide: '달러 기호($) 없이 소수점까지 입력 (예: 14.50)',
+          };
+        } else {
+          let yen;
+          if (diff === 'easy') {
+            yen = pick([100, 150, 200, 300, 350, 450, 500, 600, 750, 800, 900, 980]);
+          } else if (diff === 'normal') {
+            yen = randInt(11, 99) * 100 + pick([0, 50, 80]);
+          } else {
+            yen = randInt(10, 59) * 1000 + pick([0, 300, 600, 800, 850, 980]);
+          }
+          const display = `${yen.toLocaleString()}円`;
+          const speak = `${yen}円`;
+          const reading = `${intToJaKana(yen)}えん`;
+          return {
+            type: 'money',
+            lang,
+            speak,
+            display,
+            answer: String(yen),
+            reading,
+            guide: '엔(円) 빼고 숫자만 입력 (예: 3850)',
+          };
+        }
+      }
+
+      if (actualType === 'time') {
+        const h = randInt(1, 12);
+        let m;
+        if (diff === 'easy') {
+          m = pick([0, 15, 30, 45]);
+        } else if (diff === 'normal') {
+          m = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+        } else {
+          m = randInt(1, 59);
+        }
+        const hh = String(h).padStart(2, '0');
+        const mm = String(m).padStart(2, '0');
+        const display = `${hh}:${mm}`;
+        let speak, reading;
+        if (lang === 'en') {
+          if (m === 0) {
+            speak = `${intToEn(h)} o'clock`;
+          } else if (m < 10) {
+            speak = `${intToEn(h)} oh ${intToEn(m)}`;
+          } else {
+            speak = `${intToEn(h)} ${intToEn(m)}`;
+          }
+          reading = speak;
+        } else {
+          speak = m === 0 ? `${h}時` : `${h}時${m}分`;
+          reading = `${JA_HOURS[h]} ${jaMinuteKana(m)}`.trim();
+        }
+        return {
+          type: 'time',
+          lang,
+          speak,
+          display,
+          answer: `${h}:${mm}`,
+          reading,
+          guide: '시:분 형식 입력 (예: 9:30 또는 09:30)',
+        };
+      }
+
+      if (actualType === 'date') {
+        const m = randInt(1, 12);
+        const maxD = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m];
+        let d;
+        if (diff === 'easy') {
+          d = randInt(1, 10);
+        } else if (diff === 'normal') {
+          d = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20, 24, 25, 30]);
+        } else {
+          d = randInt(1, maxD);
+        }
+        const display = `${m}/${d}`;
+        const speak = lang === 'en' ? `${EN_MONTHS[m]} ${EN_ORD[d]}` : `${m}月${d}日`;
+        const reading = lang === 'en' ? `${EN_MONTHS[m]} ${EN_ORD[d]}` : `${JA_MONTHS[m]} ${JA_DAYS[d]}`;
+        return {
+          type: 'date',
+          lang,
+          speak,
+          display,
+          answer: `${m}/${d}`,
+          reading,
+          guide: '월/일 형식 입력 (예: 4/8 또는 04/08)',
+        };
+      }
+
+      // phone
+      const len = diff === 'easy' ? 4 : diff === 'normal' ? 7 : 8;
+      let digits = '';
+      for (let i = 0; i < len; i++) digits += String(randInt(0, 9));
+      const formatted = len === 4 ? digits : `${digits.slice(0, len - 4)}-${digits.slice(len - 4)}`;
+      const enDigits = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+      const jaDigits = ['ぜろ', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+      const speak = lang === 'en'
+        ? digits.split('').map(c => enDigits[Number(c)]).join(', ')
+        : digits.split('').map(c => jaDigits[Number(c)]).join('、');
+      const reading = lang === 'en'
+        ? digits.split('').map(c => enDigits[Number(c)]).join(' · ')
+        : digits.split('').map(c => jaDigits[Number(c)]).join(' · ');
+      return {
+        type: 'phone',
+        lang,
+        speak,
+        display: formatted,
+        answer: digits,
+        reading,
+        guide: `${len}자리 숫자 입력 (하이픈 생략 가능 · 예: ${formatted})`,
+      };
+    }
+
+    // =========================================================
+    // 정답 정규화 비교 (포맷 차이 관대하게 허용)
+    // =========================================================
+    function checkAnswer(q, rawInput) {
+      const s = rawInput.trim().replace(/[,$\s円원]/g, '');
+      if (!s) return false;
+
+      if (q.type === 'number') {
+        return Number(s) === Number(q.answer) && /^\d+$/.test(s);
+      }
+      if (q.type === 'money') {
+        if (q.lang === 'en') {
+          const v = parseFloat(s);
+          return !isNaN(v) && Math.abs(v - parseFloat(q.answer)) < 0.001;
+        }
+        return Number(s) === Number(q.answer) && /^\d+$/.test(s);
+      }
+      if (q.type === 'time') {
+        let h, m;
+        if (s.includes(':')) {
+          const parts = s.split(':');
+          if (parts.length !== 2) return false;
+          h = Number(parts[0]);
+          m = Number(parts[1]);
+        } else if (/^\d{3,4}$/.test(s)) {
+          h = Number(s.slice(0, s.length - 2));
+          m = Number(s.slice(-2));
+        } else {
+          return false;
+        }
+        const [ah, am] = q.answer.split(':').map(Number);
+        return h === ah && m === am;
+      }
+      if (q.type === 'date') {
+        const parts = s.split(/[\/\-\.]/);
+        if (parts.length !== 2) return false;
+        const [am, ad] = q.answer.split('/').map(Number);
+        return Number(parts[0]) === am && Number(parts[1]) === ad;
+      }
+      if (q.type === 'phone') {
+        return s.replace(/-/g, '') === q.answer;
+      }
+      return s === q.answer;
+    }
+
+    // =========================================================
+    // 라운드 제어
+    // =========================================================
+    function renderTypeTabs() {
+      const wrap = document.getElementById('typeTabs');
+      wrap.innerHTML = TYPES.map(t => {
+        const active = state.type === t.id;
+        return `
+          <button type="button" data-type="${t.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+              active ? 'bg-violet-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            ${t.label}
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.type = btn.getAttribute('data-type');
+          renderTypeTabs();
+          startRound();
+        });
+      });
+    }
+
+    function startRound() {
+      state.round.questions = Array.from({ length: 10 }, () => generateQuestion(state.lang, state.type, state.diff));
+      state.round.idx = 0;
+      state.round.score = 0;
+      state.round.streak = 0;
+      state.round.answered = false;
+      state.round.wrongs = [];
+
+      document.getElementById('trainPlayArea').classList.remove('hidden');
+      document.getElementById('trainResultArea').classList.add('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = state.round.questions[state.round.idx];
+      state.round.answered = false;
+
+      const num = state.round.idx + 1;
+      document.getElementById('qProgress').textContent = `${num} / 10`;
+      document.getElementById('qScore').textContent = state.round.score;
+      document.getElementById('qStreak').textContent = state.round.streak;
+      document.getElementById('qProgressBar').style.width = `${num * 10}%`;
+
+      document.getElementById('qLangBadge').textContent = q.lang === 'en' ? '🇺🇸 영어' : '🇯🇵 일본어';
+      document.getElementById('qTypeBadge').textContent = TYPE_MAP[q.type];
+      document.getElementById('qFormatGuide').textContent = q.guide;
+
+      // 키패드 주 기호 버튼 동적 변경
+      const symBtn = document.getElementById('btnKeySymbol');
+      const symMap = { money: '.', number: '.', time: ':', date: '/', phone: '-' };
+      const sym = symMap[q.type] || '.';
+      symBtn.setAttribute('data-key', sym);
+      symBtn.textContent = sym;
+
+      const hintEl = document.getElementById('qHintText');
+      hintEl.classList.add('hidden');
+      hintEl.textContent = q.reading;
+
+      const inp = document.getElementById('answerInput');
+      inp.value = '';
+      inp.disabled = false;
+      document.getElementById('btnSubmit').disabled = false;
+      document.getElementById('feedbackBox').classList.add('hidden');
+
+      setTimeout(() => {
+        if (window.innerWidth >= 768) inp.focus();
+        speakText(q.speak, q.lang);
+      }, 180);
+    }
+
+    function submitAnswer(e) {
+      if (e) e.preventDefault();
+      if (state.round.answered) {
+        goNextQuestion();
+        return;
+      }
+      const inp = document.getElementById('answerInput');
+      const val = inp.value.trim();
+      if (!val) {
+        showToast('숫자를 입력해 주세요.');
+        return;
+      }
+
+      const q = state.round.questions[state.round.idx];
+      const isRight = checkAnswer(q, val);
+      state.round.answered = true;
+      inp.disabled = true;
+      document.getElementById('btnSubmit').disabled = true;
+
+      if (isRight) {
+        state.round.score++;
+        state.round.streak++;
+        state.stats.totalCorrect++;
+        if (state.round.streak > state.stats.bestStreak) state.stats.bestStreak = state.round.streak;
+        saveStorage();
+      } else {
+        state.round.streak = 0;
+        state.round.wrongs.push({ q, typed: val });
+      }
+
+      document.getElementById('qScore').textContent = state.round.score;
+      document.getElementById('qStreak').textContent = state.round.streak;
+
+      const fb = document.getElementById('feedbackBox');
+      const title = document.getElementById('feedbackTitle');
+      const read = document.getElementById('feedbackReading');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-950', 'bg-rose-50', 'border-rose-200', 'text-rose-950');
+
+      if (isRight) {
+        fb.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-950');
+        title.textContent = `✅ 정답입니다! (${q.display})`;
+      } else {
+        fb.classList.add('bg-rose-50', 'border', 'border-rose-200', 'text-rose-950');
+        title.textContent = `❌ 오답입니다. 내 답: ${val} → 정답: ${q.display}`;
+      }
+      read.textContent = `발음: ${q.reading}`;
+      document.getElementById('btnNextQ').textContent = state.round.idx === 9 ? '결과 보기 →' : '다음 문제 →';
+    }
+
+    function goNextQuestion() {
+      if (state.round.idx < 9) {
+        state.round.idx++;
+        renderQuestion();
+      } else {
+        finishRound();
+      }
+    }
+
+    function finishRound() {
+      if (state.lang === 'en' && state.round.score > state.stats.bestEn) state.stats.bestEn = state.round.score;
+      if (state.lang === 'ja' && state.round.score > state.stats.bestJa) state.stats.bestJa = state.round.score;
+      saveStorage();
+
+      document.getElementById('trainPlayArea').classList.add('hidden');
+      document.getElementById('trainResultArea').classList.remove('hidden');
+      document.getElementById('resScore').textContent = state.round.score;
+
+      const s = state.round.score;
+      document.getElementById('resEmoji').textContent = s >= 9 ? '🏆' : s >= 7 ? '🎉' : '🎧';
+      document.getElementById('resMsg').textContent =
+        s >= 9 ? '현지 결제나 통화에서도 숫자를 완벽하게 알아들을 실력입니다.' :
+        s >= 7 ? '아주 좋습니다! 속도를 한 단계 올려 도전해 보세요.' :
+        '헷갈리는 발음 치트시트에서 불규칙 숫자를 먼저 들어보시면 빠르게 늘어납니다.';
+
+      const wrap = document.getElementById('resWrongWrap');
+      const list = document.getElementById('resWrongList');
+      if (state.round.wrongs.length) {
+        wrap.classList.remove('hidden');
+        list.innerHTML = state.round.wrongs.map((w, idx) => `
+          <div class="bg-white rounded-xl border border-rose-100 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-black text-slate-900 text-sm">${w.q.display}</span>
+              <span class="text-rose-500 ml-2">내 답: ${w.typed}</span>
+              <div class="text-slate-500 mt-0.5">${w.q.reading}</div>
+            </div>
+            <button type="button" data-replay-wrong="${idx}"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-violet-600 hover:text-white font-bold shrink-0 transition">
+              🔊 듣기
+            </button>
+          </div>
+        `).join('');
+        list.querySelectorAll('[data-replay-wrong]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = state.round.wrongs[Number(btn.getAttribute('data-replay-wrong'))];
+            if (item) speakText(item.q.speak, item.q.lang);
+          });
+        });
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 2. 헷갈리는 발음 치트시트
+    // =========================================================
+    const CHEAT_DATA = {
+      en: {
+        title: '🇺🇸 영어 헷갈리는 숫자 · 금액 · 시간 발음',
+        groups: [
+          {
+            name: '1. -teen vs -ty (가장 많이 헷갈리는 쌍)',
+            items: [
+              { label: '13 vs 30', read: 'thir-TEEN / THIR-ty', speak: 'thirteen, thirty' },
+              { label: '14 vs 40', read: 'four-TEEN / FOR-ty', speak: 'fourteen, forty' },
+              { label: '15 vs 50', read: 'fif-TEEN / FIF-ty', speak: 'fifteen, fifty' },
+              { label: '16 vs 60', read: 'six-TEEN / SIX-ty', speak: 'sixteen, sixty' },
+              { label: '17 vs 70', read: 'seven-TEEN / SEVEN-ty', speak: 'seventeen, seventy' },
+              { label: '18 vs 80', read: 'eigh-TEEN / EIGH-ty', speak: 'eighteen, eighty' },
+            ],
+          },
+          {
+            name: '2. 실전 금액 · 큰 단위 읽기',
+            items: [
+              { label: '$14.50', read: 'fourteen dollars and fifty cents', speak: 'fourteen dollars and fifty cents' },
+              { label: '$199.99', read: 'one hundred ninety-nine ninety-nine', speak: 'one hundred ninety-nine dollars and ninety-nine cents' },
+              { label: '1,500', read: 'one thousand five hundred / fifteen hundred', speak: 'one thousand five hundred' },
+              { label: '10,000', read: 'ten thousand (한국어 1만)', speak: 'ten thousand' },
+              { label: '100,000', read: 'one hundred thousand (한국어 10만)', speak: 'one hundred thousand' },
+              { label: '09:05', read: 'nine oh five (0은 oh로 발음)', speak: 'nine oh five' },
+            ],
+          },
+        ],
+      },
+      ja: {
+        title: '🇯🇵 일본어 불규칙 숫자 · 변음(백·천) · 날짜 발음',
+        groups: [
+          {
+            name: '1. 백(百) · 천(千) 탁음/반탁음 변음 (필수 암기)',
+            items: [
+              { label: '300円', read: 'さんびゃくえん (산뱌쿠엔)', speak: '300円' },
+              { label: '600円', read: 'ろっぴゃくえん (롯퍄쿠엔)', speak: '600円' },
+              { label: '800円', read: 'はっぴゃくえん (핫퍄쿠엔)', speak: '800円' },
+              { label: '3,000円', read: 'さんぜんえん (산젠엔)', speak: '3000円' },
+              { label: '8,000円', read: 'はっせんえん (핫센엔)', speak: '8000円' },
+              { label: '10,000円', read: 'いちまんえん (이치만엔)', speak: '10000円' },
+            ],
+          },
+          {
+            name: '2. 헷갈리는 시간 · 분(分) 읽기',
+            items: [
+              { label: '4時 / 7時 / 9時', read: 'よじ / しちじ / くじ', speak: '4時、7時、9時' },
+              { label: '1分 / 6分 / 8分 / 10分', read: 'いっぷん / ろっぷん / はっぷん / じゅっぷん', speak: '1分、6分、8分、10分' },
+              { label: '3分 / 4分', read: 'さんぷん / よんぷん', speak: '3分、4分' },
+              { label: '9時30分', read: 'くじさんじゅっぷん (くじはん)', speak: '9時30分' },
+            ],
+          },
+          {
+            name: '3. 불규칙 날짜 (1일~10일 · 14일 · 20일 · 24일)',
+            items: [
+              { label: '1日 / 2日 / 3日', read: 'ついたち / ふつか / みっか', speak: '1日、2日、3日' },
+              { label: '4日 / 5日 / 6日', read: 'よっか / いつか / むいか', speak: '4日、5日、6日' },
+              { label: '7日 / 8日 / 9日 / 10日', read: 'なのか / ようか / ここのか / とおか', speak: '7日、8日、9日、10日' },
+              { label: '14日 / 20日 / 24日', read: 'じゅうよっか / はつか / にじゅうよっか', speak: '14日、20日、24日' },
+            ],
+          },
+        ],
+      },
+    };
+
+    function renderCheatSheet() {
+      const data = CHEAT_DATA[state.lang];
+      document.getElementById('cheatTitle').textContent = data.title;
+      const wrap = document.getElementById('cheatSections');
+      wrap.innerHTML = data.groups.map((g, gi) => `
+        <div class="space-y-2.5">
+          <h3 class="text-xs sm:text-sm font-black text-violet-700">${g.name}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${g.items.map((it, ii) => `
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-slate-900">${it.label}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 break-keep">${it.read}</div>
+                </div>
+                <button type="button" data-cheat-play="${gi}-${ii}"
+                  class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-violet-600 hover:text-white hover:border-violet-600 text-xs font-bold shrink-0 transition">
+                  🔊
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('[data-cheat-play]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [gi, ii] = btn.getAttribute('data-cheat-play').split('-').map(Number);
+          const item = data.groups[gi].items[ii];
+          if (item) speakText(item.speak, state.lang, 0.88);
+        });
+      });
+    }
+
+    // =========================================================
+    // 초기화 및 이벤트 바인딩
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      updateStatsBar();
+      renderTypeTabs();
+      renderCheatSheet();
+      startRound();
+
+      // 메인 탭 전환
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-main-tab');
+          state.mainTab = tab;
+          document.querySelectorAll('[data-main-tab]').forEach(b => {
+            const active = b.getAttribute('data-main-tab') === tab;
+            b.className = `main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          document.getElementById('panelTrain').classList.toggle('hidden', tab !== 'train');
+          document.getElementById('panelCheat').classList.toggle('hidden', tab !== 'cheat');
+        });
+      });
+
+      // 언어 전환
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.getAttribute('data-lang');
+          document.querySelectorAll('.lang-btn').forEach(b => {
+            const active = b === btn;
+            b.className = `lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+              active ? 'bg-white text-violet-700 shadow-2xs' : 'text-slate-600'
+            }`;
+          });
+          renderCheatSheet();
+          startRound();
+        });
+      });
+
+      // 난이도 전환
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.diff = btn.getAttribute('data-diff');
+          document.querySelectorAll('.diff-btn').forEach(b => {
+            const active = b === btn;
+            b.className = `diff-btn px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+              active ? 'bg-white text-violet-700 shadow-2xs' : 'text-slate-600'
+            }`;
+          });
+          startRound();
+        });
+      });
+
+      // 속도 전환
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rate = parseFloat(btn.getAttribute('data-rate'));
+          document.querySelectorAll('.rate-btn').forEach(b => {
+            const active = b === btn;
+            b.className = `rate-btn px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+              active ? 'bg-white text-violet-700 shadow-2xs' : 'text-slate-600'
+            }`;
+          });
+          const q = state.round.questions[state.round.idx];
+          if (q && state.mainTab === 'train') speakText(q.speak, q.lang);
+        });
+      });
+
+      // 오디오 & 힌트 버튼
+      document.getElementById('btnPlayAudio').addEventListener('click', () => {
+        const q = state.round.questions[state.round.idx];
+        if (q) speakText(q.speak, q.lang);
+      });
+      document.getElementById('btnPlaySlow').addEventListener('click', () => {
+        const q = state.round.questions[state.round.idx];
+        if (q) speakText(q.speak, q.lang, 0.68);
+      });
+      document.getElementById('btnShowHint').addEventListener('click', () => {
+        document.getElementById('qHintText').classList.toggle('hidden');
+      });
+
+      // 폼 & 버튼
+      document.getElementById('answerForm').addEventListener('submit', submitAnswer);
+      document.getElementById('btnNextQ').addEventListener('click', goNextQuestion);
+      document.getElementById('btnNewRound').addEventListener('click', startRound);
+      document.getElementById('btnRetryRound').addEventListener('click', startRound);
+
+      // 전용 키패드 입력
+      document.querySelectorAll('[data-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.round.answered) return;
+          const inp = document.getElementById('answerInput');
+          inp.value += btn.getAttribute('data-key');
+        });
+      });
+      document.getElementById('btnKeyBack').addEventListener('click', () => {
+        if (state.round.answered) return;
+        const inp = document.getElementById('answerInput');
+        inp.value = inp.value.slice(0, -1);
+      });
+      document.getElementById('btnKeyClear').addEventListener('click', () => {
+        if (state.round.answered) return;
+        document.getElementById('answerInput').value = '';
+      });
+
+      // 키보드 단축키 (Space 다시 듣기, Enter 다음)
+      window.addEventListener('keydown', (e) => {
+        if (state.mainTab !== 'train') return;
+        if (!document.getElementById('trainResultArea').classList.contains('hidden')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          const q = state.round.questions[state.round.idx];
+          if (q) speakText(q.speak, q.lang);
+        } else if (e.key === 'Enter' && state.round.answered) {
+          e.preventDefault();
+          goNextQuestion();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 바로 쓰는 비즈니스 영어 이메일 생성기. 8가지 실무 상황×3단계 정중도 조합, 한국어 의역 병기, 원클릭 복사, 실무 핵심 표현 60선 및 영문 이메일 약어 가이드를 제공합니다." />
+  <title>비즈니스 영어 이메일 · 실무 표현 생성기 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 12%, rgba(237, 233, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.42) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full shadow-xs transition">
+          <span>워크스마트 랩 블로그</span>
+          <span>↗</span>
+        </a>
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 flex-1">
+
+    <!-- 상단 타이틀 -->
+    <section class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 로컬 처리 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        비즈니스 영어 이메일 · 실무 표현 생성기
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+        8가지 실무 상황과 3단계 정중도(격식·일반·간결)를 조합해 영문 이메일 초안과 한국어 해석을 즉시 생성합니다. 실무 표현 60선과 약어 가이드를 함께 제공합니다.
+      </p>
+    </section>
+
+    <!-- 메인 모드 탭 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist">
+        <button type="button" data-main-tab="builder"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-xs">
+          ✉️ 이메일 자동 생성기
+        </button>
+        <button type="button" data-main-tab="phrases"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          📚 실무 핵심 표현 60선
+        </button>
+        <button type="button" data-main-tab="guide"
+          class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          💡 약어 · 에티켓 가이드
+        </button>
+      </div>
+      <div class="text-xs text-slate-400 font-medium hidden sm:block">
+        발신자 서명은 브라우저에 자동 저장됩니다
+      </div>
+    </section>
+
+    <!-- ===================== 1. 이메일 자동 생성기 탭 ===================== -->
+    <section id="panelBuilder" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- 좌측: 설정 및 입력 폼 (5열) -->
+        <div class="lg:col-span-5 bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="space-y-2">
+            <label class="text-xs font-extrabold text-slate-700 block">1. 상황 선택 (8종)</label>
+            <div id="scenarioGrid" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-extrabold text-slate-700 block">2. 어조 · 정중도</label>
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" data-tone="formal"
+                class="tone-btn py-2 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-2xs transition">
+                격식 (Formal)
+              </button>
+              <button type="button" data-tone="standard"
+                class="tone-btn py-2 rounded-lg text-xs font-bold text-slate-600 transition">
+                일반 (Standard)
+              </button>
+              <button type="button" data-tone="concise"
+                class="tone-btn py-2 rounded-lg text-xs font-bold text-slate-600 transition">
+                간결 (Concise)
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-100">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="inpRecipient" class="text-[11px] font-bold text-slate-600 block mb-1">수신자 이름</label>
+                <input id="inpRecipient" type="text" value="Alex" placeholder="예: John / Sarah Kim"
+                  class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div>
+                <label for="inpSender" class="text-[11px] font-bold text-slate-600 block mb-1">발신자 (자동저장)</label>
+                <input id="inpSender" type="text" value="Seunghwan" placeholder="예: Minjun / IT Team"
+                  class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+
+            <div>
+              <label for="inpTopic" class="text-[11px] font-bold text-slate-600 block mb-1">핵심 안건 / 주제 (영문)</label>
+              <input id="inpTopic" type="text" placeholder="예: Q1 Project Budget Proposal"
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+
+            <div>
+              <label for="inpDeadline" class="text-[11px] font-bold text-slate-600 block mb-1">희망 기한 / 일시 (영문)</label>
+              <input id="inpDeadline" type="text" placeholder="예: this Friday, 5:00 PM KST"
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+
+            <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
+              <input id="chkAttach" type="checkbox" class="w-4 h-4 rounded accent-violet-600" />
+              <span class="text-xs font-bold text-slate-700">📎 첨부파일 안내 문장 자동 추가</span>
+            </label>
+
+            <div>
+              <label for="inpExtra" class="text-[11px] font-bold text-slate-600 block mb-1">추가 전달 문장 (선택)</label>
+              <textarea id="inpExtra" rows="2" placeholder="예: Please also include the updated cost breakdown."
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 실시간 미리보기 및 복사 (7열) -->
+        <div class="lg:col-span-7 bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-extrabold" id="previewBadge">
+                자료 · 업무 요청 · 격식
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnSpeakEmail"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                🔊 발음 듣기
+              </button>
+              <button type="button" id="btnToggleKo"
+                class="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold transition">
+                🇰🇷 해석 숨기기
+              </button>
+            </div>
+          </div>
+
+          <!-- 제목 출력 -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Subject (제목)</span>
+              <button type="button" id="btnCopySubject"
+                class="text-[11px] font-bold text-violet-600 hover:text-violet-800 transition">
+                제목만 복사
+              </button>
+            </div>
+            <div id="outSubject"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 select-all">
+            </div>
+          </div>
+
+          <!-- 본문 출력 (직접 수정 가능) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Body (영문 본문 · 직접 편집 가능)</span>
+              <span id="wordCountBadge" class="text-[11px] text-slate-400 font-semibold">0 words</span>
+            </div>
+            <textarea id="outBody" rows="11"
+              class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-900 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+          </div>
+
+          <!-- 복사 액션 버튼 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="btnCopyBody"
+              class="py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+              📋 영문 본문 복사
+            </button>
+            <button type="button" id="btnCopyAll"
+              class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+              📑 제목 + 본문 전체 복사
+            </button>
+          </div>
+
+          <!-- 한국어 의역 참고 박스 -->
+          <div id="koPreviewWrap" class="rounded-2xl bg-emerald-50/60 border border-emerald-200/70 p-4 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-emerald-800">한국어 의역 (뉘앙스 확인용)</div>
+            <pre id="outKo" class="whitespace-pre-wrap font-sans text-xs text-slate-700 leading-relaxed"></pre>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== 2. 실무 핵심 표현 60선 탭 ===================== -->
+    <section id="panelPhrases" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
+        <div id="phraseCatTabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+          <input id="phraseSearch" type="search" placeholder="영어 표현 또는 한국어 키워드 검색 (예: 첨부, 일정, 사과, 회신, attached)..."
+            class="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <div class="text-xs text-slate-500 font-semibold px-1 shrink-0 text-right">
+            표시 <strong id="phraseCount" class="text-slate-900">60</strong>개 · 즐겨찾기 <strong id="favCount" class="text-amber-600">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="phraseGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      <div id="phraseEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+        <div class="text-3xl">🔎</div>
+        <p class="text-sm font-semibold text-slate-700">조건에 맞는 비즈니스 표현이 없습니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 약어 · 에티켓 가이드 탭 ===================== -->
+    <section id="panelGuide" class="hidden space-y-5">
+      <!-- 실무 약어 12종 -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-black text-slate-900">📌 실무 필수 영문 이메일 약어 12선</h2>
+          <p class="text-xs text-slate-500">해외 거래처·글로벌 팀과 메일을 주고받을 때 가장 자주 등장하는 약어입니다.</p>
+        </div>
+        <div id="abbrGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- 콩글리시 / 실수 교정 6선 -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-black text-slate-900">✨ 더 자연스럽게 바꾸는 실무 표현 TOP 6</h2>
+          <p class="text-xs text-slate-500">직역하면 다소 딱딱하거나 오해를 살 수 있는 표현을 원어민 실무 스타일로 바꾼 예시입니다.</p>
+        </div>
+        <div id="tipGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 (학습·언어 카테고리) -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="study"></script>
+
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    입력한 내용과 즐겨찾기는 외부 서버로 전송되지 않으며 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
+    알림
+  </div>
+
+  <script>
+    const FAV_KEY = 'worksmart_biz_email_favs_v1';
+    const SENDER_KEY = 'worksmart_biz_email_sender_v1';
+
+    const TEMPLATES = {"request": {"label": "자료 · 업무 요청", "icon": "📩", "defaultTopic": "Q1 Project Budget Proposal", "defaultDeadline": "this Friday, 5:00 PM KST", "tones": {"formal": {"subject": "Request for Assistance Regarding {topic}", "body": "Dear {recipient},\n\nI hope this email finds you well.\n\nI am writing to kindly request your assistance regarding {topic}. To ensure we stay on schedule, we would greatly appreciate it if you could share the relevant details by {deadline}.{attach_en}{extra_en}\n\nPlease let me know if you require any additional information from our side.\n\nBest regards,\n{sender}", "ko": "{recipient}님께,\n\n평안하시길 바랍니다.\n\n{topic} 건과 관련하여 협조를 요청드리고자 연락드립니다. 일정에 차질이 없도록 {deadline}까지 관련 내용을 공유해 주시면 대단히 감사하겠습니다.{attach_ko}{extra_ko}\n\n당사에서 추가로 제공해 드릴 자료가 있다면 언제든 말씀해 주세요.\n\n감사합니다.\n{sender} 드림"}, "standard": {"subject": "Request: {topic}", "body": "Hi {recipient},\n\nHope you're having a great week.\n\nCould you please help us with {topic}? It would be very helpful if you could send it over by {deadline}.{attach_en}{extra_en}\n\nFeel free to reach out if you have any questions.\n\nThanks and regards,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n좋은 한 주 보내고 계시길 바랍니다.\n\n{topic} 건과 관련해 도움 부탁드립니다. {deadline}까지 보내주시면 큰 도움이 되겠습니다.{attach_ko}{extra_ko}\n\n궁금한 점이 있으시면 편하게 연락해 주세요.\n\n감사합니다.\n{sender}"}, "concise": {"subject": "[Action Required] {topic} (by {deadline})", "body": "Hi {recipient},\n\nCould you share the update on {topic} by {deadline}?{attach_en}{extra_en}\n\nLet me know if there are any blockers.\n\nThanks,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{deadline}까지 {topic} 관련 업데이트 공유 부탁드립니다.{attach_ko}{extra_ko}\n\n진행에 이슈가 있으면 말씀해 주세요.\n\n감사합니다.\n{sender}"}}}, "schedule": {"label": "회의 일정 조율", "icon": "📅", "defaultTopic": "System Integration Kick-off Meeting", "defaultDeadline": "next Tuesday at 2:00 PM KST", "tones": {"formal": {"subject": "Meeting Request: {topic}", "body": "Dear {recipient},\n\nI hope you are doing well.\n\nI would like to schedule a meeting to discuss {topic}. Would you be available around {deadline}? If this time does not work for you, please feel free to suggest a few alternative slots that suit your schedule.{attach_en}{extra_en}\n\nI look forward to speaking with you.\n\nBest regards,\n{sender}", "ko": "{recipient}님께,\n\n잘 지내고 계시길 바랍니다.\n\n{topic} 건을 논의하기 위해 미팅 일정을 잡고자 합니다. {deadline}경에 가능하실까요? 해당 시간이 어려우시다면 편하신 대안 일정을 몇 가지 제안해 주시기 바랍니다.{attach_ko}{extra_ko}\n\n회의에서 뵙기를 기대하겠습니다.\n\n감사합니다.\n{sender} 드림"}, "standard": {"subject": "Scheduling a Meeting: {topic}", "body": "Hi {recipient},\n\nI'd like to set up a quick call to go over {topic}. Does {deadline} work on your end? If not, please let me know what times work best for you.{attach_en}{extra_en}\n\nBest,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 건을 논의하기 위해 간단한 미팅을 잡고 싶습니다. {deadline}에 시간 괜찮으실까요? 어려우시면 가능하신 시간대를 알려주세요.{attach_ko}{extra_ko}\n\n감사합니다.\n{sender}"}, "concise": {"subject": "Sync on {topic} - {deadline}?", "body": "Hi {recipient},\n\nAre you free on {deadline} for a brief sync on {topic}? Let me know if another time works better.{attach_en}{extra_en}\n\nThanks,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 관련 짧은 미팅으로 {deadline}에 가능하신가요? 다른 시간이 편하시면 알려주세요.{attach_ko}{extra_ko}\n\n감사합니다.\n{sender}"}}}, "followup": {"label": "진행 확인 · 독촉", "icon": "🔔", "defaultTopic": "Contract Review Feedback", "defaultDeadline": "tomorrow morning", "tones": {"formal": {"subject": "Gentle Reminder: Follow-up on {topic}", "body": "Dear {recipient},\n\nI hope this email finds you well.\n\nI am writing to gently follow up on my previous email regarding {topic}. As we are approaching our internal deadline, could you kindly provide an update by {deadline}?{attach_en}{extra_en}\n\nThank you very much for your time and continued support.\n\nBest regards,\n{sender}", "ko": "{recipient}님께,\n\n평안하시길 바랍니다.\n\n지난번 연락드린 {topic} 건의 진행 상황을 조심스럽게 여쭙고자 합니다. 내부 마감 일정이 다가오고 있어 {deadline}까지 회신해 주실 수 있을지 확인 부탁드립니다.{attach_ko}{extra_ko}\n\n바쁘신 중에도 협조해 주셔서 대단히 감사합니다.\n\n감사합니다.\n{sender} 드림"}, "standard": {"subject": "Following up: {topic}", "body": "Hi {recipient},\n\nJust checking in on {topic}. Could you let me know the current status or share your feedback by {deadline}?{attach_en}{extra_en}\n\nAppreciate your help on this!\n\nBest,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 건 진행 상황 확인차 연락드립니다. {deadline}까지 현재 상태나 피드백을 공유해 주실 수 있을까요?{attach_ko}{extra_ko}\n\n협조 감사드립니다.\n\n감사합니다.\n{sender}"}, "concise": {"subject": "Follow-up: {topic}", "body": "Hi {recipient},\n\nBumping this up—any update on {topic}? We're aiming to wrap this up by {deadline}.{attach_en}{extra_en}\n\nThanks,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 건 다시 확인 부탁드립니다. {deadline}까지 마무리해야 하는 일정입니다.{attach_ko}{extra_ko}\n\n감사합니다.\n{sender}"}}}, "quote": {"label": "견적 · 제안 문의", "icon": "💼", "defaultTopic": "Enterprise SaaS License Quotation", "defaultDeadline": "January 20, 2027", "tones": {"formal": {"subject": "Quotation Inquiry: {topic}", "body": "Dear {recipient},\n\nI hope this message finds you well.\n\nWe are currently evaluating options for {topic} and would like to request a formal quotation along with pricing tiers and service details. If possible, we would appreciate receiving the proposal by {deadline}.{attach_en}{extra_en}\n\nPlease let us know if you need any further specifications from our team.\n\nBest regards,\n{sender}", "ko": "{recipient}님께,\n\n평안하시길 바랍니다.\n\n현재 당사에서 {topic} 도입을 검토 중이며, 가격 정책 및 서비스 상세 내용이 포함된 공식 견적서를 요청드리고자 합니다. 가능하시다면 {deadline}까지 제안서를 회신해 주시면 감사하겠습니다.{attach_ko}{extra_ko}\n\n견적 산출에 추가로 필요한 요건이 있다면 언제든 말씀해 주세요.\n\n감사합니다.\n{sender} 드림"}, "standard": {"subject": "Inquiry Regarding {topic}", "body": "Hi {recipient},\n\nWe're interested in {topic} and would love to get a quote from your team. Could you share the pricing and key details by {deadline}?{attach_en}{extra_en}\n\nLet me know if we should hop on a quick call to discuss requirements.\n\nBest regards,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 건에 관심이 있어 견적을 문의드립니다. {deadline}까지 비용과 주요 안내 자료를 공유해 주실 수 있을까요?{attach_ko}{extra_ko}\n\n요구사항 논의를 위해 짧은 통화가 필요하면 말씀해 주세요.\n\n감사합니다.\n{sender}"}, "concise": {"subject": "Quote Request: {topic}", "body": "Hi {recipient},\n\nCould you send over a quote for {topic} by {deadline}?{attach_en}{extra_en}\n\nHappy to provide more details if needed.\n\nThanks,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{deadline}까지 {topic} 견적서 송부 부탁드립니다.{attach_ko}{extra_ko}\n\n추가 정보가 필요하시면 말씀해 주세요.\n\n감사합니다.\n{sender}"}}}, "apology": {"label": "지연 · 오류 사과", "icon": "🙏", "defaultTopic": "Delayed Delivery of the Monthly Report", "defaultDeadline": "today by 6:00 PM KST", "tones": {"formal": {"subject": "Sincere Apologies Regarding {topic}", "body": "Dear {recipient},\n\nPlease accept our sincere apologies for the inconvenience caused by {topic}. We are treating this as our top priority and will ensure everything is resolved and delivered by {deadline}.{attach_en}{extra_en}\n\nThank you very much for your patience and understanding.\n\nSincerely,\n{sender}", "ko": "{recipient}님께,\n\n{topic} 건으로 불편을 끼쳐 드려 진심으로 사과드립니다. 해당 사안을 최우선으로 처리하고 있으며, {deadline}까지 반드시 해결하여 전달해 드리겠습니다.{attach_ko}{extra_ko}\n\n너그러이 기다려 주시고 양해해 주셔서 대단히 감사합니다.\n\n죄송합니다.\n{sender} 올림"}, "standard": {"subject": "Apologies for the Delay: {topic}", "body": "Hi {recipient},\n\nThank you for your patience, and I apologize for the inconvenience regarding {topic}. We are working on it right now and will have it ready for you by {deadline}.{attach_en}{extra_en}\n\nThank you for understanding.\n\nBest regards,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n기다려 주셔서 감사드리며, {topic} 건으로 불편을 드려 죄송합니다. 현재 바로 조치 중이며 {deadline}까지 준비해 전달해 드리겠습니다.{attach_ko}{extra_ko}\n\n양해해 주셔서 감사합니다.\n\n감사합니다.\n{sender}"}, "concise": {"subject": "Update & Apologies: {topic}", "body": "Hi {recipient},\n\nApologies for the delay on {topic}. I'll get this over to you by {deadline}.{attach_en}{extra_en}\n\nThanks for bearing with us.\n\nBest,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 건이 지연되어 죄송합니다. {deadline}까지 전달드리겠습니다.{attach_ko}{extra_ko}\n\n기다려 주셔서 감사합니다.\n\n감사합니다.\n{sender}"}}}, "thankyou": {"label": "감사 · 회신", "icon": "🤝", "defaultTopic": "Your Prompt Support on the Audit", "defaultDeadline": "next week", "tones": {"formal": {"subject": "Thank You for {topic}", "body": "Dear {recipient},\n\nThank you very much for {topic}. Your thorough support and timely assistance have been invaluable to our team. We will review the details and follow up with our next steps by {deadline}.{attach_en}{extra_en}\n\nWe look forward to our continued collaboration.\n\nWarm regards,\n{sender}", "ko": "{recipient}님께,\n\n{topic} 건에 대해 진심으로 감사드립니다. 세심하고 신속한 지원 덕분에 저희 팀에 큰 도움이 되었습니다. 내용을 검토한 뒤 {deadline}까지 후속 진행 방향을 공유해 드리겠습니다.{attach_ko}{extra_ko}\n\n앞으로도 지속적인 협력을 기대하겠습니다.\n\n감사합니다.\n{sender} 드림"}, "standard": {"subject": "Thanks for {topic}", "body": "Hi {recipient},\n\nThanks so much for {topic}! That was really helpful. I'll go through everything and get back to you by {deadline}.{attach_en}{extra_en}\n\nBest,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 건 정말 감사드립니다! 큰 도움이 되었습니다. 내용 확인 후 {deadline}까지 다시 연락드리겠습니다.{attach_ko}{extra_ko}\n\n감사합니다.\n{sender}"}, "concise": {"subject": "Thanks! Re: {topic}", "body": "Hi {recipient},\n\nReceived with thanks! Appreciate your quick help on {topic}. Will follow up by {deadline}.{attach_en}{extra_en}\n\nBest,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n잘 받았습니다! {topic} 건 빠른 지원 감사드립니다. {deadline}까지 후속 공유드리겠습니다.{attach_ko}{extra_ko}\n\n감사합니다.\n{sender}"}}}, "update": {"label": "자료 공유 · 보고", "icon": "📊", "defaultTopic": "Weekly Progress Report", "defaultDeadline": "this Thursday", "tones": {"formal": {"subject": "Sharing Update: {topic}", "body": "Dear {recipient},\n\nI hope you are having a productive week.\n\nI am pleased to share the latest update regarding {topic}. Kindly review the materials and let us know if you have any feedback or revisions by {deadline}.{attach_en}{extra_en}\n\nPlease do not hesitate to contact me should you have any questions.\n\nBest regards,\n{sender}", "ko": "{recipient}님께,\n\n뜻깊은 한 주 보내고 계시길 바랍니다.\n\n{topic} 관련 최신 진행 현황을 공유드립니다. 자료를 검토해 보시고 수정 사항이나 의견이 있으시면 {deadline}까지 회신 부탁드립니다.{attach_ko}{extra_ko}\n\n문의 사항이 있으시면 언제든 연락 주시기 바랍니다.\n\n감사합니다.\n{sender} 드림"}, "standard": {"subject": "Update: {topic}", "body": "Hi {recipient},\n\nHere is the latest update on {topic}. Please take a look and let me know your thoughts by {deadline}.{attach_en}{extra_en}\n\nThanks,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 관련 최신 업데이트를 공유드립니다. 확인해 보시고 {deadline}까지 의견 부탁드립니다.{attach_ko}{extra_ko}\n\n감사합니다.\n{sender}"}, "concise": {"subject": "[FYI] {topic}", "body": "Hi {recipient},\n\nSharing the latest {topic} for your review. Please share any comments by {deadline}.{attach_en}{extra_en}\n\nBest,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n검토용으로 최신 {topic} 자료 공유드립니다. 코멘트가 있으시면 {deadline}까지 부탁드립니다.{attach_ko}{extra_ko}\n\n감사합니다.\n{sender}"}}}, "decline": {"label": "정중한 거절 · 대안", "icon": "✋", "defaultTopic": "the Proposed Partnership Scope", "defaultDeadline": "next quarter", "tones": {"formal": {"subject": "Regarding {topic}", "body": "Dear {recipient},\n\nThank you very much for reaching out and sharing {topic}.\n\nAfter careful internal review, we regret to inform you that we are unable to proceed at this time due to our current priorities and resource constraints. However, we would be glad to revisit this opportunity around {deadline}.{attach_en}{extra_en}\n\nThank you again for your understanding and interest.\n\nBest regards,\n{sender}", "ko": "{recipient}님께,\n\n{topic} 건으로 연락 및 제안해 주셔서 대단히 감사합니다.\n\n내부적으로 신중히 검토한 결과, 현재 우선순위와 리소스 여건상 이번에는 진행이 어렵다는 말씀을 드리게 되어 유감입니다. 다만 {deadline}경에 다시 검토해 볼 수 있기를 희망합니다.{attach_ko}{extra_ko}\n\n관심 가져 주시고 양해해 주셔서 다시 한번 감사드립니다.\n\n감사합니다.\n{sender} 드림"}, "standard": {"subject": "Re: {topic}", "body": "Hi {recipient},\n\nThanks for reaching out about {topic}.\n\nUnfortunately, we won't be able to take this on right now due to our current schedule. That said, let's stay in touch and potentially reconnect around {deadline}.{attach_en}{extra_en}\n\nAppreciate your understanding.\n\nBest,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 건으로 연락해 주셔서 감사합니다.\n\n아쉽게도 현재 일정상 지금은 진행이 어렵습니다. 다만 계속 연락 유지하면서 {deadline}경에 다시 논의해 보면 좋겠습니다.{attach_ko}{extra_ko}\n\n양해 감사드립니다.\n\n감사합니다.\n{sender}"}, "concise": {"subject": "Re: {topic}", "body": "Hi {recipient},\n\nThanks for the proposal on {topic}. We have to pass on this for now due to bandwidth, but happy to revisit around {deadline}.{attach_en}{extra_en}\n\nBest,\n{sender}", "ko": "안녕하세요, {recipient}님.\n\n{topic} 제안 감사합니다. 현재 여력이 부족해 이번에는 어렵고, {deadline}경에 다시 검토하면 좋겠습니다.{attach_ko}{extra_ko}\n\n감사합니다.\n{sender}"}}}};
+    const PHRASES = [{"id": "b01", "cat": "opening", "tone": "formal", "en": "I hope this email finds you well.", "ko": "평안하시길 바랍니다. (가장 무난한 격식 첫인사)"}, {"id": "b02", "cat": "opening", "tone": "standard", "en": "I hope you're having a great week.", "ko": "좋은 한 주 보내고 계시길 바랍니다."}, {"id": "b03", "cat": "opening", "tone": "standard", "en": "Thank you for getting back to me so quickly.", "ko": "빠르게 회신해 주셔서 감사합니다."}, {"id": "b04", "cat": "opening", "tone": "formal", "en": "I am writing to inquire about...", "ko": "~에 대해 문의드리고자 연락드립니다."}, {"id": "b05", "cat": "opening", "tone": "standard", "en": "I'm reaching out regarding...", "ko": "~ 건과 관련하여 연락드립니다."}, {"id": "b06", "cat": "opening", "tone": "concise", "en": "Just a quick note regarding...", "ko": "~ 건에 대해 간단히 공유드립니다."}, {"id": "b07", "cat": "opening", "tone": "formal", "en": "Further to our conversation earlier today,", "ko": "오늘 앞서 나눈 대화에 이어 말씀드립니다."}, {"id": "b08", "cat": "opening", "tone": "standard", "en": "It was great speaking with you yesterday.", "ko": "어제 통화(미팅)할 수 있어 좋았습니다."}, {"id": "b09", "cat": "opening", "tone": "formal", "en": "Allow me to introduce myself. I am [Name] from [Company].", "ko": "제 소개를 드리겠습니다. [회사]의 [이름]입니다."}, {"id": "b10", "cat": "opening", "tone": "standard", "en": "Thank you for your prompt response.", "ko": "신속한 답변 감사드립니다."}, {"id": "b11", "cat": "request", "tone": "formal", "en": "I would greatly appreciate it if you could...", "ko": "~해 주신다면 대단히 감사하겠습니다."}, {"id": "b12", "cat": "request", "tone": "standard", "en": "Could you please take a look at this?", "ko": "이 내용 한 번 확인해 주실 수 있을까요?"}, {"id": "b13", "cat": "request", "tone": "standard", "en": "Could you share your thoughts on this by Friday?", "ko": "금요일까지 이 건에 대한 의견을 공유해 주실 수 있나요?"}, {"id": "b14", "cat": "request", "tone": "formal", "en": "Would it be possible for you to send over the updated file?", "ko": "업데이트된 파일을 보내주실 수 있을까요?"}, {"id": "b15", "cat": "request", "tone": "concise", "en": "Please let me know if this works for you.", "ko": "이대로 괜찮으신지 알려주세요."}, {"id": "b16", "cat": "request", "tone": "formal", "en": "We kindly ask for your approval on the attached document.", "ko": "첨부된 문서에 대한 승인을 정중히 요청드립니다."}, {"id": "b17", "cat": "request", "tone": "standard", "en": "Could you clarify the details regarding...?", "ko": "~와 관련된 세부 사항을 명확히 해 주실 수 있을까요?"}, {"id": "b18", "cat": "request", "tone": "concise", "en": "Action needed: Please review and sign off by EOD.", "ko": "조치 필요: 오늘 업무 마감 전까지 검토 및 승인 부탁드립니다."}, {"id": "b19", "cat": "request", "tone": "standard", "en": "If possible, please keep me in the loop.", "ko": "가능하다면 진행 상황을 계속 공유(CC)해 주세요."}, {"id": "b20", "cat": "request", "tone": "formal", "en": "Your prompt attention to this matter would be appreciated.", "ko": "이 사안에 신속히 신경 써 주시면 감사하겠습니다."}, {"id": "b21", "cat": "schedule", "tone": "standard", "en": "When would be a good time for a quick call?", "ko": "짧은 통화하기에 언제가 좋으실까요?"}, {"id": "b22", "cat": "schedule", "tone": "formal", "en": "Could you please share your availability for next week?", "ko": "다음 주 가능하신 일정을 공유해 주실 수 있을까요?"}, {"id": "b23", "cat": "schedule", "tone": "standard", "en": "Does Tuesday at 2 PM KST work for you?", "ko": "한국 시간 화요일 오후 2시에 괜찮으신가요?"}, {"id": "b24", "cat": "schedule", "tone": "formal", "en": "I would like to reschedule our meeting due to an urgent conflict.", "ko": "긴급한 일정 충돌로 인해 회의 일정을 변경하고자 합니다."}, {"id": "b25", "cat": "schedule", "tone": "concise", "en": "I'll send over a calendar invite shortly.", "ko": "곧 캘린더 초대를 보내드리겠습니다."}, {"id": "b26", "cat": "schedule", "tone": "standard", "en": "Let's aim for a 30-minute sync to align on the next steps.", "ko": "다음 단계를 맞추기 위해 30분 정도 미팅을 잡죠."}, {"id": "b27", "cat": "schedule", "tone": "formal", "en": "Please find the meeting link and agenda below.", "ko": "아래에서 회의 링크와 안건을 확인해 주시기 바랍니다."}, {"id": "b28", "cat": "schedule", "tone": "standard", "en": "I'm flexible on Wednesday afternoon.", "ko": "수요일 오후에는 시간 조율이 자유롭습니다."}, {"id": "b29", "cat": "schedule", "tone": "concise", "en": "Confirmed for Thursday at 10 AM. Talk soon!", "ko": "목요일 오전 10시로 확정합니다. 곧 뵙겠습니다!"}, {"id": "b30", "cat": "schedule", "tone": "standard", "en": "Could we push the meeting back by 30 minutes?", "ko": "회의를 30분만 뒤로 미룰 수 있을까요?"}, {"id": "b31", "cat": "attach", "tone": "formal", "en": "Please find attached the requested report.", "ko": "요청하신 보고서를 첨부해 드립니다."}, {"id": "b32", "cat": "attach", "tone": "standard", "en": "I've attached the latest version for your review.", "ko": "검토하실 수 있도록 최신 버전을 첨부했습니다."}, {"id": "b33", "cat": "attach", "tone": "standard", "en": "Here is the link to the shared document.", "ko": "공유 문서 링크를 보내드립니다."}, {"id": "b34", "cat": "attach", "tone": "formal", "en": "For your reference, I have included a summary below.", "ko": "참고하실 수 있도록 아래에 요약본을 포함했습니다."}, {"id": "b35", "cat": "attach", "tone": "concise", "en": "See attached for the updated schedule.", "ko": "업데이트된 일정은 첨부 파일을 확인해 주세요."}, {"id": "b36", "cat": "attach", "tone": "standard", "en": "Let me know if you have any trouble opening the file.", "ko": "파일 여는 데 문제가 있으면 알려주세요."}, {"id": "b37", "cat": "attach", "tone": "formal", "en": "Please note that the attached file is strictly confidential.", "ko": "첨부된 파일은 대외비임을 유의해 주시기 바랍니다."}, {"id": "b38", "cat": "attach", "tone": "standard", "en": "I'm looping in [Name], who will assist with this.", "ko": "이 건을 지원해 줄 [이름]님을 참조(CC)에 추가합니다."}, {"id": "b39", "cat": "attach", "tone": "concise", "en": "FYI, the deck has been updated with Q4 numbers.", "ko": "참고로 발표 자료가 4분기 수치로 업데이트되었습니다."}, {"id": "b40", "cat": "attach", "tone": "standard", "en": "I've highlighted the key changes in yellow.", "ko": "주요 변경 사항은 노란색으로 강조 표시해 두었습니다."}, {"id": "b41", "cat": "followup", "tone": "formal", "en": "I am writing to gently follow up on my previous email.", "ko": "지난 이메일에 대해 조심스럽게 확인차 다시 연락드립니다."}, {"id": "b42", "cat": "followup", "tone": "standard", "en": "Just checking in to see if you had a chance to review this.", "ko": "이 내용 검토해 보실 시간이 있었는지 확인차 연락드립니다."}, {"id": "b43", "cat": "followup", "tone": "concise", "en": "Bumping this to the top of your inbox.", "ko": "메일함 상단으로 다시 올려드립니다. (부드러운 리마인드)"}, {"id": "b44", "cat": "followup", "tone": "formal", "en": "Thank you for your patience while we looked into this.", "ko": "저희가 확인하는 동안 기다려 주셔서 감사합니다."}, {"id": "b45", "cat": "followup", "tone": "formal", "en": "Please accept our sincere apologies for the oversight.", "ko": "미처 챙기지 못한 점 진심으로 사과드립니다."}, {"id": "b46", "cat": "followup", "tone": "standard", "en": "Apologies for the delayed response.", "ko": "회신이 늦어 죄송합니다."}, {"id": "b47", "cat": "followup", "tone": "standard", "en": "Sorry for the confusion earlier—let me clarify.", "ko": "앞서 혼선을 드려 죄송합니다. 명확히 정리해 드리겠습니다."}, {"id": "b48", "cat": "followup", "tone": "formal", "en": "We are currently investigating the issue and will update you shortly.", "ko": "현재 이슈를 파악 중이며 곧 업데이트드리겠습니다."}, {"id": "b49", "cat": "followup", "tone": "standard", "en": "Just a friendly reminder that the deadline is tomorrow.", "ko": "내일이 마감일임을 부드럽게 리마인드드립니다."}, {"id": "b50", "cat": "followup", "tone": "concise", "en": "My apologies—I forgot to attach the file in my last email.", "ko": "죄송합니다. 이전 메일에 파일 첨부를 깜빡했습니다."}, {"id": "b51", "cat": "closing", "tone": "formal", "en": "Please do not hesitate to reach out if you have any questions.", "ko": "궁금한 점이 있으시면 언제든 편하게 연락 주시기 바랍니다."}, {"id": "b52", "cat": "closing", "tone": "formal", "en": "I look forward to hearing from you soon.", "ko": "조만간 좋은 회신 기다리겠습니다."}, {"id": "b53", "cat": "closing", "tone": "standard", "en": "Let me know if you need anything else from my end.", "ko": "제 쪽에서 더 필요한 게 있으면 알려주세요."}, {"id": "b54", "cat": "closing", "tone": "standard", "en": "Thanks in advance for your help!", "ko": "미리 감사드립니다!"}, {"id": "b55", "cat": "closing", "tone": "formal", "en": "Thank you for your time and consideration.", "ko": "시간 내어 검토해 주셔서 감사합니다."}, {"id": "b56", "cat": "closing", "tone": "standard", "en": "Have a wonderful weekend ahead!", "ko": "즐거운 주말 보내세요!"}, {"id": "b57", "cat": "closing", "tone": "concise", "en": "Best regards, / Best,", "ko": "감사합니다. (가장 범용적인 끝인사)"}, {"id": "b58", "cat": "closing", "tone": "formal", "en": "Sincerely, / Kind regards,", "ko": "진심을 담아 / 정중히 (공식·격식 끝인사)"}, {"id": "b59", "cat": "closing", "tone": "standard", "en": "Looking forward to working with you.", "ko": "함께 협업하게 되어 기대됩니다."}, {"id": "b60", "cat": "closing", "tone": "concise", "en": "Thanks again, and talk soon.", "ko": "다시 한번 감사드리며 곧 연락드리겠습니다."}];
+
+    const TONE_LABELS = {
+      formal: '격식 (Formal)',
+      standard: '일반 (Standard)',
+      concise: '간결 (Concise)',
+    };
+
+    const PHRASE_CATS = [
+      { id: 'all', label: '전체' },
+      { id: 'opening', label: '첫인사 · 오프닝' },
+      { id: 'request', label: '요청 · 협조' },
+      { id: 'schedule', label: '일정 · 회의' },
+      { id: 'attach', label: '첨부 · 공유' },
+      { id: 'followup', label: '독촉 · 사과' },
+      { id: 'closing', label: '끝인사 · 마무리' },
+      { id: 'fav', label: '⭐ 즐겨찾기' },
+    ];
+    const PHRASE_CAT_MAP = Object.fromEntries(PHRASE_CATS.map(c => [c.id, c.label]));
+
+    const ABBRS = [
+      { code: 'FYI', full: 'For Your Information', desc: '참고로 공유드립니다. (별도 회신 불필요)' },
+      { code: 'ASAP', full: 'As Soon As Possible', desc: '가능한 한 빨리 (단독 사용 시 무례할 수 있어 기한 병기 권장)' },
+      { code: 'EOD / COB', full: 'End of Day / Close of Business', desc: '오늘 업무 마감 시간까지 (보통 오후 5~6시)' },
+      { code: 'TBD / TBA', full: 'To Be Determined / Announced', desc: '추후 결정 예정 / 추후 공지 예정' },
+      { code: 'ETA', full: 'Estimated Time of Arrival', desc: '예상 완료·도착 시점 (예: What is the ETA?)' },
+      { code: 'OOO', full: 'Out of Office', desc: '부재중, 휴가 중 (자동 회신 메일 제목에 자주 사용)' },
+      { code: 'CC / BCC', full: 'Carbon Copy / Blind Carbon Copy', desc: '참조(공개) / 숨은 참조(비공개)' },
+      { code: 'N/A', full: 'Not Applicable', desc: '해당 사항 없음 (표나 양식 빈칸 처리 시)' },
+      { code: 'PFA', full: 'Please Find Attached', desc: '첨부 파일을 확인해 주세요' },
+      { code: 'TL;DR', full: 'Too Long; Didn\'t Read', desc: '긴 메일 상단의 세 줄 요약 (사내 협업용)' },
+      { code: 'WFH', full: 'Work From Home', desc: '재택근무 중' },
+      { code: 'EOW / EOM', full: 'End of Week / End of Month', desc: '이번 주 말까지 / 이번 달 말까지' },
+    ];
+
+    const TIPS = [
+      {
+        bad: 'Please confirm the attached file.',
+        good: 'Please review the attached file and let me know your feedback.',
+        why: "'confirm'은 '최종 확정·승인하다'에 가까워 단순 검토 요청에는 'review / take a look'이 자연스럽습니다."
+      },
+      {
+        bad: 'Sorry for the late reply.',
+        good: 'Thank you for your patience.',
+        why: '사과 표현을 반복하기보다 기다려 준 상대에게 감사하는 표현이 훨씬 프로페셔널한 인상을 줍니다.'
+      },
+      {
+        bad: 'Please reply ASAP.',
+        good: 'Could you please get back to me by Thursday, 3 PM KST?',
+        why: '구체적인 시점(타임존 포함)을 정중히 제시해야 상대방이 우선순위를 정확히 판단할 수 있습니다.'
+      },
+      {
+        bad: 'I want to ask you about...',
+        good: 'I am writing to inquire about... / Could you clarify...?',
+        why: "'I want to'는 직설적으로 들릴 수 있으므로 'would like to'나 정중한 의문문을 권장합니다."
+      },
+      {
+        bad: 'Let me know if you have any problem.',
+        good: 'Please let me know if you have any questions or concerns.',
+        why: "'problem'은 부정적 어감이 강하므로 'questions or concerns'로 부드럽게 표현합니다."
+      },
+      {
+        bad: 'I will check and tell you.',
+        good: 'I will look into this and get back to you shortly.',
+        why: "'look into(파악하다)'와 'get back to you(다시 회신드리다)'가 실무 표준 표현입니다."
+      },
+    ];
+
+    const state = {
+      mainTab: 'builder',
+      scenario: 'request',
+      tone: 'formal',
+      showKo: true,
+      phraseCat: 'all',
+      phraseQuery: '',
+      favs: new Set(),
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 1800);
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg || '복사되었습니다.')).catch(() => {});
+      }
+    }
+
+    // TTS (en-US)
+    let enVoice = null;
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      enVoice =
+        voices.find(v => v.lang === 'en-US' && /google|samantha|aria|jenny|zira/i.test(v.name)) ||
+        voices.find(v => v.lang === 'en-US') ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+        null;
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakEN(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('현재 브라우저에서는 음성 재생을 지원하지 않습니다.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'en-US';
+      u.rate = 0.96;
+      if (enVoice) u.voice = enVoice;
+      window.speechSynthesis.speak(u);
+    }
+
+    function loadStorage() {
+      try {
+        const rawFav = localStorage.getItem(FAV_KEY);
+        if (rawFav) state.favs = new Set(JSON.parse(rawFav));
+      } catch (e) {}
+      try {
+        const savedSender = localStorage.getItem(SENDER_KEY);
+        if (savedSender) document.getElementById('inpSender').value = savedSender;
+      } catch (e) {}
+    }
+
+    function saveFavs() {
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(state.favs)));
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 1. 이메일 생성기 로직
+    // =========================================================
+    function renderScenarios() {
+      const grid = document.getElementById('scenarioGrid');
+      grid.innerHTML = Object.entries(TEMPLATES).map(([key, item]) => {
+        const active = state.scenario === key;
+        return `
+          <button type="button" data-sc="${key}"
+            class="px-2.5 py-2 rounded-xl text-xs font-bold text-left transition flex items-center gap-1.5 border ${
+              active
+                ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }">
+            <span>${item.icon}</span>
+            <span class="truncate">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-sc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.scenario = btn.getAttribute('data-sc');
+          const tpl = TEMPLATES[state.scenario];
+          document.getElementById('inpTopic').placeholder = `예: ${tpl.defaultTopic}`;
+          document.getElementById('inpDeadline').placeholder = `예: ${tpl.defaultDeadline}`;
+          renderScenarios();
+          generateEmail();
+        });
+      });
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById('outBody').value.trim();
+      const cnt = text ? text.split(/\s+/).length : 0;
+      document.getElementById('wordCountBadge').textContent = `${cnt} words`;
+    }
+
+    function generateEmail() {
+      const tpl = TEMPLATES[state.scenario];
+      const toneData = tpl.tones[state.tone];
+
+      const recipient = document.getElementById('inpRecipient').value.trim() || 'Team';
+      const sender = document.getElementById('inpSender').value.trim() || '[Your Name]';
+      const topic = document.getElementById('inpTopic').value.trim() || tpl.defaultTopic;
+      const deadline = document.getElementById('inpDeadline').value.trim() || tpl.defaultDeadline;
+      const hasAttach = document.getElementById('chkAttach').checked;
+      const extra = document.getElementById('inpExtra').value.trim();
+
+      const attachEn = hasAttach
+        ? (state.tone === 'formal'
+          ? ' Please find the relevant file attached for your reference.'
+          : ' I have attached the relevant file for your reference.')
+        : '';
+      const attachKo = hasAttach ? ' 참고하실 수 있도록 관련 파일을 첨부해 드립니다.' : '';
+
+      const extraEn = extra ? `\n\n${extra}` : '';
+      const extraKo = extra ? `\n\n(추가 메모: ${extra})` : '';
+
+      const repl = (str) => str
+        .replace(/\{recipient\}/g, recipient)
+        .replace(/\{sender\}/g, sender)
+        .replace(/\{topic\}/g, topic)
+        .replace(/\{deadline\}/g, deadline)
+        .replace(/\{attach_en\}/g, attachEn)
+        .replace(/\{attach_ko\}/g, attachKo)
+        .replace(/\{extra_en\}/g, extraEn)
+        .replace(/\{extra_ko\}/g, extraKo);
+
+      document.getElementById('previewBadge').textContent = `${tpl.label} · ${TONE_LABELS[state.tone]}`;
+      document.getElementById('outSubject').textContent = repl(toneData.subject);
+      document.getElementById('outBody').value = repl(toneData.body);
+      document.getElementById('outKo').textContent = repl(toneData.ko);
+      updateWordCount();
+    }
+
+    // =========================================================
+    // 2. 실무 표현 사전 로직
+    // =========================================================
+    function renderPhraseCats() {
+      const wrap = document.getElementById('phraseCatTabs');
+      wrap.innerHTML = PHRASE_CATS.map(c => {
+        const cnt = c.id === 'all'
+          ? PHRASES.length
+          : c.id === 'fav'
+            ? state.favs.size
+            : PHRASES.filter(p => p.cat === c.id).length;
+        const active = state.phraseCat === c.id;
+        return `
+          <button type="button" data-pcat="${c.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${
+              active ? 'bg-violet-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            <span>${c.label}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}">${cnt}</span>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-pcat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.phraseCat = btn.getAttribute('data-pcat');
+          renderPhraseCats();
+          renderPhrases();
+        });
+      });
+    }
+
+    function renderPhrases() {
+      const q = state.phraseQuery.trim().toLowerCase();
+      const filtered = PHRASES.filter(p => {
+        const matchCat = state.phraseCat === 'all' ||
+          (state.phraseCat === 'fav' ? state.favs.has(p.id) : p.cat === state.phraseCat);
+        if (!matchCat) return false;
+        if (!q) return true;
+        return `${p.en} ${p.ko} ${PHRASE_CAT_MAP[p.cat]} ${TONE_LABELS[p.tone]}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('phraseCount').textContent = filtered.length;
+      document.getElementById('favCount').textContent = state.favs.size;
+
+      const grid = document.getElementById('phraseGrid');
+      const empty = document.getElementById('phraseEmpty');
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const toneStyle = {
+        formal: 'bg-indigo-50 text-indigo-700',
+        standard: 'bg-emerald-50 text-emerald-700',
+        concise: 'bg-amber-50 text-amber-700',
+      };
+
+      grid.innerHTML = filtered.map(p => {
+        const isFav = state.favs.has(p.id);
+        return `
+          <article class="card-hover bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${PHRASE_CAT_MAP[p.cat]}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${toneStyle[p.tone]}">${TONE_LABELS[p.tone].split(' ')[0]}</span>
+                </div>
+                <button type="button" data-fav="${p.id}"
+                  class="text-lg leading-none transition hover:scale-110 ${isFav ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}">
+                  ${isFav ? '★' : '☆'}
+                </button>
+              </div>
+              <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${p.en}</div>
+              <div class="text-xs text-slate-500">${p.ko}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-2.5 border-t border-slate-100">
+              <button type="button" data-copy-p="${p.id}"
+                class="flex-1 py-1.5 px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">
+                📋 복사
+              </button>
+              <button type="button" data-speak-p="${p.id}"
+                class="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                🔊 듣기
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-fav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-fav');
+          if (state.favs.has(id)) {
+            state.favs.delete(id);
+            showToast('즐겨찾기에서 해제했습니다.');
+          } else {
+            state.favs.add(id);
+            showToast('즐겨찾기에 저장했습니다.');
+          }
+          saveFavs();
+          renderPhraseCats();
+          renderPhrases();
+        });
+      });
+      grid.querySelectorAll('[data-copy-p]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = PHRASES.find(x => x.id === btn.getAttribute('data-copy-p'));
+          if (item) copyText(item.en, '표현이 복사되었습니다.');
+        });
+      });
+      grid.querySelectorAll('[data-speak-p]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = PHRASES.find(x => x.id === btn.getAttribute('data-speak-p'));
+          if (item) speakEN(item.en);
+        });
+      });
+    }
+
+    // =========================================================
+    // 3. 약어 · 에티켓 가이드 렌더링
+    // =========================================================
+    function renderGuide() {
+      document.getElementById('abbrGrid').innerHTML = ABBRS.map(a => `
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-sm font-black text-violet-700">${a.code}</span>
+            <span class="text-[11px] font-semibold text-slate-400 truncate">${a.full}</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${a.desc}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('tipGrid').innerHTML = TIPS.map(t => `
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2">
+          <div class="text-xs text-rose-600 line-through font-semibold">❌ ${t.bad}</div>
+          <div class="text-xs sm:text-sm text-emerald-700 font-extrabold">✅ ${t.good}</div>
+          <p class="text-xs text-slate-500 leading-relaxed pt-1 border-t border-slate-200/60">${t.why}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 초기화
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      renderScenarios();
+      generateEmail();
+      renderPhraseCats();
+      renderPhrases();
+      renderGuide();
+
+      // 메인 탭 전환
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-main-tab');
+          state.mainTab = tab;
+          document.querySelectorAll('[data-main-tab]').forEach(b => {
+            const active = b.getAttribute('data-main-tab') === tab;
+            b.className = `main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          document.getElementById('panelBuilder').classList.toggle('hidden', tab !== 'builder');
+          document.getElementById('panelPhrases').classList.toggle('hidden', tab !== 'phrases');
+          document.getElementById('panelGuide').classList.toggle('hidden', tab !== 'guide');
+        });
+      });
+
+      // 어조 버튼
+      document.querySelectorAll('.tone-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tone = btn.getAttribute('data-tone');
+          document.querySelectorAll('.tone-btn').forEach(b => {
+            const active = b === btn;
+            b.className = `tone-btn py-2 rounded-lg text-xs font-bold transition ${
+              active ? 'bg-white text-violet-700 shadow-2xs' : 'text-slate-600'
+            }`;
+          });
+          generateEmail();
+        });
+      });
+
+      // 입력 변화 시 실시간 생성
+      ['inpRecipient', 'inpTopic', 'inpDeadline', 'inpExtra'].forEach(id => {
+        document.getElementById(id).addEventListener('input', generateEmail);
+      });
+      document.getElementById('inpSender').addEventListener('input', (e) => {
+        try { localStorage.setItem(SENDER_KEY, e.target.value); } catch (err) {}
+        generateEmail();
+      });
+      document.getElementById('chkAttach').addEventListener('change', generateEmail);
+      document.getElementById('outBody').addEventListener('input', updateWordCount);
+
+      // 복사 & 발음 & 해석 토글
+      document.getElementById('btnCopySubject').addEventListener('click', () => {
+        copyText(document.getElementById('outSubject').textContent, '영문 제목이 복사되었습니다.');
+      });
+      document.getElementById('btnCopyBody').addEventListener('click', () => {
+        copyText(document.getElementById('outBody').value, '영문 본문이 복사되었습니다.');
+      });
+      document.getElementById('btnCopyAll').addEventListener('click', () => {
+        const subj = document.getElementById('outSubject').textContent;
+        const body = document.getElementById('outBody').value;
+        copyText(`Subject: ${subj}\n\n${body}`, '제목과 본문이 모두 복사되었습니다.');
+      });
+      document.getElementById('btnSpeakEmail').addEventListener('click', () => {
+        speakEN(document.getElementById('outBody').value);
+      });
+      document.getElementById('btnToggleKo').addEventListener('click', (e) => {
+        state.showKo = !state.showKo;
+        document.getElementById('koPreviewWrap').classList.toggle('hidden', !state.showKo);
+        e.currentTarget.textContent = state.showKo ? '🇰🇷 해석 숨기기' : '🇰🇷 해석 보기';
+      });
+
+      // 표현 검색
+      document.getElementById('phraseSearch').addEventListener('input', (e) => {
+        state.phraseQuery = e.target.value;
+        renderPhrases();
+      });
+    });
+  </script>
+</body>
+</html>
