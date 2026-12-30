@@ -3,7 +3,7 @@
  *
  * [사용 방법] 각 HTML 페이지의 </main> 직전에 아래 2줄을 그대로 추가하세요.
  *   <script src="https://ads-partners.coupang.com/g.js"></script>
- *   <script src="./coupang_banner.js" data-category="finance"></script>
+ *   <script src="./coupang_banner.js" data-category="default"></script>
  *
  * [주의] 쿠팡 파트너스 g.js는 내부적으로 document.write()를 사용하므로
  *       async 또는 defer 속성을 붙이지 말고 동기 방식으로 로드해야 합니다.
@@ -42,7 +42,7 @@
   try {
     document.write(
       '<section class="mt-6 bg-white/85 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-xs p-4 text-center space-y-2.5 overflow-hidden" aria-label="추천 상품 배너">' +
-      '<div class="flex justify-center overflow-hidden">'
+      '<div style="width:' + bannerW + 'px; max-width:100%; margin:0 auto; overflow:hidden; display:flex; justify-content:center;">'
     );
 
     new PartnersCoupang.G({
