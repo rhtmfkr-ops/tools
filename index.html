@@ -3,14 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="설치나 로그인 없이 브라우저에서 바로 쓰는 무료 웹 도구 및 미니게임 40종 모음. PDF 편집, 연봉·퇴직금·적금·복리·커버드콜 시뮬레이터, 맞춤법 퀴즈, 비즈니스 영어 이메일, 일본어·한자 학습기, 강아지·고양이 백과사전, 달걀 난각번호 해석기를 제공합니다." />
+  <meta name="description" content="설치나 로그인 없이 브라우저에서 바로 쓰는 무료 웹 도구 및 미니게임 42종 모음. PDF 편집, 연봉·퇴직금·적금·복리·커버드콜 시뮬레이터, 맞춤법 퀴즈, 비즈니스 영어 이메일, 일본어·한자 학습기, 강아지·고양이 백과사전, 달걀 난각번호 해석기를 제공합니다." />
   <meta name="keywords" content="워크스마트 랩, WorkSmart Lab, 무료 웹 도구, PDF 통합, 연봉 계산기, 퇴직금, 적금 복리 커버드콜, 더치페이, 맞춤법 퀴즈, 비즈니스 영어 이메일, 한자 사자성어, 강아지 백과사전, 고양이 백과사전, 달걀 난각번호, D-day, 로또, 사주, 미니게임" />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://rhtmfkr-ops.github.io/tools/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="워크스마트 랩 (WorkSmart Lab) | 무료 웹 도구 · 미니게임 40종 모음" />
-  <meta property="og:description" content="100% 브라우저 로컬 처리, 무설치·무로그인 실용 웹 도구와 학습기·백과사전·미니게임 40종을 한곳에 모았습니다." />
+  <meta property="og:title" content="워크스마트 랩 (WorkSmart Lab) | 무료 웹 도구 · 미니게임 42종 모음" />
+  <meta property="og:description" content="100% 브라우저 로컬 처리, 무설치·무로그인 실용 웹 도구와 학습기·백과사전·미니게임 42종을 한곳에 모았습니다." />
   <meta property="og:url" content="https://rhtmfkr-ops.github.io/tools/" />
+    <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="WorkSmart Lab" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>워크스마트 랩 (WorkSmart Lab) | 무료 웹 도구 모음</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,7 +40,7 @@
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "워크스마트 랩 무료 웹 도구 모음",
-    "description": "100% 브라우저 로컬 처리, 무설치·무로그인으로 바로 쓰는 업무·금융·학습·일상 웹 도구 및 미니게임 40종 모음",
+    "description": "100% 브라우저 로컬 처리, 무설치·무로그인으로 바로 쓰는 업무·금융·학습·일상 웹 도구 및 미니게임 42종 모음",
     "url": "https://rhtmfkr-ops.github.io/tools/",
     "publisher": {
       "@type": "Organization",
@@ -516,17 +524,6 @@
 
       // 5. 게임
       {
-        title: '꼬마 곰의 신화 마을 (텍스트 머드 RPG)',
-        group: 'game',
-        category: '게임 · RPG',
-        description: '추억의 텍스트 머드 감성을 귀여운 신화 마을로 구현한 싱글 RPG입니다. 명령어와 버튼으로 12개 구역을 탐험하고 보스 어흥이에 도전하세요.',
-        keywords: '게임 텍스트 머드 mud rpg 곰돌이 신화 마을 도깨비 명령어 레트로 파란화면',
-        url: './myth_mud_game.html',
-        icon: '🐻',
-        accentBg: 'bg-indigo-50',
-        badgeBg: 'bg-indigo-50 text-indigo-700',
-      },
-      {
         title: '반응속도 테스트',
         group: 'game',
         category: '게임 · 순발력',
@@ -668,7 +665,18 @@
         icon: '🟦',
         accentBg: 'bg-indigo-50',
         badgeBg: 'bg-indigo-50 text-indigo-700',
-      },      
+      },
+      {
+        title: '꼬마 곰의 신화 마을 (텍스트 머드 RPG)',
+        group: 'game',
+        category: '게임 · RPG',
+        description: '추억의 텍스트 머드 감성을 귀여운 신화 마을로 구현한 싱글 RPG입니다. 명령어와 버튼으로 12개 구역을 탐험하고 보스 어흥이에 도전하세요.',
+        keywords: '게임 텍스트 머드 mud rpg 곰돌이 신화 마을 도깨비 명령어 레트로 파란화면',
+        url: './myth_mud_game.html',
+        icon: '🐻',
+        accentBg: 'bg-indigo-50',
+        badgeBg: 'bg-indigo-50 text-indigo-700',
+      },
     ];
 
     const state = {
@@ -734,8 +742,12 @@
       }
 
       if (empty) empty.classList.add('hidden');
-      grid.innerHTML = filtered.map(tool => `
-        <a href="${tool.url}" target="_blank" rel="noopener noreferrer"
+      const isAppMode = isStandaloneApp();
+      grid.innerHTML = filtered.map(tool => {
+        const isLocal = tool.url.startsWith('./');
+        const linkAttrs = (isAppMode && isLocal) ? '' : 'target="_blank" rel="noopener noreferrer"';
+        return `
+        <a href="${tool.url}" ${linkAttrs}
           class="tool-card group rounded-2xl p-5 flex flex-col justify-between h-full">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -760,7 +772,52 @@
             </svg>
           </div>
         </a>
-      `).join('');
+      `;
+      }).join('');
+    }
+
+    // =========================================================
+    // [PWA 앱 모드 감지 · 서비스 워커 등록 · 원클릭 설치]
+    // =========================================================
+    let deferredInstallPrompt = null;
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function initPWA() {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      const btnOpen = document.getElementById('btnOpenShortcutGuide');
+      if (isStandaloneApp() && btnOpen) {
+        btnOpen.classList.add('hidden');
+        return;
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (btnOpen) {
+          btnOpen.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            <span class="hidden sm:inline">앱 설치</span>
+            <span class="sm:hidden">앱 설치</span>
+          `;
+          btnOpen.classList.remove('text-slate-700', 'bg-slate-100', 'hover:bg-slate-200', 'border-slate-200/80');
+          btnOpen.classList.add('text-white', 'bg-indigo-600', 'hover:bg-indigo-700', 'border-indigo-600');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (btnOpen) btnOpen.classList.add('hidden');
+      });
     }
 
     // =========================================================
@@ -838,7 +895,17 @@
           </ol>`;
       }
 
-      btnOpen.addEventListener('click', () => {
+      btnOpen.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try {
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+              deferredInstallPrompt = null;
+            }
+          } catch {}
+          return;
+        }
         guideBody.innerHTML = getDeviceGuideHtml();
         modal.classList.remove('hidden');
       });
@@ -864,6 +931,7 @@
         });
       }
 
+      initPWA();
       renderCategoryTabs();
       renderTools();
       initShortcutGuideModal();
