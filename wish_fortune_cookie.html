@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 즐기는 2027 정미년 새해 소원 포춘쿠키 & 작심삼일 진단기. 소원을 입력하고 포춘쿠키를 깨면 달성 확률, 예상 위기 시점, 첫 주 생존 미션과 결과 카드(PNG)를 즉시 확인할 수 있습니다." />
+  <title>2027 새해 소원 포춘쿠키 · 작심삼일 진단기 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(254, 243, 199, 0.65) 0px, transparent 45%),
+        radial-gradient(at 90% 10%, rgba(255, 228, 230, 0.5) 0px, transparent 44%),
+        radial-gradient(at 50% 95%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    @keyframes floatCookie {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    .cookie-idle {
+      animation: floatCookie 2.8s ease-in-out infinite;
+    }
+
+    @keyframes shakeHard {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      15% { transform: translate(-8px, -3px) rotate(-6deg) scale(1.04); }
+      35% { transform: translate(8px, 2px) rotate(6deg) scale(1.06); }
+      55% { transform: translate(-6px, -2px) rotate(-4deg) scale(1.08); }
+      75% { transform: translate(6px, 2px) rotate(4deg) scale(1.05); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    }
+    .cookie-shake {
+      animation: shakeHard 0.42s ease-in-out;
+    }
+
+    @keyframes slipOut {
+      0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slip-reveal {
+      animation: slipOut 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .cookie-half-left {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transform-origin: center;
+    }
+    .cookie-half-right {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transform-origin: center;
+    }
+    .is-cracked .cookie-half-left {
+      transform: translate(-34px, 10px) rotate(-22deg);
+    }
+    .is-cracked .cookie-half-right {
+      transform: translate(34px, 10px) rotate(22deg);
+    }
+
+    .cat-btn.is-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 (로고 + 도구 모음 복귀 버튼) -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnSound"
+          class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          🔊 효과음 ON
+        </button>
+        <a href="./" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- 타이틀 영역 -->
+    <section class="text-center space-y-2">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-amber-200 text-xs font-bold text-amber-800 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        <span>2027 정미년(丁未年) · 100% 브라우저 로컬 처리</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        🥠 2027 새해 소원 포춘쿠키 &amp; 작심삼일 진단기
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
+        올해 이루고 싶은 소원을 적고 포춘쿠키를 깨 보세요. 달성 확률, 작심삼일 위기 시점, 첫 주 생존 미션과 공유용 결과 카드(PNG)를 바로 만들어 드립니다.
+      </p>
+    </section>
+
+    <!-- 입력 & 쿠키 카드 -->
+    <section id="inputSection" class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-2xl mx-auto space-y-5">
+
+      <!-- Step 1: 소원 카테고리 -->
+      <div class="space-y-2">
+        <label class="block text-xs font-extrabold text-slate-700">1. 새해 소원 분야 선택</label>
+        <div id="categoryGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+      </div>
+
+      <!-- Step 2: 소원 내용 & 이름 -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-4 space-y-1.5">
+          <label for="userName" class="block text-xs font-extrabold text-slate-700">이름 / 닉네임 <span class="text-slate-400 font-medium">(선택)</span></label>
+          <input id="userName" type="text" maxlength="12" placeholder="예: 홍길동"
+            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 transition" />
+        </div>
+        <div class="sm:col-span-8 space-y-1.5">
+          <label for="wishInput" class="block text-xs font-extrabold text-slate-700">2. 2027년 꼭 이루고 싶은 소원 한 줄</label>
+          <input id="wishInput" type="text" maxlength="50" placeholder="예: 주 3회 러닝하고 체지방 5kg 감량하기"
+            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 transition" />
+        </div>
+      </div>
+
+      <!-- 추천 소원 프리셋 -->
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-bold text-slate-400">빠른 입력 (클릭하면 자동 입력됩니다)</div>
+        <div id="presetChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Step 3: 현재 의지력 레벨 -->
+      <div class="space-y-2 pt-1">
+        <div class="flex items-center justify-between">
+          <label for="willRange" class="text-xs font-extrabold text-slate-700">3. 지금 나의 의지력 온도</label>
+          <span id="willLabel" class="text-xs font-extrabold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">Lv.3 평범하지만 해볼 만함</span>
+        </div>
+        <input id="willRange" type="range" min="1" max="5" step="1" value="3"
+          class="w-full accent-amber-500 cursor-pointer" />
+        <div class="flex justify-between text-[10px] font-semibold text-slate-400 px-0.5">
+          <span>Lv.1 솔직히 자신 없음</span>
+          <span>Lv.3 반반</span>
+          <span>Lv.5 무조건 해냄</span>
+        </div>
+      </div>
+
+      <!-- 인터랙티브 포춘쿠키 영역 -->
+      <div class="pt-2 border-t border-slate-100 flex flex-col items-center text-center space-y-3">
+        <button type="button" id="cookieStage" aria-label="포춘쿠키 깨기"
+          class="group relative w-52 h-40 flex items-center justify-center cursor-pointer focus:outline-none">
+          <!-- 반짝임 배경 -->
+          <div class="absolute inset-4 rounded-full bg-amber-100/70 blur-xl group-hover:bg-amber-200/80 transition"></div>
+
+          <!-- SVG 포춘쿠키 (좌/우 분리 가능 구조) -->
+          <svg id="cookieSvg" viewBox="0 0 220 160" class="relative w-48 h-36 drop-shadow-md cookie-idle">
+            <!-- 쪽지 (깨질 때 드러남) -->
+            <g id="paperSlipSvg" opacity="0" style="transition: opacity 0.35s ease, transform 0.35s ease; transform: translateY(8px);">
+              <rect x="64" y="64" width="92" height="28" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" />
+              <line x1="74" y1="74" x2="146" y2="74" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
+              <line x1="84" y1="83" x2="136" y2="83" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" />
+            </g>
+            <!-- 왼쪽 반쪽 -->
+            <g class="cookie-half-left">
+              <path d="M110 34 C72 22, 30 56, 36 100 C40 124, 68 134, 92 118 C100 112, 106 96, 110 82 Z"
+                fill="#f59e0b" stroke="#b45309" stroke-width="3" stroke-linejoin="round" />
+              <path d="M104 44 C76 38, 48 64, 52 96 C55 110, 72 116, 86 106"
+                fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+              <path d="M108 82 C95 86, 80 96, 72 110" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round" opacity="0.55" />
+            </g>
+            <!-- 오른쪽 반쪽 -->
+            <g class="cookie-half-right">
+              <path d="M110 34 C148 22, 190 56, 184 100 C180 124, 152 134, 128 118 C120 112, 114 96, 110 82 Z"
+                fill="#fbbf24" stroke="#b45309" stroke-width="3" stroke-linejoin="round" />
+              <path d="M116 44 C144 38, 172 64, 168 96 C165 110, 148 116, 134 106"
+                fill="none" stroke="#fef3c7" stroke-width="4" stroke-linecap="round" opacity="0.8" />
+              <path d="M112 82 C125 86, 140 96, 148 110" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round" opacity="0.55" />
+            </g>
+          </svg>
+        </button>
+
+        <button type="button" id="btnCrack"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm sm:text-base font-black shadow-md transition active:scale-[0.98]">
+          🥠 포춘쿠키 깨고 진단 결과 보기
+        </button>
+        <p id="formError" class="hidden text-xs font-bold text-rose-600">소원 한 줄을 입력하거나 위 추천 소원을 선택해 주세요.</p>
+      </div>
+    </section>
+
+    <!-- 진단 결과 카드 영역 -->
+    <section id="resultSection" class="hidden max-w-2xl mx-auto space-y-4 slip-reveal">
+      <div class="bg-white/95 rounded-3xl border-2 border-amber-200 shadow-md overflow-hidden">
+        <!-- 상단 결과 배너 -->
+        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white px-5 py-5 sm:px-7 sm:py-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="resCategoryBadge" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-extrabold">
+              2027 정미년 소원 진단서
+            </span>
+            <span id="resGradeBadge" class="px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-black">
+              갓생 유망주
+            </span>
+          </div>
+          <div class="text-xs text-slate-300 font-semibold mb-1" id="resOwnerLine">2027년 새해 소원</div>
+          <h2 id="resWishTitle" class="text-lg sm:text-xl font-black leading-snug text-white"></h2>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-5">
+          <!-- 달성 확률 게이지 -->
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-4 space-y-2.5">
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-amber-900">2027년 소원 달성 확률</div>
+                <div id="resProbComment" class="text-xs text-slate-600 mt-0.5"></div>
+              </div>
+              <div class="text-3xl sm:text-4xl font-black text-amber-600 tabular-nums leading-none">
+                <span id="resProbVal">0</span><span class="text-lg font-extrabold">%</span>
+              </div>
+            </div>
+            <div class="w-full h-3 rounded-full bg-white border border-amber-200 overflow-hidden">
+              <div id="resProbBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-700" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- 포춘쿠키 쪽지 한 마디 -->
+          <div class="rounded-2xl bg-slate-50 border-l-4 border-amber-500 px-4 py-3.5 space-y-1">
+            <div class="text-[11px] font-extrabold text-amber-700">🥠 포춘쿠키 속 2027 행운 메시지</div>
+            <p id="resFortuneQuote" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed"></p>
+          </div>
+
+          <!-- 작심삼일 위기 경보 2열 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-rose-50/70 border border-rose-200/80 p-4 space-y-1.5">
+              <div class="text-xs font-extrabold text-rose-700">🚨 작심삼일 예상 위기 시점</div>
+              <p id="resCrisisTime" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed"></p>
+            </div>
+            <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200/80 p-4 space-y-1.5">
+              <div class="text-xs font-extrabold text-indigo-700">😈 최대 방해꾼 경계 대상</div>
+              <p id="resVillain" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- 첫 주 생존 미션 3가지 -->
+          <div class="rounded-2xl bg-emerald-50/60 border border-emerald-200/80 p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-emerald-800">✅ 작심삼일 돌파 · 첫 주 초소형 생존 미션 3가지</div>
+            <ol id="resMissions" class="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium list-decimal pl-5"></ol>
+          </div>
+
+          <!-- 행운 키워드 & 아이템 -->
+          <div class="grid grid-cols-2 gap-2.5 text-center text-xs">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+              <div class="text-[11px] font-bold text-slate-400">행운의 실천 아이템</div>
+              <div id="resLuckyItem" class="font-extrabold text-slate-900 mt-0.5"></div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+              <div class="text-[11px] font-bold text-slate-400">행운의 요일 · 시간대</div>
+              <div id="resLuckyTime" class="font-extrabold text-slate-900 mt-0.5"></div>
+            </div>
+          </div>
+
+          <!-- 액션 버튼 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" id="btnDownloadPng"
+              class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+              🖼️ 결과 카드 PNG 저장
+            </button>
+            <button type="button" id="btnCopyText"
+              class="px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+              📋 카톡·블로그 텍스트 복사
+            </button>
+            <button type="button" id="btnRetry"
+              class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold transition">
+              🔄 다른 소원 뽑기
+            </button>
+          </div>
+          <p id="copyToast" class="hidden text-center text-xs font-bold text-emerald-700"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 내가 뽑은 2027 소원 기록 (localStorage) -->
+    <section id="historySection" class="hidden max-w-2xl mx-auto bg-white/90 rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-xs sm:text-sm font-extrabold text-slate-800">🗂️ 내가 뽑은 2027 소원 기록 (최대 10개)</h2>
+        <button type="button" id="btnClearHistory" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition">전체 삭제</button>
+      </div>
+      <div id="historyList" class="space-y-2 text-xs"></div>
+    </section>
+
+    <!-- 하단 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="default"></script>
+
+  </main>
+
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    입력한 소원과 기록은 외부 서버로 전송되지 않으며 본인 브라우저(localStorage)에만 저장됩니다.
+  </footer>
+
+  <!-- PNG 생성용 숨김 캔버스 -->
+  <canvas id="exportCanvas" width="900" height="1160" class="hidden"></canvas>
+
+  <script>
+    const HISTORY_KEY = 'worksmart_2027_wish_cookie_v1';
+
+    const CATEGORIES = [
+      {
+        id: 'health',
+        label: '건강·운동',
+        icon: '🏃',
+        presets: ['주 3회 러닝 습관 만들기', '체지방 5kg 감량하기', '매일 물 2L 마시고 일찍 자기'],
+        crises: [
+          '1월 4일 퇴근 후 현관문을 열며 "오늘은 추우니까 내일부터"를 외치는 순간',
+          '첫 주 근육통이 올라온 1월 5일 아침, 알람을 끄고 이불 속으로 파고드는 순간',
+          '1월 셋째 주 회식 다음 날 "어차피 이번 주는 망했다"며 운동 가방을 내려놓는 밤',
+        ],
+        villains: [
+          '배달앱 야식 할인 쿠폰 + 영하의 출퇴근 날씨 콤보',
+          '"운동했으니 이 정도는 먹어도 돼"라는 달콤한 보상 심리',
+          '퇴근 후 소파에 10분만 누웠다가 일어나겠다는 거짓 다짐',
+        ],
+        missions: [
+          '운동복·운동화를 전날 밤 현관 앞에 미리 꺼내 두기',
+          '첫 주에는 강도보다 "15분만 나가서 걷기"로 진입 장벽 낮추기',
+          '체중계 숫자 대신 달력에 운동한 날 O 표시 3개 채우기',
+          '야식 생각날 때 따뜻한 물 한 잔 마시고 10분만 버텨보기',
+        ],
+        luckyItems: ['미끄럼 방지 운동화', '눈금 표시 텀블러', '심박수 체크 스마트밴드'],
+      },
+      {
+        id: 'finance',
+        label: '재테크·저축',
+        icon: '💰',
+        presets: ['월급 50% 이상 저축·투자하기', '비상금 1,000만 원 모으기', '불필요한 구독·배달비 절반 줄이기'],
+        crises: [
+          '1월 15일 카드 결제일 직전, "신년 맞이 세일인데 이건 필수품"이라며 장바구니를 채우는 밤',
+          '설 연휴 직후 지출이 커져 가계부 앱 열기를 3일 이상 미루는 순간',
+          '월급날 다음 날, 자동이체 설정을 미루고 소소한 소비를 시작하는 오후',
+        ],
+        villains: [
+          '"오늘까지만 특가" 알림과 새벽 시간대 원클릭 쇼핑',
+          '매달 소리 없이 빠져나가는 미사용 구독 서비스와 습관성 커피·배달',
+          '남의 수익률 인증 글에 흔들리는 조급한 추격 매수 심리',
+        ],
+        missions: [
+          '월급날 익일로 자동이체(적금·투자 계좌) 금액부터 먼저 고정하기',
+          '최근 3개월 카드 명세서에서 안 쓰는 정기구독 1개 즉시 해지하기',
+          '5만 원 이상 소비 전 "24시간 장바구니 보류" 규칙 적용하기',
+          '일주일 동안 지출 내역을 하루 1분씩 메모장에 기록하기',
+        ],
+        luckyItems: ['월간 가계부 시트', '자동이체 전용 통장', '영수증 정리 클립'],
+      },
+      {
+        id: 'study',
+        label: '공부·외국어',
+        icon: '📚',
+        presets: ['일본어·영어 기초 회화 마스터', '직무 관련 자격증 1개 취득하기', '한 달에 책 2권 완독하기'],
+        crises: [
+          '1월 6일 저녁, 완벽한 공부 계획표만 2시간째 꾸미고 정작 첫 페이지를 못 넘기는 순간',
+          '주말에 몰아서 5시간 하겠다고 미뤘다가 일요일 밤 10시에 책을 펼치는 순간',
+          '어려운 단원 하나에서 막혀 유튜브 공부법 영상만 1시간 시청하는 밤',
+        ],
+        villains: [
+          '책상 위 뒤집어 놓지 않은 스마트폰과 끝없는 쇼츠 알고리즘',
+          '"완벽하게 준비되면 시작해야지"라는 완벽주의형 미루기',
+          '퇴근·하교 후 밀려오는 피로감과 내일의 나에게 넘기는 습관',
+        ],
+        missions: [
+          '하루 목표를 "단어 5개" 또는 "책 5쪽"으로 줄여 매일 성공 경험 쌓기',
+          '출퇴근·이동 시간 10분을 전용 오디오·플래시카드 시간으로 고정하기',
+          '공부 시작 전 스마트폰을 방해금지 모드로 바꾸고 손 안 닿는 곳에 두기',
+          '첫 주 일요일 저녁, 1주일 배운 내용 3줄만 노트에 요약하기',
+        ],
+        luckyItems: ['형광펜 3색 세트', '스톱워치 타이머', '포켓 단어장'],
+      },
+      {
+        id: 'career',
+        label: '업무·커리어',
+        icon: '💼',
+        presets: ['업무 자동화로 칼퇴 루틴 만들기', '포트폴리오·블로그 꾸준히 쌓기', '연봉 협상·커리어 업그레이드'],
+        crises: [
+          '1월 둘째 주 바쁜 업무가 몰리며 "이 프로젝트만 끝나고 정리하자"고 미루는 순간',
+          '남들과 비교하며 "지금 시작해봤자 늦었나?"라는 번아웃이 스치는 수요일 오후',
+          '퇴근 후 피곤해서 기록을 하루 거른 뒤 그대로 2주가 지나가는 순간',
+        ],
+        villains: [
+          '우선순위 없이 쏟아지는 급한 일과 잦은 메신저 인터럽트',
+          '결과물이 완벽하지 않으면 공개하지 않으려는 자기 검열',
+          '기록 없이 머릿속으로만 정리하고 흘려보내는 업무 습관',
+        ],
+        missions: [
+          '매일 출근 직후 오늘 반드시 끝낼 핵심 업무 3가지만 먼저 적기',
+          '주 1회 금요일 오후, 이번 주 해결한 문제·성과를 3줄로 기록하기',
+          '반복되는 수작업 1가지를 골라 템플릿·단축키로 시간 줄이기',
+          '커리어 목표 관련 레퍼런스 1개를 즐겨찾기해 첫 주 안에 실행하기',
+        ],
+        luckyItems: ['A5 업무 노트', '노이즈 캔슬링 이어폰', '단축키 치트시트'],
+      },
+      {
+        id: 'life',
+        label: '일상·관계',
+        icon: '🏡',
+        presets: ['가족·소중한 사람과 여행 다녀오기', '집 정리정돈·미니멀 라이프 실천', '아침 30분 일찍 일어나 여유 찾기'],
+        crises: [
+          '1월 첫 주말, 평일 피로를 보상받겠다며 오후 1시까지 늦잠 자고 리듬이 깨지는 순간',
+          '정리를 마음먹고 서랍을 다 뒤집었다가 지쳐서 다시 그대로 밀어 넣는 오후',
+          '"바쁘니까 다음 달에 연락하지 뭐"라며 소중한 약속을 계속 미루는 순간',
+        ],
+        villains: [
+          '잠들기 직전 침대 위에서 보는 1시간짜리 스마트폰 릴스',
+          '"언젠간 쓸 거야"라며 버리지 못하는 묵은 물건들',
+          '표현하지 않아도 알아주겠지 하는 무심한 일상 습관',
+        ],
+        missions: [
+          '오늘 바로 집 안의 안 쓰는 물건 3개만 골라 비우기',
+          '고마운 가족·지인 1명에게 짧은 안부 메시지 먼저 보내기',
+          '취침 30분 전 스마트폰 충전기를 침대에서 멀리 떨어뜨려 놓기',
+          '1월 중 하루를 미리 캘린더에 "나와 가족을 위한 날"로 확정하기',
+        ],
+        luckyItems: ['따뜻한 머그컵', '탁상 캘린더', '향긋한 핸드크림'],
+      },
+      {
+        id: 'etc',
+        label: '취미·기타',
+        icon: '✨',
+        presets: ['새로운 취미 하나 끝까지 배워보기', '로또 1등·뜻밖의 행운 잡기', '스트레스 덜 받고 매일 웃기'],
+        crises: [
+          '장비만 화려하게 결제해 두고 1월 셋째 주부터 구석에 모셔두기 시작하는 순간',
+          '초반에 생각만큼 실력이 안 늘어 "내 적성이 아닌가?" 고민하는 둘째 주',
+          '주말 약속이 겹치며 한 번 건너뛴 뒤 그대로 흥미가 식어가는 순간',
+        ],
+        villains: [
+          '시작 전부터 최고급 장비부터 찾아보는 장비병',
+          'SNS 속 고수들과 초보 시절의 나를 비교하는 조급함',
+          '취미마저 "잘해야 한다"는 의무감으로 만드는 부담',
+        ],
+        missions: [
+          '초반 2주는 추가 장비 구매 없이 지금 가진 것으로만 즐겨보기',
+          '완성도보다 "재미있었던 순간 1장" 사진으로 남기기',
+          '일주일에 딱 1시간, 방해받지 않는 나만의 취미 시간 예약하기',
+          '부담 없는 원데이 체험이나 기초 튜토리얼 1편 끝까지 따라 하기',
+        ],
+        luckyItems: ['기록용 폴라로이드·앨범', '편안한 후드티', '나만의 플레이리스트'],
+      },
+    ];
+
+    const WILL_LABELS = {
+      1: 'Lv.1 솔직히 작심삼일 예상됨',
+      2: 'Lv.2 마음은 굴뚝같으나 피곤함',
+      3: 'Lv.3 평범하지만 해볼 만함',
+      4: 'Lv.4 올해는 진짜 각 잡았음',
+      5: 'Lv.5 불타는 의지 · 무조건 해냄',
+    };
+
+    const QUOTES = [
+      '2027 정미년, 거창한 결심보다 어제보다 1% 가벼운 반복이 당신의 편이 됩니다.',
+      '작심삼일을 열 번만 다시 시작해도 어느새 한 달의 습관이 완성됩니다.',
+      '완벽한 하루보다, 하기 싫은 날에도 5분만 해낸 하루가 올해를 바꿉니다.',
+      '올해의 행운은 계획표가 아니라 첫 번째 실행 버튼 뒤에 숨어 있습니다.',
+      '속도는 조금 느려도 괜찮습니다. 방향을 잃지 않은 발걸음이 결국 도착합니다.',
+      '오늘 미루지 않은 작은 행동 하나가 연말의 가장 큰 뿌듯함이 됩니다.',
+      '남의 속도에 조급해하지 마세요. 당신만의 리듬이 가장 멀리 가는 지름길입니다.',
+      '2027년은 준비만 하던 소원이 현실의 기록으로 바뀌는 해가 될 것입니다.',
+    ];
+
+    const LUCKY_TIMES = [
+      '화요일 오전 8시', '수요일 저녁 7시', '목요일 점심 직후',
+      '토요일 오전 10시', '일요일 오후 4시', '월요일 출근 직후',
+    ];
+
+    const state = {
+      catId: 'health',
+      soundOn: true,
+      lastResult: null,
+      history: [],
+    };
+
+    // Web Audio API 바삭한 포춘쿠키 효과음
+    let audioCtx = null;
+    function playCrackSound() {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        // 짧은 화이트노이즈 버스트(쿠키 깨지는 바삭 소리)
+        const dur = 0.14;
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.035));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+
+        // 뒤이어 경쾌한 차임음
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          const t = audioCtx.currentTime + 0.12 + idx * 0.065;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.07, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.22);
+        });
+      } catch (e) {}
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h >>> 0);
+    }
+
+    function getCategory(id) {
+      return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const active = cat.id === state.catId;
+        return `
+          <button type="button" data-cat="${cat.id}"
+            class="cat-btn ${active ? 'is-active' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'} border rounded-xl py-2.5 px-2 flex flex-col items-center justify-center gap-1 transition">
+            <span class="text-lg leading-none">${cat.icon}</span>
+            <span class="text-[11px] font-bold">${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.catId = btn.getAttribute('data-cat');
+          renderCategories();
+          renderPresets();
+        });
+      });
+    }
+
+    function renderPresets() {
+      const cat = getCategory(state.catId);
+      const wrap = document.getElementById('presetChips');
+      wrap.innerHTML = cat.presets.map(p => `
+        <button type="button" data-preset="${p.replace(/"/g, '&quot;')}"
+          class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-[11px] font-semibold text-amber-900 transition">
+          + ${p}
+        </button>
+      `).join('');
+
+      wrap.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('wishInput').value = btn.getAttribute('data-preset');
+          document.getElementById('formError').classList.add('hidden');
+        });
+      });
+    }
+
+    function evaluateWish(name, wish, catId, willLv) {
+      const cat = getCategory(catId);
+      const seed = hashString(`${name}|${wish}|${catId}|2027`);
+
+      // 소원 구체성 보너스 (숫자 포함, 길이 적정 시 가산)
+      const hasNumber = /\d/.test(wish);
+      const specificityBonus = (hasNumber ? 8 : 0) + (wish.length >= 10 ? 5 : 0);
+      const baseByWill = { 1: 42, 2: 53, 3: 64, 4: 75, 5: 83 }[willLv] || 64;
+      const variance = (seed % 15) - 5; // -5 ~ +9
+      const prob = Math.max(32, Math.min(97, baseByWill + specificityBonus + variance));
+
+      let grade = '';
+      let probComment = '';
+      if (prob >= 85) {
+        grade = '🏆 2027 갓생 확정형';
+        probComment = '목표가 구체적이고 의지가 탄탄합니다. 첫 주 리듬만 잡으면 달성 가능성이 매우 높습니다.';
+      } else if (prob >= 72) {
+        grade = '🔥 꾸준한 실속 달성형';
+        probComment = '무리한 계획보다 작은 반복을 유지하면 상반기 안에 뚜렷한 변화를 체감할 수 있습니다.';
+      } else if (prob >= 56) {
+        grade = '⚠️ 작심삼일 경계형';
+        probComment = '시작은 좋으나 1월 중순 피로 구간이 고비입니다. 목표 크기를 절반으로 쪼개는 전략이 필수입니다.';
+      } else {
+        grade = '🚨 3일 컷 고위험군';
+        probComment = '지금 상태로는 의지력만으로 버티기 어렵습니다. 환경 세팅과 초소형 미션부터 시작해야 성공합니다.';
+      }
+
+      const crisis = cat.crises[seed % cat.crises.length];
+      const villain = cat.villains[(seed >> 3) % cat.villains.length];
+      const quote = QUOTES[(seed >> 5) % QUOTES.length];
+      const luckyItem = cat.luckyItems[(seed >> 7) % cat.luckyItems.length];
+      const luckyTime = LUCKY_TIMES[(seed >> 9) % LUCKY_TIMES.length];
+
+      // 4개 미션 중 3개 선택
+      const startIdx = seed % cat.missions.length;
+      const missions = [];
+      for (let i = 0; i < 3; i++) {
+        missions.push(cat.missions[(startIdx + i) % cat.missions.length]);
+      }
+
+      return {
+        id: Date.now(),
+        createdAt: new Date().toLocaleDateString('ko-KR'),
+        name: name.trim(),
+        wish: wish.trim(),
+        catId,
+        catLabel: `${cat.icon} ${cat.label}`,
+        willLv,
+        prob,
+        grade,
+        probComment,
+        crisis,
+        villain,
+        quote,
+        missions,
+        luckyItem,
+        luckyTime,
+      };
+    }
+
+    function showResult(res) {
+      state.lastResult = res;
+
+      document.getElementById('resCategoryBadge').textContent = `2027 정미년 · ${res.catLabel}`;
+      document.getElementById('resGradeBadge').textContent = res.grade;
+      document.getElementById('resOwnerLine').textContent = res.name ? `${res.name} 님의 2027년 새해 소원` : '2027년 새해 소원';
+      document.getElementById('resWishTitle').textContent = `“${res.wish}”`;
+
+      document.getElementById('resProbVal').textContent = res.prob;
+      document.getElementById('resProbComment').textContent = res.probComment;
+      const bar = document.getElementById('resProbBar');
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = `${res.prob}%`; }, 60);
+
+      document.getElementById('resFortuneQuote').textContent = res.quote;
+      document.getElementById('resCrisisTime').textContent = res.crisis;
+      document.getElementById('resVillain').textContent = res.villain;
+      document.getElementById('resMissions').innerHTML = res.missions.map(m => `<li>${m}</li>`).join('');
+      document.getElementById('resLuckyItem').textContent = res.luckyItem;
+      document.getElementById('resLuckyTime').textContent = res.luckyTime;
+
+      const sec = document.getElementById('resultSection');
+      sec.classList.remove('hidden');
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function runCrackSequence() {
+      const wish = document.getElementById('wishInput').value.trim();
+      const name = document.getElementById('userName').value.trim();
+      const willLv = Number(document.getElementById('willRange').value);
+      const err = document.getElementById('formError');
+
+      if (!wish) {
+        err.classList.remove('hidden');
+        document.getElementById('wishInput').focus();
+        return;
+      }
+      err.classList.add('hidden');
+
+      const svg = document.getElementById('cookieSvg');
+      const slip = document.getElementById('paperSlipSvg');
+      svg.classList.remove('cookie-idle', 'is-cracked', 'cookie-shake');
+      slip.style.opacity = '0';
+      void svg.offsetWidth;
+      svg.classList.add('cookie-shake');
+
+      setTimeout(() => {
+        playCrackSound();
+        svg.classList.remove('cookie-shake');
+        svg.classList.add('is-cracked');
+        slip.style.opacity = '1';
+        slip.style.transform = 'translateY(0)';
+
+        const res = evaluateWish(name, wish, state.catId, willLv);
+        saveToHistory(res);
+        setTimeout(() => showResult(res), 260);
+      }, 360);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (raw) state.history = JSON.parse(raw) || [];
+      } catch (e) { state.history = []; }
+      renderHistory();
+    }
+
+    function saveToHistory(res) {
+      state.history = [res, ...state.history.filter(x => x.wish !== res.wish)].slice(0, 10);
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); } catch (e) {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const sec = document.getElementById('historySection');
+      const list = document.getElementById('historyList');
+      if (!state.history.length) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      list.innerHTML = state.history.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">
+          <button type="button" data-open-hist="${idx}" class="text-left min-w-0 flex-1 hover:text-indigo-600 transition">
+            <div class="font-bold text-slate-900 truncate">${item.catLabel} · “${item.wish}”</div>
+            <div class="text-[11px] text-slate-500">달성 확률 <strong class="text-amber-700">${item.prob}%</strong> · ${item.grade} · ${item.createdAt}</div>
+          </button>
+          <button type="button" data-del-hist="${idx}" class="text-slate-400 hover:text-rose-600 px-1.5 font-bold" aria-label="삭제">✕</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-open-hist]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.history[Number(btn.getAttribute('data-open-hist'))];
+          if (item) showResult(item);
+        });
+      });
+      list.querySelectorAll('[data-del-hist]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.history.splice(Number(btn.getAttribute('data-del-hist')), 1);
+          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); } catch (e) {}
+          renderHistory();
+        });
+      });
+    }
+
+    // =========================================================
+    // Canvas 결과 카드 PNG 다운로드
+    // =========================================================
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const chars = text.split('');
+      let line = '';
+      let curY = y;
+      for (let i = 0; i < chars.length; i++) {
+        const test = line + chars[i];
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+          ctx.fillText(line, x, curY);
+          line = chars[i];
+          curY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, curY);
+        curY += lineHeight;
+      }
+      return curY;
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+
+    function downloadResultPng() {
+      const res = state.lastResult;
+      if (!res) return;
+      const canvas = document.getElementById('exportCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // 배경
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, W, H);
+
+      // 외곽 카드
+      roundRect(ctx, 40, 40, W - 80, H - 80, 32, '#ffffff', '#e2e8f0');
+
+      // 상단 다크 헤더
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(40 + 32, 40);
+      ctx.arcTo(W - 40, 40, W - 40, 260, 32);
+      ctx.lineTo(W - 40, 260);
+      ctx.lineTo(40, 260);
+      ctx.arcTo(40, 40, 40 + 32, 40, 32);
+      ctx.closePath();
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 22px "Noto Sans KR", sans-serif';
+      ctx.fillText(`2027 정미년 소원 포춘쿠키 진단서 · ${res.catLabel}`, 80, 102);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 20px "Noto Sans KR", sans-serif';
+      ctx.fillText(res.name ? `${res.name} 님의 새해 소원` : '나의 2027년 새해 소원', 80, 146);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 32px "Noto Sans KR", sans-serif';
+      wrapText(ctx, `“${res.wish}”`, 80, 198, W - 160, 42);
+
+      // 달성 확률 박스
+      roundRect(ctx, 80, 290, W - 160, 142, 20, '#fffbeb', '#fde68a');
+      ctx.fillStyle = '#92400e';
+      ctx.font = '800 20px "Noto Sans KR", sans-serif';
+      ctx.fillText('2027 소원 달성 확률', 110, 334);
+
+      ctx.fillStyle = '#059669';
+      ctx.font = '800 20px "Noto Sans KR", sans-serif';
+      ctx.fillText(res.grade, 330, 334);
+
+      ctx.fillStyle = '#d97706';
+      ctx.font = '900 54px "Inter", "Noto Sans KR", sans-serif';
+      ctx.fillText(`${res.prob}%`, W - 235, 366);
+
+      // 프로그레스 바
+      roundRect(ctx, 110, 384, W - 220, 22, 11, '#ffffff', '#fcd34d');
+      const barW = Math.max(24, Math.round((W - 220) * (res.prob / 100)));
+      roundRect(ctx, 110, 384, barW, 22, 11, '#f59e0b', null);
+
+      // 포춘쿠키 메시지
+      roundRect(ctx, 80, 456, W - 160, 128, 20, '#f8fafc', '#cbd5e1');
+      ctx.fillStyle = '#b45309';
+      ctx.font = '800 18px "Noto Sans KR", sans-serif';
+      ctx.fillText('🥠 포춘쿠키 행운 메시지', 110, 496);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 23px "Noto Sans KR", sans-serif';
+      wrapText(ctx, res.quote, 110, 534, W - 220, 34);
+
+      // 위기 시점 & 방해꾼
+      roundRect(ctx, 80, 608, W - 160, 116, 20, '#fff1f2', '#fecdd3');
+      ctx.fillStyle = '#be123c';
+      ctx.font = '800 18px "Noto Sans KR", sans-serif';
+      ctx.fillText('🚨 작심삼일 예상 위기 시점', 110, 646);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '700 20px "Noto Sans KR", sans-serif';
+      wrapText(ctx, res.crisis, 110, 682, W - 220, 30);
+
+      roundRect(ctx, 80, 742, W - 160, 102, 20, '#eef2ff', '#c7d2fe');
+      ctx.fillStyle = '#4338ca';
+      ctx.font = '800 18px "Noto Sans KR", sans-serif';
+      ctx.fillText('😈 최대 방해꾼 경계 대상', 110, 778);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '700 20px "Noto Sans KR", sans-serif';
+      wrapText(ctx, res.villain, 110, 812, W - 220, 28);
+
+      // 첫 주 생존 미션
+      roundRect(ctx, 80, 862, W - 160, 186, 20, '#ecfdf5', '#a7f3d0');
+      ctx.fillStyle = '#065f46';
+      ctx.font = '800 18px "Noto Sans KR", sans-serif';
+      ctx.fillText('✅ 첫 주 초소형 생존 미션 3가지', 110, 898);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 19px "Noto Sans KR", sans-serif';
+      let my = 934;
+      res.missions.forEach((m, i) => {
+        my = wrapText(ctx, `${i + 1}. ${m}`, 110, my, W - 220, 28) + 8;
+      });
+
+      // 푸터 워터마크
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 18px "Inter", "Noto Sans KR", sans-serif';
+      ctx.fillText(`행운 아이템: ${res.luckyItem}  |  추천 시간: ${res.luckyTime}`, 80, 1088);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 16px "Inter", sans-serif';
+      ctx.fillText('WorkSmart Lab', W - 205, 1088);
+
+      const link = document.createElement('a');
+      link.download = `2027_소원_포춘쿠키_${res.prob}%.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      showToast('결과 카드 이미지(PNG)를 저장했습니다.');
+    }
+
+    async function copyResultText() {
+      const res = state.lastResult;
+      if (!res) return;
+      const owner = res.name ? `${res.name} 님의 ` : '';
+      const text = [
+        `🥠 [2027 정미년 새해 소원 포춘쿠키 진단 결과]`,
+        `• ${owner}소원: "${res.wish}" (${res.catLabel})`,
+        `• 달성 확률: ${res.prob}% (${res.grade})`,
+        `• 포춘쿠키 한 마디: ${res.quote}`,
+        `• 작심삼일 위기 시점: ${res.crisis}`,
+        `• 최대 방해꾼: ${res.villain}`,
+        `• 첫 주 생존 미션:`,
+        `  1) ${res.missions[0]}`,
+        `  2) ${res.missions[1]}`,
+        `  3) ${res.missions[2]}`,
+        `• 행운 아이템: ${res.luckyItem} / 추천 시간: ${res.luckyTime}`,
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('진단 결과 텍스트를 복사했습니다. 카톡이나 블로그에 붙여넣어 보세요.');
+      } catch (e) {
+        window.prompt('아래 내용을 복사해 주세요.', text);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('copyToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCategories();
+      renderPresets();
+      loadHistory();
+
+      const willRange = document.getElementById('willRange');
+      const willLabel = document.getElementById('willLabel');
+      willRange.addEventListener('input', () => {
+        willLabel.textContent = WILL_LABELS[willRange.value] || '';
+      });
+
+      document.getElementById('btnCrack').addEventListener('click', runCrackSequence);
+      document.getElementById('cookieStage').addEventListener('click', runCrackSequence);
+      document.getElementById('wishInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runCrackSequence();
+      });
+
+      document.getElementById('btnDownloadPng').addEventListener('click', downloadResultPng);
+      document.getElementById('btnCopyText').addEventListener('click', copyResultText);
+
+      document.getElementById('btnRetry').addEventListener('click', () => {
+        const svg = document.getElementById('cookieSvg');
+        const slip = document.getElementById('paperSlipSvg');
+        svg.classList.remove('is-cracked', 'cookie-shake');
+        svg.classList.add('cookie-idle');
+        slip.style.opacity = '0';
+        document.getElementById('wishInput').value = '';
+        document.getElementById('inputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => document.getElementById('wishInput').focus(), 300);
+      });
+
+      document.getElementById('btnSound').addEventListener('click', (e) => {
+        state.soundOn = !state.soundOn;
+        e.currentTarget.textContent = state.soundOn ? '🔊 효과음 ON' : '🔇 효과음 OFF';
+      });
+
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        if (!window.confirm('저장된 소원 기록을 모두 삭제할까요?')) return;
+        state.history = [];
+        try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+        renderHistory();
+      });
+    });
+  </script>
+</body>
+</html>
