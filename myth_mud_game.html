@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 브라우저에서 바로 즐기는 귀염뽀작 한국 신화 텍스트 머드 RPG! 명령어 입력과 원클릭 버튼으로 아기 반달곰과 함께 쑥향기 마을을 모험하고 신단수 정상 보스에 도전하세요." />
+  <title>꼬마 곰의 신화 마을 (텍스트 머드 RPG) | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(254, 243, 199, 0.58) 0px, transparent 44%),
+        radial-gradient(at 92% 10%, rgba(220, 252, 231, 0.52) 0px, transparent 44%),
+        radial-gradient(at 50% 96%, rgba(224, 231, 255, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .log-box {
+      scroll-behavior: smooth;
+    }
+    .log-box::-webkit-scrollbar {
+      width: 6px;
+    }
+    .log-box::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    /* 레트로 PC통신 파란 화면 테마 토글 */
+    .retro-mode .mud-terminal {
+      background-color: #0b1e4d !important;
+      border-color: #38bdf8 !important;
+      color: #e0f2fe !important;
+    }
+    .retro-mode .mud-terminal .log-sys { color: #fde047 !important; }
+    .retro-mode .mud-terminal .log-room { color: #7dd3fc !important; }
+    .retro-mode .mud-terminal .log-atk { color: #86efac !important; }
+    .retro-mode .mud-terminal .log-dmg { color: #fda4af !important; }
+    .retro-mode .mud-terminal .log-npc { color: #fcd34d !important; }
+    .retro-mode .mud-terminal .log-muted { color: #bae6fd !important; }
+    .retro-mode .mud-terminal .log-cmd { color: #c4b5fd !important; }
+    .retro-mode .mud-input-wrap {
+      background-color: #08163a !important;
+      border-color: #38bdf8 !important;
+    }
+    .retro-mode .mud-input {
+      background-color: #0b1e4d !important;
+      color: #ffffff !important;
+      border-color: #0284c7 !important;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .log-line {
+      animation: fadeSlide 0.16s ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full shadow-xs transition">
+          <span>워크스마트 랩 블로그</span>
+          <span>↗</span>
+        </a>
+        <a href="./" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main id="gameRoot" class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5 flex-1">
+
+    <!-- 상단 타이틀 -->
+    <section class="text-center space-y-2">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 로컬 저장 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        🐻 꼬마 곰의 신화 마을 <span class="text-emerald-600 text-lg sm:text-2xl font-extrabold">텍스트 머드 RPG</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+        추억의 텍스트 머드 감성을 귀염뽀작한 신화 마을로 담았습니다. 명령어를 직접 입력하거나 버튼으로 모험하며 신단수 정상 보스 '어흥이'를 깨워 보세요!
+      </p>
+    </section>
+
+    <!-- 상단 유틸 바 -->
+    <section class="flex flex-wrap items-center justify-between gap-2 bg-white/90 rounded-2xl border border-slate-200 px-3.5 py-2.5 shadow-2xs text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="btnRetro" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold border border-blue-200 transition">
+          📺 파란화면 모드 OFF
+        </button>
+        <button type="button" id="btnSound" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+          🔊 효과음 ON
+        </button>
+        <button type="button" id="btnBestiary" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold border border-amber-200 transition">
+          📖 도감 (<span id="dexCount">0</span>/15)
+        </button>
+        <button type="button" id="btnHelp" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+          ❓ 명령어 도움말
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btnRename" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+          ✏️ 이름 변경
+        </button>
+        <button type="button" id="btnReset" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold border border-rose-200 transition">
+          🔄 처음부터
+        </button>
+      </div>
+    </section>
+
+    <!-- 게임 메인 2단 레이아웃 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- 좌측: 텍스트 머드 콘솔 + 행동 컨트롤 (8열) -->
+      <div class="lg:col-span-8 space-y-3">
+
+        <!-- 현재 위치 & 전투 배너 -->
+        <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="curRoomName" class="text-sm sm:text-base font-black text-slate-900 truncate">🏡 쑥향기 마을 광장</span>
+            <span id="curRoomBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 shrink-0">안전 구역</span>
+          </div>
+          <div id="questMini" class="text-[11px] sm:text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-xl">
+            📜 퀘스트: 촌장님과 대화하기
+          </div>
+        </div>
+
+        <!-- 전투 중 몬스터 상태 카드 -->
+        <div id="battleBanner" class="hidden rounded-2xl bg-gradient-to-r from-rose-50 to-amber-50 border-2 border-rose-200 p-3.5 sm:p-4 space-y-2 shadow-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span id="monIcon" class="text-3xl">🐰</span>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="monLv" class="px-1.5 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-black">Lv.1</span>
+                  <span id="monName" class="text-sm sm:text-base font-black text-slate-900">몽실 산토끼</span>
+                  <span id="monStun" class="hidden px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-900 text-[10px] font-black">💫 기절</span>
+                </div>
+                <div id="monStatsText" class="text-[11px] font-semibold text-slate-500">공격 6 · 방어 1</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] font-bold text-rose-700">체력</div>
+              <div id="monHpText" class="text-sm font-black text-rose-600 tabular-nums">26 / 26</div>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-white/90 border border-rose-200 overflow-hidden">
+            <div id="monHpBar" class="h-full bg-rose-500 transition-all duration-200" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- 텍스트 머드 로그창 -->
+        <div class="mud-terminal bg-white/95 rounded-2xl border-2 border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div id="logBox" class="log-box h-72 sm:h-80 overflow-y-auto p-4 space-y-1.5 text-xs sm:text-sm leading-relaxed font-medium"></div>
+
+          <!-- 전통 명령어 입력창 -->
+          <form id="cmdForm" class="mud-input-wrap bg-slate-50 border-t border-slate-200 p-2.5 flex items-center gap-2" autocomplete="off">
+            <span class="text-xs font-black text-emerald-600 pl-1 select-none">&gt;</span>
+            <input id="cmdInput" type="text" placeholder="명령어 입력 (예: 북, 동, 사냥, 공격, 배치기, 쑥떡, 상점, 도움말)..."
+              class="mud-input flex-1 px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shrink-0">
+              입력
+            </button>
+          </form>
+        </div>
+
+        <!-- 모바일 & PC 원클릭 퀵 액션 패드 -->
+        <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <!-- 방향키 (4열) -->
+            <div class="sm:col-span-4">
+              <div class="text-[11px] font-extrabold text-slate-400 mb-1.5 text-center">이동 (방향키 / 북·남·동·서)</div>
+              <div class="grid grid-cols-3 gap-1.5 max-w-[180px] mx-auto">
+                <div></div>
+                <button type="button" data-dir="n" class="dir-btn py-2 rounded-xl text-xs font-black border transition">⬆️ 북</button>
+                <div></div>
+                <button type="button" data-dir="w" class="dir-btn py-2 rounded-xl text-xs font-black border transition">⬅️ 서</button>
+                <button type="button" id="btnLook" class="py-2 rounded-xl text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">👀 보기</button>
+                <button type="button" data-dir="e" class="dir-btn py-2 rounded-xl text-xs font-black border transition">➡️ 동</button>
+                <div></div>
+                <button type="button" data-dir="s" class="dir-btn py-2 rounded-xl text-xs font-black border transition">⬇️ 남</button>
+                <div></div>
+              </div>
+            </div>
+
+            <!-- 상황별 행동 버튼 (8열) -->
+            <div class="sm:col-span-8 space-y-2">
+              <div id="actionLabel" class="text-[11px] font-extrabold text-slate-400">빠른 행동</div>
+              <!-- 평상시 행동 -->
+              <div id="exploreActions" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button type="button" id="btnHunt" class="px-3 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow-2xs transition">
+                  🐾 몬스터 찾기
+                </button>
+                <button type="button" id="btnTalk" class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-2xs transition">
+                  💬 NPC 대화
+                </button>
+                <button type="button" id="btnShopOpen" class="px-3 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-2xs transition">
+                  🏪 상점 열기
+                </button>
+                <button type="button" id="btnDrinkSpring" class="px-3 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-2xs transition">
+                  ⛲ 약수 마시기
+                </button>
+                <button type="button" id="btnEatExplore" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-2xs transition">
+                  🍡 간식 먹기
+                </button>
+                <button type="button" id="btnRest" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                  💤 잠깐 쉬기
+                </button>
+              </div>
+
+              <!-- 전투 중 행동 -->
+              <div id="battleActions" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button type="button" id="btnAttack" class="px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-2xs transition">
+                  👊 솜방망이 공격
+                </button>
+                <button type="button" id="btnSkill1" class="px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-2xs transition">
+                  💥 배치기 (MP 6)
+                </button>
+                <button type="button" id="btnSkill2" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-2xs transition">
+                  🌿 쑥향기 치유 (MP 8)
+                </button>
+                <button type="button" id="btnSkill3" class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-2xs transition">
+                  🐯 어흥 기절 (MP 12)
+                </button>
+                <button type="button" id="btnEatBattle" class="px-3 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-2xs transition">
+                  🍡 간식 먹기
+                </button>
+                <button type="button" id="btnRun" class="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition">
+                  🏃 도망가기
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측: 캐릭터 상태 + 미니맵 + 가방 (4열) -->
+      <div class="lg:col-span-4 space-y-3">
+
+        <!-- 캐릭터 상태창 -->
+        <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-2xl shrink-0">
+                🐻
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="pName" class="text-sm sm:text-base font-black text-slate-900">곰돌이</span>
+                  <span id="pTitle" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">아기 반달곰</span>
+                </div>
+                <div class="text-xs font-bold text-slate-500">
+                  Lv.<strong id="pLv" class="text-slate-900">1</strong> · 🌰 <strong id="pGold" class="text-amber-700">40</strong> 도토리
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HP / MP / EXP 바 -->
+          <div class="space-y-2 text-[11px] font-bold">
+            <div>
+              <div class="flex justify-between mb-0.5">
+                <span class="text-rose-600">❤️ 체력 (HP)</span>
+                <span id="pHpText" class="text-slate-700 tabular-nums">60 / 60</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div id="pHpBar" class="h-full bg-rose-500 transition-all duration-200" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5">
+                <span class="text-sky-600">💧 기력 (MP)</span>
+                <span id="pMpText" class="text-slate-700 tabular-nums">25 / 25</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div id="pMpBar" class="h-full bg-sky-500 transition-all duration-200" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5">
+                <span class="text-amber-600">⭐ 경험치 (EXP)</span>
+                <span id="pExpText" class="text-slate-700 tabular-nums">0 / 30</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div id="pExpBar" class="h-full bg-amber-400 transition-all duration-200" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 공/방 & 장비 -->
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+            <div class="rounded-xl bg-slate-50 px-2.5 py-2">
+              <div class="text-[10px] font-bold text-slate-400">⚔️ 공격력</div>
+              <div id="pAtk" class="font-black text-slate-900">10</div>
+              <div id="pWeapon" class="text-[10px] text-slate-500 truncate">맨손 솜방망이</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 px-2.5 py-2">
+              <div class="text-[10px] font-bold text-slate-400">🛡️ 방어력</div>
+              <div id="pDef" class="font-black text-slate-900">3</div>
+              <div id="pArmor" class="text-[10px] text-slate-500 truncate">따뜻한 털옷</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4x4 신화 마을 미니맵 -->
+        <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold text-slate-800">🗺️ 신화 마을 지도 (클릭 이동)</h2>
+            <span class="text-[10px] font-semibold text-slate-400">인접 구역 클릭 가능</span>
+          </div>
+          <div id="minimapGrid" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+
+        <!-- 간식 가방 -->
+        <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-4 space-y-2">
+          <h2 class="text-xs font-extrabold text-slate-800">🎒 간식 가방 (클릭해서 먹기)</h2>
+          <div id="bagList" class="space-y-1.5 text-xs"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="default"></script>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    모험 진행 상황은 외부 서버 전송 없이 본인 브라우저(localStorage)에 자동 저장됩니다.
+  </footer>
+
+  <!-- 상점 모달 -->
+  <div id="shopModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black text-slate-900">🏪 도토리 만물상</h3>
+          <p class="text-xs text-slate-500">보유 도토리: <strong id="shopGold" class="text-amber-700">0</strong> 🌰</p>
+        </div>
+        <button type="button" data-close-modal="shopModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div id="shopItems" class="p-4 overflow-y-auto space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- 몬스터 도감 모달 -->
+  <div id="dexModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-black text-slate-900">📖 신화 마을 몬스터 도감</h3>
+        <button type="button" data-close-modal="dexModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div id="dexGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = 'worksmart_myth_mud_save_v1';
+    const ROOMS = {"village": {"id": "village", "name": "🏡 쑥향기 마을 광장", "x": 1, "y": 2, "safe": true, "desc": "따뜻한 햇살과 고소한 쑥떡 냄새가 감도는 아기자기한 마을 광장입니다. 촌장 곰돌이가 흔들의자에서 손을 흔들고 있어요.", "exits": {"n": "meadow", "s": "spring", "e": "shop", "w": "bamboo"}, "npc": "촌장 곰돌이", "monsters": []}, "shop": {"id": "shop", "name": "🏪 도토리 만물상", "x": 2, "y": 2, "safe": true, "desc": "반짝이는 도토리와 폭신한 방어구, 따끈한 쑥떡이 가지런히 진열된 상점입니다. 다람쥐 점원이 반갑게 인사합니다.", "exits": {"w": "village", "n": "mushroom"}, "npc": "상인 다람이", "shop": true, "monsters": []}, "spring": {"id": "spring", "name": "⛲ 맑은 약수터", "x": 1, "y": 3, "safe": true, "desc": "바위 틈에서 시원하고 달콤한 약수가 퐁퐁 솟아납니다. 한 모금 마시면 체력과 기력이 말끔히 회복됩니다.", "exits": {"n": "village", "e": "teahouse"}, "spring": true, "monsters": []}, "teahouse": {"id": "teahouse", "name": "🍵 산신령의 숨은 찻집", "x": 2, "y": 3, "safe": true, "desc": "안개 너머 조용히 자리한 아담한 찻집입니다. 흰 수염 산신령님이 따뜻한 대추차를 내어주며 모험 팁을 들려줍니다.", "exits": {"w": "spring"}, "npc": "산신령님", "monsters": []}, "meadow": {"id": "meadow", "name": "🌾 햇살 쑥밭", "x": 1, "y": 1, "safe": false, "lv": "Lv.1~2", "desc": "초록빛 쑥과 민들레가 바람에 살랑이는 평화로운 들판입니다. 통통한 산토끼와 졸린 다람쥐가 뛰어놀고 있어요.", "exits": {"s": "village", "e": "mushroom", "w": "goblin_gate", "n": "pine_forest"}, "monsters": ["rabbit", "squirrel"]}, "mushroom": {"id": "mushroom", "name": "🍄 알록달록 버섯길", "x": 2, "y": 1, "safe": false, "lv": "Lv.2~4", "desc": "동글동글한 점박이 버섯들이 길가를 가득 채운 숲길입니다. 가끔 버섯이 스스로 춤을 추며 다가옵니다.", "exits": {"w": "meadow", "s": "shop", "n": "wind_hill"}, "monsters": ["mushroom", "raccoon"]}, "bamboo": {"id": "bamboo", "name": "🎋 대나무 오솔길", "x": 0, "y": 2, "safe": false, "lv": "Lv.3~5", "desc": "사각사각 대나무 잎 소리가 기분 좋게 울리는 오솔길입니다. 장난꾸러기 까치와 붓을 든 꼬마 여우가 나타납니다.", "exits": {"e": "village", "n": "goblin_gate"}, "monsters": ["magpie", "fox"]}, "goblin_gate": {"id": "goblin_gate", "name": "🏮 도깨비 장터 입구", "x": 0, "y": 1, "safe": false, "lv": "Lv.5~7", "desc": "알록달록한 청사초롱이 매달린 신비한 장터 입구입니다. 뿔 달린 꼬마 도깨비들이 장난칠 상대를 찾고 있어요.", "exits": {"s": "bamboo", "e": "meadow", "n": "garlic_cave"}, "npc": "꼬마 도깨비 뚝딱이", "monsters": ["mini_goblin", "lantern_ghost"]}, "pine_forest": {"id": "pine_forest", "name": "🌲 달빛 소나무숲", "x": 1, "y": 0, "safe": false, "lv": "Lv.6~8", "desc": "은은한 달빛이 솔잎 사이로 쏟아지는 고요한 숲입니다. 씩씩한 아기 멧돼지와 도깨비 대장이 순찰을 돕니다.", "exits": {"s": "meadow", "w": "garlic_cave", "e": "wind_hill"}, "monsters": ["boar", "goblin_cap"]}, "wind_hill": {"id": "wind_hill", "name": "🏔️ 바람 고개", "x": 2, "y": 0, "safe": false, "lv": "Lv.8~10", "desc": "구름이 손에 닿을 듯 가까운 높은 고개입니다. 솜사탕 같은 구름 늑대와 재빠른 번개 족제비가 살고 있습니다.", "exits": {"w": "pine_forest", "s": "mushroom", "e": "summit"}, "monsters": ["cloud_wolf", "weasel"]}, "garlic_cave": {"id": "garlic_cave", "name": "🕳️ 마늘향 동굴", "x": 0, "y": 0, "safe": false, "lv": "Lv.8~10", "desc": "구수한 구운 마늘 향기가 퍼지는 반짝이는 동굴입니다. 통통한 동굴 박쥐와 조약돌 골렘이 보물을 지키고 있습니다.", "exits": {"s": "goblin_gate", "e": "pine_forest"}, "monsters": ["bat", "golem"]}, "summit": {"id": "summit", "name": "🌳 신단수 정상 (보스)", "x": 3, "y": 0, "safe": false, "lv": "BOSS Lv.10+", "desc": "황금빛 잎사귀가 빛나는 거대한 신단수 아래입니다. 낮잠을 방해받아 심통이 난 거대 아기 호랑이 '어흥이'가 으르렁대고 있습니다!", "exits": {"w": "wind_hill"}, "bossRoom": true, "monsters": ["boss_tiger"]}};
+    const MONSTERS = {"rabbit": {"id": "rabbit", "name": "몽실 산토끼", "icon": "🐰", "lv": 1, "hp": 26, "atk": 6, "def": 1, "exp": 12, "gold": 10, "msg": "몽실 산토끼가 귀를 쫑긋거리며 깡총 뛰어듭니다!"}, "squirrel": {"id": "squirrel", "name": "졸린 다람쥐", "icon": "🐿️", "lv": 2, "hp": 34, "atk": 8, "def": 2, "exp": 16, "gold": 14, "msg": "졸린 다람쥐가 도토리를 데굴데굴 굴려 공격합니다!"}, "mushroom": {"id": "mushroom", "name": "춤추는 버섯", "icon": "🍄", "lv": 3, "hp": 44, "atk": 10, "def": 3, "exp": 22, "gold": 18, "msg": "춤추는 버섯이 둥실둥실 포자를 흩날립니다!"}, "raccoon": {"id": "raccoon", "name": "아기 너구리", "icon": "🦝", "lv": 4, "hp": 56, "atk": 12, "def": 4, "exp": 28, "gold": 24, "msg": "아기 너구리가 솜방망이 펀치를 날립니다!"}, "magpie": {"id": "magpie", "name": "장난꾸러기 까치", "icon": "🐦", "lv": 4, "hp": 52, "atk": 14, "def": 3, "exp": 30, "gold": 26, "msg": "장난꾸러기 까치가 반짝이는 것을 노리며 급강하합니다!"}, "fox": {"id": "fox", "name": "붓글씨 여우", "icon": "🦊", "lv": 5, "hp": 68, "atk": 16, "def": 5, "exp": 38, "gold": 32, "msg": "붓글씨 여우가 꼬리 붓으로 먹물 장난을 칩니다!"}, "mini_goblin": {"id": "mini_goblin", "name": "심술 꼬마 도깨비", "icon": "👹", "lv": 6, "hp": 84, "atk": 19, "def": 6, "exp": 48, "gold": 42, "msg": "꼬마 도깨비가 미니 방망이를 휘두르며 낄낄 웃습니다!"}, "lantern_ghost": {"id": "lantern_ghost", "name": "초롱불 요정", "icon": "🏮", "lv": 7, "hp": 96, "atk": 22, "def": 7, "exp": 58, "gold": 48, "msg": "초롱불 요정이 알록달록한 불꽃을 톡톡 튀깁니다!"}, "boar": {"id": "boar", "name": "씩씩한 아기 멧돼지", "icon": "🐗", "lv": 7, "hp": 112, "atk": 23, "def": 8, "exp": 64, "gold": 55, "msg": "아기 멧돼지가 코를 킁킁대며 힘차게 돌진합니다!"}, "goblin_cap": {"id": "goblin_cap", "name": "도깨비 씨름 대장", "icon": "👺", "lv": 8, "hp": 130, "atk": 27, "def": 10, "exp": 78, "gold": 68, "msg": "도깨비 씨름 대장이 샅바를 잡으며 한판 승부를 겁니다!"}, "cloud_wolf": {"id": "cloud_wolf", "name": "솜사탕 구름 늑대", "icon": "🐺", "lv": 9, "hp": 148, "atk": 30, "def": 11, "exp": 95, "gold": 82, "msg": "구름 늑대가 몽글몽글한 바람을 일으키며 달려옵니다!"}, "weasel": {"id": "weasel", "name": "번개 족제비", "icon": "⚡", "lv": 10, "hp": 158, "atk": 34, "def": 11, "exp": 110, "gold": 95, "msg": "번개 족제비가 찌릿찌릿한 속도로 들이받습니다!"}, "bat": {"id": "bat", "name": "통통 동굴 박쥐", "icon": "🦇", "lv": 9, "hp": 140, "atk": 31, "def": 10, "exp": 92, "gold": 80, "msg": "동굴 박쥐가 파닥거리며 초음파를 쏩니다!"}, "golem": {"id": "golem", "name": "조약돌 골렘", "icon": "🪨", "lv": 10, "hp": 175, "atk": 33, "def": 15, "exp": 120, "gold": 105, "msg": "동글동글한 조약돌 골렘이 쿵쾅거리며 다가옵니다!"}, "boss_tiger": {"id": "boss_tiger", "name": "잠꾸러기 호랑이 대장 '어흥이'", "icon": "🐯", "lv": 12, "hp": 320, "atk": 42, "def": 16, "exp": 300, "gold": 300, "boss": true, "msg": "신단수 아래에서 낮잠 자던 호랑이 대장 '어흥이'가 크게 하품하며 앞발을 듭니다!"}};
+    const ITEMS = {"mugwort_cake": {"id": "mugwort_cake", "name": "따끈한 쑥떡", "type": "food", "price": 20, "hp": 40, "mp": 0, "desc": "HP +40 회복"}, "garlic_snack": {"id": "garlic_snack", "name": "구운 마늘 꼬치", "type": "food", "price": 45, "hp": 95, "mp": 10, "desc": "HP +95, 기력 +10 회복"}, "honey_jar": {"id": "honey_jar", "name": "산신령 꿀단지", "type": "food", "price": 90, "hp": 999, "mp": 999, "desc": "HP·기력 모두 완전 회복"}, "w_stick": {"id": "w_stick", "name": "단단한 나뭇가지", "type": "weapon", "price": 35, "atk": 4, "desc": "공격력 +4"}, "w_mallet": {"id": "w_mallet", "name": "쑥떡 떡메", "type": "weapon", "price": 110, "atk": 9, "desc": "공격력 +9"}, "w_club": {"id": "w_club", "name": "도깨비 미니 방망이", "type": "weapon", "price": 240, "atk": 16, "desc": "공격력 +16"}, "w_staff": {"id": "w_staff", "name": "신단수 황금 지팡이", "type": "weapon", "price": 460, "atk": 26, "desc": "공격력 +26"}, "a_apron": {"id": "a_apron", "name": "풀잎 앞치마", "type": "armor", "price": 35, "def": 3, "desc": "방어력 +3"}, "a_vest": {"id": "a_vest", "name": "폭신 솜조끼", "type": "armor", "price": 110, "def": 7, "desc": "방어력 +7"}, "a_cloak": {"id": "a_cloak", "name": "호랑이 무늬 망토", "type": "armor", "price": 240, "def": 13, "desc": "방어력 +13"}, "a_robe": {"id": "a_robe", "name": "구름 깃털 두루마기", "type": "armor", "price": 450, "def": 20, "desc": "방어력 +20"}};
+
+    const DIR_LABELS = { n: '북', s: '남', e: '동', w: '서' };
+
+    function createInitialState() {
+      return {
+        name: '곰돌이',
+        lv: 1,
+        hp: 60,
+        maxHp: 60,
+        mp: 25,
+        maxMp: 25,
+        baseAtk: 10,
+        baseDef: 3,
+        exp: 0,
+        nextExp: 30,
+        gold: 40,
+        room: 'village',
+        weapon: null,
+        armor: null,
+        bag: { mugwort_cake: 3, garlic_snack: 0, honey_jar: 0 },
+        visited: ['village'],
+        dex: {},
+        questStage: 0,
+        questProgress: 0,
+        bossCleared: false,
+        soundOn: true,
+        retro: false,
+      };
+    }
+
+    let player = createInitialState();
+    let battle = null;
+
+    let audioCtx = null;
+    function beep(freq, dur, type, vol, delay) {
+      if (!player.soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime + (delay || 0);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol || 0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (e) {}
+    }
+    function sfxHit() { beep(340, 0.08, 'triangle', 0.08, 0); }
+    function sfxSkill() { beep(520, 0.1, 'sine', 0.08, 0); beep(680, 0.12, 'sine', 0.08, 0.07); }
+    function sfxHeal() { beep(587, 0.12, 'sine', 0.07, 0); beep(880, 0.16, 'sine', 0.07, 0.09); }
+    function sfxLevelUp() { [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.15, 'sine', 0.08, i * 0.08)); }
+
+    function saveGame() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(player)); } catch (e) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          player = Object.assign(createInitialState(), parsed);
+          if (!ROOMS[player.room]) player.room = 'village';
+        }
+      } catch (e) {}
+    }
+
+    function addLog(text, cls) {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      div.className = `log-line ${cls || 'text-slate-700'}`;
+      div.innerHTML = text;
+      box.appendChild(div);
+      while (box.children.length > 140) {
+        box.removeChild(box.firstChild);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getAtk() {
+      return player.baseAtk + (player.weapon ? ITEMS[player.weapon].atk : 0);
+    }
+    function getDef() {
+      return player.baseDef + (player.armor ? ITEMS[player.armor].def : 0);
+    }
+
+    function updateQuestText() {
+      const q = document.getElementById('questMini');
+      if (player.questStage === 0) q.textContent = '📜 퀘스트: 광장의 촌장 곰돌이와 대화하기';
+      else if (player.questStage === 1) q.textContent = `📜 퀘스트 1: 쑥밭·버섯길 몬스터 정리 (${player.questProgress}/3)`;
+      else if (player.questStage === 2) q.textContent = `📜 퀘스트 2: 도깨비·소나무숲 정찰 (${player.questProgress}/3)`;
+      else if (player.questStage === 3) q.textContent = '📜 최종 퀘스트: 신단수 정상 [어흥이] 진정시키기!';
+      else q.textContent = '👑 신화 마을의 수호자 (자유 수련 모드)';
+    }
+
+    function renderMinimap() {
+      const grid = document.getElementById('minimapGrid');
+      const curRoom = ROOMS[player.room];
+      const adjTargets = new Set(Object.values(curRoom.exits));
+      const roomByCoord = {};
+      Object.values(ROOMS).forEach(r => { roomByCoord[`${r.x},${r.y}`] = r; });
+
+      let html = '';
+      for (let y = 0; y < 4; y++) {
+        for (let x = 0; x < 4; x++) {
+          const r = roomByCoord[`${x},${y}`];
+          if (!r) {
+            html += `<div class="h-12 rounded-xl bg-slate-50/40 border border-dashed border-slate-100"></div>`;
+            continue;
+          }
+          const isHere = r.id === player.room;
+          const isAdj = adjTargets.has(r.id);
+          const isVisited = player.visited.includes(r.id);
+          const emoji = r.name.split(' ')[0];
+          const shortTitle = r.name.split(' ')[1] || '';
+
+          const cls = isHere
+            ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-200'
+            : isAdj
+              ? 'bg-amber-50 hover:bg-amber-100 text-slate-800 border-amber-300 cursor-pointer'
+              : isVisited
+                ? 'bg-slate-100 text-slate-600 border-slate-200'
+                : 'bg-slate-50 text-slate-300 border-slate-100';
+
+          html += `
+            <button type="button" data-map-room="${r.id}" ${isAdj ? '' : 'disabled'}
+              class="h-12 rounded-xl border px-1 flex flex-col items-center justify-center leading-tight transition ${cls}"
+              title="${r.name}">
+              <span class="text-sm">${isVisited || isAdj || isHere ? emoji : '❓'}</span>
+              <span class="text-[9px] font-bold truncate w-full text-center">${isVisited || isAdj || isHere ? shortTitle : '미탐험'}</span>
+            </button>
+          `;
+        }
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll('[data-map-room]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-map-room');
+          const cur = ROOMS[player.room];
+          for (const [dir, tid] of Object.entries(cur.exits)) {
+            if (tid === targetId) { move(dir); break; }
+          }
+        });
+      });
+    }
+
+    function renderBag() {
+      const wrap = document.getElementById('bagList');
+      const foods = ['mugwort_cake', 'garlic_snack', 'honey_jar'];
+      wrap.innerHTML = foods.map(fid => {
+        const it = ITEMS[fid];
+        const cnt = player.bag[fid] || 0;
+        return `
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
+            <div>
+              <span class="font-bold text-slate-800">${it.name}</span>
+              <span class="text-[10px] text-slate-400 ml-1">(${it.desc})</span>
+            </div>
+            <button type="button" data-use-food="${fid}" ${cnt <= 0 ? 'disabled' : ''}
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
+                cnt > 0 ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              }">
+              ${cnt}개 · 먹기
+            </button>
+          </div>
+        `;
+      }).join('');
+      wrap.querySelectorAll('[data-use-food]').forEach(btn => {
+        btn.addEventListener('click', () => useFood(btn.getAttribute('data-use-food')));
+      });
+    }
+
+    function updateUI() {
+      const room = ROOMS[player.room];
+      document.getElementById('curRoomName').textContent = room.name;
+      const badge = document.getElementById('curRoomBadge');
+      if (room.safe) {
+        badge.textContent = '안전 구역';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 shrink-0';
+      } else if (room.bossRoom) {
+        badge.textContent = '보스 구역';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700 shrink-0';
+      } else {
+        badge.textContent = `사냥터 · ${room.lv || ''}`;
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 shrink-0';
+      }
+
+      document.getElementById('pName').textContent = player.name;
+      document.getElementById('pTitle').textContent = player.bossCleared ? '신화 수호곰 👑' : player.lv >= 7 ? '용감한 꼬마곰' : '아기 반달곰';
+      document.getElementById('pLv').textContent = player.lv;
+      document.getElementById('pGold').textContent = player.gold.toLocaleString();
+      document.getElementById('pHpText').textContent = `${player.hp} / ${player.maxHp}`;
+      document.getElementById('pHpBar').style.width = `${Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100)))}%`;
+      document.getElementById('pMpText').textContent = `${player.mp} / ${player.maxMp}`;
+      document.getElementById('pMpBar').style.width = `${Math.max(0, Math.min(100, Math.round(player.mp / player.maxMp * 100)))}%`;
+      document.getElementById('pExpText').textContent = `${player.exp} / ${player.nextExp}`;
+      document.getElementById('pExpBar').style.width = `${Math.max(0, Math.min(100, Math.round(player.exp / player.nextExp * 100)))}%`;
+      document.getElementById('pAtk').textContent = getAtk();
+      document.getElementById('pDef').textContent = getDef();
+      document.getElementById('pWeapon').textContent = player.weapon ? ITEMS[player.weapon].name : '맨손 솜방망이';
+      document.getElementById('pArmor').textContent = player.armor ? ITEMS[player.armor].name : '따뜻한 털옷';
+      document.getElementById('dexCount').textContent = Object.keys(player.dex).length;
+
+      document.querySelectorAll('.dir-btn').forEach(btn => {
+        const d = btn.getAttribute('data-dir');
+        const ok = !battle && Boolean(room.exits[d]);
+        btn.disabled = !ok;
+        btn.className = `dir-btn py-2 rounded-xl text-xs font-black border transition ${
+          ok
+            ? 'bg-white hover:bg-emerald-50 hover:border-emerald-400 text-slate-800 border-slate-200 shadow-2xs'
+            : 'bg-slate-50 text-slate-300 border-slate-100 cursor-not-allowed'
+        }`;
+      });
+
+      const inBattle = Boolean(battle);
+      document.getElementById('battleBanner').classList.toggle('hidden', !inBattle);
+      document.getElementById('exploreActions').classList.toggle('hidden', inBattle);
+      document.getElementById('battleActions').classList.toggle('hidden', !inBattle);
+      document.getElementById('actionLabel').textContent = inBattle ? '⚔️ 전투 행동 (명령어: 공격 / 배치기 / 치유 / 어흥 / 쑥떡 / 도망)' : '빠른 행동';
+
+      if (inBattle) {
+        document.getElementById('monIcon').textContent = battle.mon.icon;
+        document.getElementById('monLv').textContent = `Lv.${battle.mon.lv}`;
+        document.getElementById('monName').textContent = battle.mon.name;
+        document.getElementById('monStatsText').textContent = `공격 ${battle.mon.atk} · 방어 ${battle.mon.def}`;
+        document.getElementById('monHpText').textContent = `${battle.hp} / ${battle.maxHp}`;
+        document.getElementById('monHpBar').style.width = `${Math.max(0, Math.round(battle.hp / battle.maxHp * 100))}%`;
+        document.getElementById('monStun').classList.toggle('hidden', !battle.stun);
+      } else {
+        const toggleBtn = (id, enabled) => {
+          const el = document.getElementById(id);
+          el.disabled = !enabled;
+          el.classList.toggle('opacity-40', !enabled);
+          el.classList.toggle('cursor-not-allowed', !enabled);
+        };
+        toggleBtn('btnHunt', room.monsters && room.monsters.length > 0);
+        toggleBtn('btnTalk', Boolean(room.npc));
+        toggleBtn('btnShopOpen', Boolean(room.shop));
+        toggleBtn('btnDrinkSpring', Boolean(room.spring));
+      }
+
+      document.getElementById('gameRoot').classList.toggle('retro-mode', player.retro);
+      document.getElementById('btnRetro').textContent = player.retro ? '📺 파란화면 모드 ON' : '📺 파란화면 모드 OFF';
+      document.getElementById('btnSound').textContent = player.soundOn ? '🔊 효과음 ON' : '🔇 효과음 OFF';
+
+      updateQuestText();
+      renderMinimap();
+      renderBag();
+      saveGame();
+    }
+
+    function lookRoom() {
+      const r = ROOMS[player.room];
+      const exitsStr = Object.entries(r.exits).map(([d, tid]) => `[${DIR_LABELS[d]}] ${ROOMS[tid].name}`).join(' · ');
+      addLog(`<strong class="log-room text-emerald-700">━━ ${r.name} ━━</strong>`, '');
+      addLog(r.desc, 'text-slate-700');
+      if (r.npc) addLog(`💬 이곳에는 <strong>${r.npc}</strong>이(가) 있습니다. ('대화' 입력 또는 NPC 대화 버튼)`, 'log-npc text-amber-700');
+      if (r.shop) addLog(`🏪 '상점'을 입력하거나 [상점 열기]를 눌러 장비와 간식을 살 수 있습니다.`, 'log-sys text-indigo-600');
+      if (r.spring) addLog(`⛲ '약수'를 입력하거나 [약수 마시기]로 HP·MP를 무료로 모두 채울 수 있습니다.`, 'log-sys text-sky-600');
+      addLog(`🧭 출구: ${exitsStr}`, 'log-muted text-slate-400 text-[11px]');
+    }
+
+    function move(dir) {
+      if (battle) {
+        addLog('⚠️ 전투 중에는 이동할 수 없습니다! 먼저 싸우거나 도망가세요.', 'log-dmg text-rose-600');
+        return;
+      }
+      const r = ROOMS[player.room];
+      const targetId = r.exits[dir];
+      if (!targetId) {
+        addLog(`🚫 ${DIR_LABELS[dir]}쪽으로는 길이 막혀 있습니다.`, 'log-muted text-slate-400');
+        return;
+      }
+      player.room = targetId;
+      if (!player.visited.includes(targetId)) player.visited.push(targetId);
+      beep(420, 0.05, 'sine', 0.04, 0);
+      lookRoom();
+
+      const nr = ROOMS[player.room];
+      if (nr.bossRoom) {
+        addLog('🔥 [몬스터 찾기] 또는 "사냥"을 입력하면 보스 [어흥이]와 대결합니다! (권장 Lv.9 이상)', 'log-dmg text-rose-600 font-bold');
+      } else if (nr.monsters.length > 0 && Math.random() < 0.45) {
+        startEncounter();
+      }
+      updateUI();
+    }
+
+    function talkNPC() {
+      if (battle) { addLog('전투 중에는 대화할 수 없습니다!', 'log-dmg text-rose-600'); return; }
+      const r = ROOMS[player.room];
+      if (!r.npc) { addLog('이곳에는 대화할 주민이 없습니다.', 'log-muted text-slate-400'); return; }
+
+      if (r.id === 'village') {
+        if (player.questStage === 0) {
+          player.questStage = 1;
+          player.questProgress = 0;
+          addLog(`🐻 <strong>촌장 곰돌이:</strong> "어서 오너라, ${player.name}! 북쪽 [햇살 쑥밭]과 [알록달록 버섯길]의 동물 친구들이 너무 들떠 있단다. 3마리만 진정시켜 주겠니?"`, 'log-npc text-amber-800');
+          addLog('📜 새 퀘스트 수락: 쑥밭·버섯길 몬스터 3마리 진정시키기 (보상: 60 도토리 + 쑥떡 2개)', 'log-sys text-emerald-700 font-bold');
+        } else if (player.questStage === 1) {
+          addLog(`🐻 <strong>촌장 곰돌이:</strong> "쑥밭과 버섯길은 광장 북쪽이란다. 현재 ${player.questProgress}/3 마리 진행했구나! 다치면 남쪽 약수터에서 물을 마시렴."`, 'log-npc text-amber-800');
+        } else if (player.questStage === 2) {
+          addLog(`🐻 <strong>촌장 곰돌이:</strong> "이번엔 서쪽 [도깨비 장터]나 북쪽 [달빛 소나무숲]을 정찰해 3마리만 진정시켜 주렴! (${player.questProgress}/3)"`, 'log-npc text-amber-800');
+        } else if (player.questStage === 3) {
+          addLog(`🐻 <strong>촌장 곰돌이:</strong> "드디어 준비가 되었구나! 북동쪽 끝 [신단수 정상]에서 심통 난 호랑이 대장 '어흥이'를 달래주렴. 꿀단지를 꼭 챙겨 가거라!"`, 'log-npc text-amber-800');
+        } else {
+          addLog(`🐻 <strong>촌장 곰돌이:</strong> "우리 마을의 영웅 ${player.name}! 덕분에 신단수가 다시 평화로워졌단다. 언제든 자유롭게 모험하렴!"`, 'log-npc text-amber-800');
+        }
+      } else if (r.id === 'shop') {
+        addLog('🐿️ <strong>상인 다람이:</strong> "도토리만 있으면 떡메도, 방망이도, 따끈한 쑥떡도 다 있어요! [상점 열기]를 눌러보세요!"', 'log-npc text-amber-800');
+        openShopModal();
+      } else if (r.id === 'teahouse') {
+        const healHp = Math.min(player.maxHp - player.hp, 30);
+        const healMp = Math.min(player.maxMp - player.mp, 20);
+        player.hp += healHp;
+        player.mp += healMp;
+        sfxHeal();
+        addLog('🧙 <strong>산신령님:</strong> "호호, 숨은 찻집을 잘 찾았구나. 따뜻한 대추차 한 잔 마시며 쉬어가렴. 보스 어흥이는 [어흥 기절] 스킬로 흐름을 끊는 게 핵심이란다."', 'log-npc text-amber-800');
+        if (healHp > 0 || healMp > 0) addLog(`🍵 대추차 효과로 HP +${healHp}, MP +${healMp} 회복!`, 'log-atk text-emerald-700');
+      } else if (r.id === 'goblin_gate') {
+        addLog('👹 <strong>꼬마 도깨비 뚝딱이:</strong> "도깨비 미니 방망이는 도토리 만물상에서 팔아! 방망이 들면 공격력이 쑥쑥 오른다구~"', 'log-npc text-amber-800');
+      }
+      updateUI();
+    }
+
+    function drinkSpring() {
+      const r = ROOMS[player.room];
+      if (!r.spring) { addLog('약수터는 마을 광장 남쪽에 있습니다.', 'log-muted text-slate-400'); return; }
+      player.hp = player.maxHp;
+      player.mp = player.maxMp;
+      sfxHeal();
+      addLog('⛲ 시원한 약수를 벌컥벌컥 마셨습니다! 체력과 기력이 100% 회복되었습니다.', 'log-atk text-sky-700 font-bold');
+      updateUI();
+    }
+
+    function restMoment() {
+      if (battle) { addLog('전투 중에는 쉴 수 없습니다!', 'log-dmg text-rose-600'); return; }
+      const r = ROOMS[player.room];
+      const hpGain = Math.min(player.maxHp - player.hp, Math.round(player.maxHp * (r.safe ? 0.5 : 0.25)));
+      const mpGain = Math.min(player.maxMp - player.mp, Math.round(player.maxMp * (r.safe ? 0.5 : 0.3)));
+      player.hp += hpGain;
+      player.mp += mpGain;
+      sfxHeal();
+      addLog(`💤 풀밭에 앉아 잠시 숨을 돌렸습니다. (HP +${hpGain}, MP +${mpGain})`, 'log-atk text-emerald-700');
+      updateUI();
+    }
+
+    function startEncounter() {
+      if (battle) { addLog('이미 전투 중입니다!', 'log-dmg text-rose-600'); return; }
+      const r = ROOMS[player.room];
+      if (!r.monsters || !r.monsters.length) {
+        addLog('이곳은 평화로운 안전 구역이라 몬스터가 없습니다.', 'log-muted text-slate-400');
+        return;
+      }
+      const mid = r.monsters[Math.floor(Math.random() * r.monsters.length)];
+      const mon = MONSTERS[mid];
+      battle = { mon, hp: mon.hp, maxHp: mon.hp, stun: false };
+      addLog(`⚡ <strong>[야생 조우]</strong> ${mon.icon} <strong>${mon.name}</strong> (Lv.${mon.lv})이(가) 나타났습니다!`, 'log-dmg text-rose-600 font-bold');
+      addLog(mon.msg, 'text-slate-700');
+      updateUI();
+    }
+
+    function playerAttack(mode) {
+      if (!battle) { addLog('전투 중인 상대가 없습니다. 먼저 몬스터를 찾아보세요.', 'log-muted text-slate-400'); return; }
+      const atk = getAtk();
+      let dmg = 0;
+
+      if (mode === 'normal') {
+        const crit = Math.random() < 0.16;
+        dmg = Math.max(2, Math.round((atk - battle.mon.def * 0.55) * (0.9 + Math.random() * 0.25) * (crit ? 1.55 : 1)));
+        battle.hp = Math.max(0, battle.hp - dmg);
+        sfxHit();
+        addLog(`👊 ${player.name}의 솜방망이 공격! ${crit ? '<strong class="text-amber-600">[치명타!]</strong> ' : ''}${battle.mon.name}에게 <strong>${dmg}</strong>의 피해!`, 'log-atk text-emerald-700');
+      } else if (mode === 'skill1') {
+        if (player.mp < 6) { addLog('💧 기력(MP)이 부족합니다! (필요: 6)', 'log-dmg text-rose-600'); return; }
+        player.mp -= 6;
+        dmg = Math.max(5, Math.round((atk * 1.65 - battle.mon.def * 0.4) * (0.95 + Math.random() * 0.15)));
+        battle.hp = Math.max(0, battle.hp - dmg);
+        sfxSkill();
+        addLog(`💥 <strong>[배치기!]</strong> 묵직한 몸통 박치기로 ${battle.mon.name}에게 <strong>${dmg}</strong>의 큰 피해!`, 'log-atk text-indigo-700 font-bold');
+      } else if (mode === 'skill2') {
+        if (player.mp < 8) { addLog('💧 기력(MP)이 부족합니다! (필요: 8)', 'log-dmg text-rose-600'); return; }
+        player.mp -= 8;
+        const heal = Math.min(player.maxHp - player.hp, Math.round(player.maxHp * 0.48));
+        player.hp += heal;
+        sfxHeal();
+        addLog(`🌿 <strong>[쑥향기 치유!]</strong> 은은한 쑥향기로 체력을 <strong>+${heal}</strong> 회복했습니다!`, 'log-atk text-emerald-700 font-bold');
+      } else if (mode === 'skill3') {
+        if (player.mp < 12) { addLog('💧 기력(MP)이 부족합니다! (필요: 12)', 'log-dmg text-rose-600'); return; }
+        player.mp -= 12;
+        dmg = Math.max(8, Math.round((atk * 2.15 - battle.mon.def * 0.35) * (0.95 + Math.random() * 0.15)));
+        battle.hp = Math.max(0, battle.hp - dmg);
+        battle.stun = true;
+        sfxSkill();
+        addLog(`🐯 <strong>[호랑이 흉내 어흥!]</strong> ${battle.mon.name}에게 <strong>${dmg}</strong>의 강타! 깜짝 놀라 1턴 기절했습니다!`, 'log-atk text-amber-700 font-bold');
+      }
+
+      if (battle.hp <= 0) {
+        winBattle();
+        return;
+      }
+      enemyTurn();
+    }
+
+    function enemyTurn() {
+      if (!battle) return;
+      if (battle.stun) {
+        battle.stun = false;
+        addLog(`💫 ${battle.mon.name}이(가) 어리둥절하며 이번 턴을 놓쳤습니다!`, 'log-sys text-amber-600');
+        updateUI();
+        return;
+      }
+      const dmg = Math.max(1, Math.round((battle.mon.atk - getDef() * 0.65) * (0.88 + Math.random() * 0.25)));
+      player.hp = Math.max(0, player.hp - dmg);
+      addLog(`💢 ${battle.mon.icon} ${battle.mon.name}의 반격! ${player.name}에게 <strong>${dmg}</strong>의 피해!`, 'log-dmg text-rose-600');
+
+      if (player.hp <= 0) {
+        battle = null;
+        player.room = 'village';
+        player.hp = Math.round(player.maxHp * 0.6);
+        player.mp = Math.round(player.maxMp * 0.6);
+        addLog('😵 눈앞이 핑그르르 돌아 쑥향기 마을 광장으로 실려 왔습니다. (도토리는 잃지 않았어요! 약수터에서 회복하세요)', 'log-dmg text-rose-700 font-bold');
+        lookRoom();
+      }
+      updateUI();
+    }
+
+    function runBattle() {
+      if (!battle) { addLog('도망갈 상대가 없습니다.', 'log-muted text-slate-400'); return; }
+      if (Math.random() < 0.72) {
+        addLog(`🏃 ${battle.mon.name}에게서 후다닥 도망쳤습니다!`, 'log-sys text-slate-600 font-bold');
+        battle = null;
+        updateUI();
+      } else {
+        addLog('💦 발이 꼬여 도망치지 못했습니다!', 'log-dmg text-rose-600');
+        enemyTurn();
+      }
+    }
+
+    function winBattle() {
+      const m = battle.mon;
+      battle = null;
+      player.exp += m.exp;
+      player.gold += m.gold;
+      player.dex[m.id] = (player.dex[m.id] || 0) + 1;
+
+      addLog(`🎉 ${m.icon} <strong>${m.name}</strong>을(를) 달래주었습니다! (+${m.exp} EXP, +${m.gold} 도토리)`, 'log-atk text-emerald-700 font-bold');
+
+      if (Math.random() < 0.22) {
+        player.bag.mugwort_cake = (player.bag.mugwort_cake || 0) + 1;
+        addLog('🎁 보너스! 몬스터가 <strong>[따끈한 쑥떡]</strong> 1개를 떨어뜨렸습니다!', 'log-sys text-amber-700 font-bold');
+      }
+
+      if (player.questStage === 1 && ['rabbit', 'squirrel', 'mushroom', 'raccoon'].includes(m.id)) {
+        player.questProgress++;
+        if (player.questProgress >= 3) {
+          player.questStage = 2;
+          player.questProgress = 0;
+          player.gold += 60;
+          player.bag.mugwort_cake += 2;
+          addLog('🏆 <strong>[퀘스트 1 완료!]</strong> 60 도토리와 쑥떡 2개를 받았습니다! 다음은 도깨비 장터·소나무숲 정찰(3마리)입니다.', 'log-npc text-indigo-700 font-bold');
+        }
+      } else if (player.questStage === 2 && ['mini_goblin', 'lantern_ghost', 'boar', 'goblin_cap'].includes(m.id)) {
+        player.questProgress++;
+        if (player.questProgress >= 3) {
+          player.questStage = 3;
+          player.questProgress = 0;
+          player.gold += 140;
+          player.bag.honey_jar += 1;
+          addLog('🏆 <strong>[퀘스트 2 완료!]</strong> 140 도토리와 꿀단지 1개를 받았습니다! 이제 [신단수 정상]의 보스 어흥이에게 도전하세요!', 'log-npc text-indigo-700 font-bold');
+        }
+      } else if (m.id === 'boss_tiger') {
+        player.bossCleared = true;
+        if (player.questStage < 4) player.questStage = 4;
+        sfxLevelUp();
+        addLog('👑 <strong>[축하합니다! 신화 마을 엔딩 달성!]</strong> 잠꾸러기 호랑이 대장 어흥이가 배를 보이며 쿨쿨 다시 잠들었습니다! 신화 마을에 평화가 찾아왔습니다. 계속해서 도감을 채우고 레벨을 올려보세요!', 'log-npc text-amber-700 font-black');
+      }
+
+      while (player.exp >= player.nextExp) {
+        player.exp -= player.nextExp;
+        player.lv++;
+        player.nextExp = Math.round(player.nextExp * 1.42 + 12);
+        player.maxHp += 14;
+        player.maxMp += 5;
+        player.baseAtk += 3;
+        player.baseDef += 2;
+        player.hp = player.maxHp;
+        player.mp = player.maxMp;
+        sfxLevelUp();
+        addLog(`✨ <strong>레벨 업! Lv.${player.lv}</strong> 달성! (HP ${player.maxHp}, MP ${player.maxMp}, 공격 +3, 방어 +2, 체력 완전 회복!)`, 'log-sys text-indigo-600 font-black');
+      }
+
+      updateUI();
+    }
+
+    function useFood(fid) {
+      const targetId = fid || (player.bag.mugwort_cake > 0 ? 'mugwort_cake' : player.bag.garlic_snack > 0 ? 'garlic_snack' : player.bag.honey_jar > 0 ? 'honey_jar' : null);
+      if (!targetId || (player.bag[targetId] || 0) <= 0) {
+        addLog('🎒 먹을 간식이 없습니다. 도토리 만물상에서 쑥떡을 구매해 보세요!', 'log-dmg text-rose-600');
+        return;
+      }
+      const it = ITEMS[targetId];
+      player.bag[targetId]--;
+      const hpAdd = Math.min(player.maxHp - player.hp, it.hp);
+      const mpAdd = Math.min(player.maxMp - player.mp, it.mp);
+      player.hp += hpAdd;
+      player.mp += mpAdd;
+      sfxHeal();
+      addLog(`🍡 <strong>${it.name}</strong>을(를) 냠냠 먹었습니다! (HP +${hpAdd}${mpAdd > 0 ? `, MP +${mpAdd}` : ''})`, 'log-atk text-emerald-700 font-bold');
+      if (battle) enemyTurn();
+      else updateUI();
+    }
+
+    function openShopModal() {
+      const r = ROOMS[player.room];
+      if (!r.shop) {
+        addLog('🏪 상점은 마을 광장 동쪽 [도토리 만물상]에 있습니다.', 'log-muted text-slate-400');
+        return;
+      }
+      renderShopItems();
+      document.getElementById('shopModal').classList.remove('hidden');
+    }
+
+    function renderShopItems() {
+      document.getElementById('shopGold').textContent = player.gold.toLocaleString();
+      const wrap = document.getElementById('shopItems');
+      wrap.innerHTML = Object.values(ITEMS).map(it => {
+        const owned = (it.type === 'weapon' && player.weapon === it.id) || (it.type === 'armor' && player.armor === it.id);
+        const canAfford = player.gold >= it.price;
+        const typeBadge = it.type === 'food' ? '🍡 간식' : it.type === 'weapon' ? '⚔️ 무기' : '🛡️ 방어구';
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 p-3 bg-slate-50/70">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-600">${typeBadge}</span>
+                <span class="font-black text-slate-900">${it.name}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${it.desc}</div>
+            </div>
+            <button type="button" data-buy="${it.id}" ${owned || !canAfford ? 'disabled' : ''}
+              class="px-3 py-1.5 rounded-xl font-extrabold text-xs shrink-0 transition ${
+                owned
+                  ? 'bg-emerald-100 text-emerald-700 cursor-default'
+                  : canAfford
+                    ? 'bg-slate-900 hover:bg-slate-800 text-white'
+                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              }">
+              ${owned ? '장착 중' : `${it.price} 🌰`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-buy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const it = ITEMS[btn.getAttribute('data-buy')];
+          if (!it || player.gold < it.price) return;
+          player.gold -= it.price;
+          if (it.type === 'food') {
+            player.bag[it.id] = (player.bag[it.id] || 0) + 1;
+            addLog(`🛍️ <strong>${it.name}</strong> 1개를 구매했습니다! (-${it.price} 도토리)`, 'log-sys text-indigo-700 font-bold');
+          } else if (it.type === 'weapon') {
+            player.weapon = it.id;
+            addLog(`⚔️ <strong>${it.name}</strong>을(를) 구매해 바로 장착했습니다! (공격력 ${getAtk()})`, 'log-sys text-indigo-700 font-bold');
+          } else if (it.type === 'armor') {
+            player.armor = it.id;
+            addLog(`🛡️ <strong>${it.name}</strong>을(를) 구매해 바로 입었습니다! (방어력 ${getDef()})`, 'log-sys text-indigo-700 font-bold');
+          }
+          beep(640, 0.08, 'sine', 0.06, 0);
+          renderShopItems();
+          updateUI();
+        });
+      });
+    }
+
+    function openDexModal() {
+      const wrap = document.getElementById('dexGrid');
+      wrap.innerHTML = Object.values(MONSTERS).map(m => {
+        const cnt = player.dex[m.id] || 0;
+        const found = cnt > 0;
+        return `
+          <div class="rounded-2xl border p-3 flex items-center gap-2.5 ${found ? 'bg-white border-amber-200' : 'bg-slate-50 border-slate-100 opacity-60'}">
+            <div class="text-2xl">${found ? m.icon : '❓'}</div>
+            <div class="min-w-0">
+              <div class="font-black text-slate-900 truncate">${found ? m.name : '미발견 몬스터'}</div>
+              <div class="text-[11px] text-slate-500">${found ? `Lv.${m.lv} · HP ${m.hp} · ${cnt}회 만남` : `Lv.${m.lv} · 신화 마을 어딘가`}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('dexModal').classList.remove('hidden');
+    }
+
+    function showHelp() {
+      addLog('━━ ❓ 텍스트 머드 명령어 안내 ━━', 'log-sys text-indigo-700 font-bold');
+      addLog('• 이동: <strong>북(ㅂ/n), 남(ㄴ/s), 동(ㄷ/e), 서(ㅅ/w)</strong> 또는 오른쪽 지도 클릭', 'text-slate-700');
+      addLog('• 탐험: <strong>보기(ㅂㄱ), 사냥(ㅅㄴ), 대화, 상점, 약수, 휴식(ㅎ)</strong>', 'text-slate-700');
+      addLog('• 전투: <strong>공격(ㄱ), 배치기(1), 치유(2), 어흥(3), 쑥떡, 마늘, 꿀, 도망(ㄷㅁ)</strong>', 'text-slate-700');
+    }
+
+    function handleCommand(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      addLog(`> ${raw.trim()}`, 'log-cmd text-slate-400 text-xs');
+
+      if (['북', '북쪽', 'ㅂ', 'n', 'north', '위'].includes(cmd)) return move('n');
+      if (['남', '남쪽', 'ㄴ', 's', 'south', '아래'].includes(cmd)) return move('s');
+      if (['동', '동쪽', 'ㄷ', 'e', 'east', '오른쪽'].includes(cmd)) return move('e');
+      if (['서', '서쪽', 'ㅅ', 'w', 'west', '왼쪽'].includes(cmd)) return move('w');
+
+      if (['보기', 'ㅂㄱ', 'look', 'l', '주변'].includes(cmd)) return lookRoom();
+      if (['사냥', 'ㅅㄴ', '찾기', '탐색', 'hunt'].includes(cmd)) return startEncounter();
+      if (['대화', '말걸기', 'talk', 'npc'].includes(cmd)) return talkNPC();
+      if (['상점', '가게', 'shop', '구매'].includes(cmd)) return openShopModal();
+      if (['약수', '물', '회복', '약수터'].includes(cmd)) return drinkSpring();
+      if (['휴식', '쉬기', 'ㅎ', 'rest'].includes(cmd)) return restMoment();
+
+      if (['공격', 'ㄱ', '때리기', 'a', 'attack'].includes(cmd)) return playerAttack('normal');
+      if (['배치기', '스킬', 'ㅅㅋ', '1'].includes(cmd)) return playerAttack('skill1');
+      if (['치유', '힐', '쑥향기', '2'].includes(cmd)) return playerAttack('skill2');
+      if (['어흥', '기절', '호랑이', '3'].includes(cmd)) return playerAttack('skill3');
+      if (['도망', 'ㄷㅁ', 'run', '도망가기'].includes(cmd)) return runBattle();
+
+      if (['쑥떡', '간식', '먹기'].includes(cmd)) return useFood('mugwort_cake');
+      if (['마늘', '구운마늘'].includes(cmd)) return useFood('garlic_snack');
+      if (['꿀', '꿀단지'].includes(cmd)) return useFood('honey_jar');
+
+      if (['상태', '스탯', 'stat'].includes(cmd)) {
+        addLog(`🐻 ${player.name} Lv.${player.lv} | HP ${player.hp}/${player.maxHp} | MP ${player.mp}/${player.maxMp} | 공격 ${getAtk()} · 방어 ${getDef()} | 도토리 ${player.gold}개`, 'log-sys text-indigo-700 font-bold');
+        return;
+      }
+      if (['도움말', '도움', '?', 'help'].includes(cmd)) return showHelp();
+
+      addLog(`🤔 '${raw.trim()}' 명령어를 이해하지 못했습니다. '도움말'을 입력해 보세요.`, 'log-muted text-slate-400');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadGame();
+      updateUI();
+      addLog('🐻 <strong>[꼬마 곰의 신화 마을]</strong>에 오신 것을 환영합니다! 명령어 입력 또는 아래 버튼으로 모험을 시작하세요.', 'log-sys text-emerald-700 font-bold');
+      lookRoom();
+
+      document.getElementById('cmdForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('cmdInput');
+        handleCommand(inp.value);
+        inp.value = '';
+      });
+
+      document.querySelectorAll('.dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => move(btn.getAttribute('data-dir')));
+      });
+      document.getElementById('btnLook').addEventListener('click', lookRoom);
+      document.getElementById('btnHunt').addEventListener('click', startEncounter);
+      document.getElementById('btnTalk').addEventListener('click', talkNPC);
+      document.getElementById('btnShopOpen').addEventListener('click', openShopModal);
+      document.getElementById('btnDrinkSpring').addEventListener('click', drinkSpring);
+      document.getElementById('btnEatExplore').addEventListener('click', () => useFood());
+      document.getElementById('btnRest').addEventListener('click', restMoment);
+
+      document.getElementById('btnAttack').addEventListener('click', () => playerAttack('normal'));
+      document.getElementById('btnSkill1').addEventListener('click', () => playerAttack('skill1'));
+      document.getElementById('btnSkill2').addEventListener('click', () => playerAttack('skill2'));
+      document.getElementById('btnSkill3').addEventListener('click', () => playerAttack('skill3'));
+      document.getElementById('btnEatBattle').addEventListener('click', () => useFood());
+      document.getElementById('btnRun').addEventListener('click', runBattle);
+
+      document.getElementById('btnRetro').addEventListener('click', () => {
+        player.retro = !player.retro;
+        updateUI();
+      });
+      document.getElementById('btnSound').addEventListener('click', () => {
+        player.soundOn = !player.soundOn;
+        updateUI();
+      });
+      document.getElementById('btnBestiary').addEventListener('click', openDexModal);
+      document.getElementById('btnHelp').addEventListener('click', showHelp);
+
+      document.getElementById('btnRename').addEventListener('click', () => {
+        const next = window.prompt('꼬마 곰의 이름을 입력하세요 (최대 8자)', player.name);
+        if (next && next.trim()) {
+          player.name = next.trim().slice(0, 8);
+          addLog(`✏️ 이름이 <strong>${player.name}</strong>(으)로 변경되었습니다!`, 'log-sys text-indigo-700 font-bold');
+          updateUI();
+        }
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        if (!window.confirm('모험 기록을 초기화하고 처음부터 다시 시작할까요?')) return;
+        battle = null;
+        player = createInitialState();
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+        document.getElementById('logBox').innerHTML = '';
+        addLog('🔄 새로운 모험을 시작했습니다!', 'log-sys text-emerald-700 font-bold');
+        lookRoom();
+        updateUI();
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden');
+        });
+      });
+      ['shopModal', 'dexModal'].forEach(mid => {
+        document.getElementById(mid).addEventListener('click', (e) => {
+          if (e.target.id === mid) e.currentTarget.classList.add('hidden');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
