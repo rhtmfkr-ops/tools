@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="저작권 걱정 없이 무료로 다운받아 쓰는 고양이 '신비' 오리지널 이모티콘 24종! 투명 PNG 다운로드, 카톡·블로그 바로 복사, ZIP 일괄 저장 및 나만의 문구 커스텀 이모티콘 만들기를 지원합니다." />
+  <title>고양이 신비 무료 이모티콘 24종 · 커스텀 스티커 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+            jua: ['Jua', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(252, 231, 243, 0.55) 0px, transparent 44%),
+        radial-gradient(at 90% 10%, rgba(204, 251, 241, 0.55) 0px, transparent 44%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.48) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .checker-bg {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(-45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f1f5f9 75%),
+        linear-gradient(-45deg, transparent 75%, #f1f5f9 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .sticker-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .sticker-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.12);
+      border-color: #99f6e4;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 (로고 + 도구 모음 복귀 버튼) -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="./" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- 상단 히어로 -->
+    <section class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-teal-200 text-xs font-bold text-teal-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+        <span>저작권 걱정 없는 100% 오리지널 캐릭터 · 무료 다운로드</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        🐱 아기 고양이 ‘신비’ 무료 이모티콘 24종
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto leading-relaxed">
+        에메랄드빛 눈과 복실복실한 은빛 털이 매력인 고양이 <strong>‘신비’</strong>의 오리지널 이모티콘을 무료로 다운받거나 복사해 카톡·블로그·SNS에 바로 사용해 보세요.
+      </p>
+    </section>
+
+    <!-- 상단 탭 & 다운로드 옵션 바 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- 메인 모드 전환 -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+          <button type="button" id="tabGallery" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition">
+            📦 이모티콘 24종 받기
+          </button>
+          <button type="button" id="tabCustom" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition">
+            ✏️ 나만의 신비 만들기
+          </button>
+        </div>
+
+        <!-- 공통 내보내기 옵션 -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 font-bold text-slate-700">
+            <span>배경</span>
+            <select id="optBg" class="bg-transparent font-extrabold text-slate-900 focus:outline-none cursor-pointer">
+              <option value="transparent" selected>투명 PNG (권장)</option>
+              <option value="white">흰색 둥근 배경</option>
+              <option value="pastel">파스텔 카드 배경</option>
+            </select>
+          </label>
+
+          <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 font-bold text-slate-700">
+            <span>크기</span>
+            <select id="optSize" class="bg-transparent font-extrabold text-slate-900 focus:outline-none cursor-pointer">
+              <option value="360" selected>360×360 (카톡용)</option>
+              <option value="512">512×512 (블로그·SNS)</option>
+              <option value="720">720×720 (고화질)</option>
+            </select>
+          </label>
+
+          <button type="button" id="btnDownloadAllZip"
+            class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold shadow-xs transition">
+            ⬇️ 24종 전체 ZIP 받기
+          </button>
+        </div>
+      </div>
+
+      <!-- 카테고리 필터 (갤러리 모드 전용) -->
+      <div id="categoryBar" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div id="catButtons" class="flex flex-wrap items-center gap-1.5"></div>
+        <span id="toastMsg" class="text-xs font-bold text-teal-700"></span>
+      </div>
+    </section>
+
+    <!-- [섹션 1] 이모티콘 24종 갤러리 -->
+    <section id="gallerySection" class="space-y-4">
+      <div id="stickerGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+    </section>
+
+    <!-- [섹션 2] 나만의 신비 커스텀 이모티콘 만들기 -->
+    <section id="customSection" class="hidden bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- 미리보기 -->
+        <div class="lg:col-span-5 flex flex-col items-center space-y-3">
+          <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-3xl border-2 border-slate-200 checker-bg flex items-center justify-center p-2 shadow-inner overflow-hidden">
+            <canvas id="customCanvas" width="512" height="512" class="w-full h-full object-contain"></canvas>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+            <button type="button" id="btnCustomDownload"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+              🖼️ PNG 다운로드
+            </button>
+            <button type="button" id="btnCustomCopy"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+              📋 이미지 복사
+            </button>
+          </div>
+          <p id="customToast" class="text-xs font-bold text-teal-700 h-4"></p>
+        </div>
+
+        <!-- 커스텀 옵션 -->
+        <div class="lg:col-span-7 space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">✏️ 나만의 ‘신비’ 스티커 만들기</h2>
+            <p class="text-xs text-slate-500 mt-0.5">표정, 포즈, 소품, 문구를 자유롭게 조합해 원하는 이모티콘을 즉시 만들 수 있습니다.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="cText" class="block text-xs font-extrabold text-slate-700">문구 입력 (최대 10자)</label>
+              <input id="cText" type="text" maxlength="10" value="신비 최고!" placeholder="예: 칼퇴 가자!"
+                class="w-full px-3.5 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <div class="space-y-1">
+              <label for="cTextColor" class="block text-xs font-extrabold text-slate-700">글자 색상</label>
+              <select id="cTextColor" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                <option value="#1e293b">차콜 블랙</option>
+                <option value="#e11d48">러블리 로즈</option>
+                <option value="#0f766e" selected>신비 에메랄드</option>
+                <option value="#d97706">따뜻한 오렌지</option>
+                <option value="#4f46e5">선명한 인디고</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="cExpr" class="block text-xs font-extrabold text-slate-700">신비 표정</label>
+              <select id="cExpr" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                <option value="happy">😊 초롱초롱 미소</option>
+                <option value="smile">😆 눈웃음 활짝</option>
+                <option value="wink">😉 애교 윙크</option>
+                <option value="sparkle">🤩 반짝반짝 감동</option>
+                <option value="love">😍 하트 뿅뿅</option>
+                <option value="sleep">😴 꿀잠 쿨쿨</option>
+                <option value="shock">😳 깜짝 놀람</option>
+                <option value="cry">😭 눈물 주르륵</option>
+                <option value="angry">😠 씩씩 화남</option>
+                <option value="pout">😒 삐짐 뾰로통</option>
+                <option value="blank">😶 멍~ 현타</option>
+                <option value="smug">😏 뿌듯 으쓱</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="cPose" class="block text-xs font-extrabold text-slate-700">앞발 포즈</label>
+              <select id="cPose" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                <option value="wave">👋 한쪽 앞발 인사</option>
+                <option value="cheer">🙌 양손 만세 응원</option>
+                <option value="heart">💗 양손 하트 들기</option>
+                <option value="ok">👌 오케이·최고 포즈</option>
+                <option value="rest">🐾 얌전히 모은 발</option>
+                <option value="cover">🙈 얼굴 가리기/부끄</option>
+              </select>
+            </div>
+
+            <div class="space-y-1 sm:col-span-2">
+              <label for="cProp" class="block text-xs font-extrabold text-slate-700">장식 · 소품</label>
+              <select id="cProp" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                <option value="sparkles">✨ 반짝이 별</option>
+                <option value="hearts">💕 둥둥 하트</option>
+                <option value="coffee">☕ 따뜻한 커피잔</option>
+                <option value="fish">🐟 생선 간식</option>
+                <option value="sweat">💦 당황 땀방울</option>
+                <option value="anger">💢 빠직 마크</option>
+                <option value="zzz">💤 졸림 Zzz</option>
+                <option value="clover">🍀 행운 네잎클로버</option>
+                <option value="party">🎉 축하 폭죽</option>
+                <option value="none">없음 (깔끔하게)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 저작권 및 무료 사용 라이선스 안내 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 space-y-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 text-[11px] font-extrabold">FREE LICENSE</span>
+        <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">저작권 및 무료 사용 안내</h2>
+      </div>
+      <ul class="text-xs text-slate-600 space-y-1 leading-relaxed list-disc pl-4">
+        <li>이 페이지의 모든 <strong>‘신비’</strong> 이모티콘은 브라우저 코드(Canvas 벡터 드로잉)로 직접 제작된 <strong>100% 오리지널 창작물</strong>이며 외부 저작권 이미지를 사용하지 않습니다.</li>
+        <li><strong>허용 범위:</strong> 카카오톡·라인 등 메신저 대화, 네이버 블로그·티스토리·SNS 포스팅, PPT·사내 메신저·개인 프로필 등에 <strong>출처 표기 없이 무료</strong>로 자유롭게 사용하실 수 있습니다.</li>
+        <li><strong>제한 사항:</strong> 본 이모티콘 이미지를 그대로 타 플랫폼 이모티콘 스토어에 등록하거나, 무단 재판매·상표 등록하는 상업적 2차 배포만 금지합니다.</li>
+      </ul>
+    </section>
+
+    <!-- 하단 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="default"></script>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    모든 이모티콘 이미지는 외부 서버 없이 본인 브라우저에서 즉시 생성되어 다운로드됩니다.
+  </footer>
+
+  <script>
+    const CATEGORIES = [
+      { id: 'all', label: '전체 (24)' },
+      { id: 'greet', label: '인사 · 감사' },
+      { id: 'cheer', label: '응원 · 긍정' },
+      { id: 'emotion', label: '감정 표현' },
+      { id: 'work', label: '직장 · 일상' },
+    ];
+
+    const STICKERS = [
+      // 인사 · 감사 (6)
+      { id: '01_hello', cat: 'greet', title: '안녕!', text: '안녕~!', expr: 'happy', pose: 'wave', prop: 'sparkles', color: '#0f766e', pastel: '#ecfeff' },
+      { id: '02_thanks', cat: 'greet', title: '고마워', text: '고마워♥', expr: 'smile', pose: 'heart', prop: 'hearts', color: '#e11d48', pastel: '#fff1f2' },
+      { id: '03_morning', cat: 'greet', title: '굿모닝', text: '굿모닝!', expr: 'happy', pose: 'cheer', prop: 'sparkles', color: '#d97706', pastel: '#fffbeb' },
+      { id: '04_goodnight', cat: 'greet', title: '잘자요', text: '잘 자요~', expr: 'sleep', pose: 'rest', prop: 'zzz', color: '#4f46e5', pastel: '#eef2ff' },
+      { id: '05_sorry', cat: 'greet', title: '미안해', text: '미안해...', expr: 'cry', pose: 'cover', prop: 'sweat', color: '#2563eb', pastel: '#eff6ff' },
+      { id: '06_newyear', cat: 'greet', title: '새해 복', text: '새해 복!', expr: 'smile', pose: 'cheer', prop: 'party', color: '#dc2626', pastel: '#fef2f2' },
+
+      // 응원 · 긍정 (6)
+      { id: '07_fighting', cat: 'cheer', title: '화이팅!', text: '화이팅!!', expr: 'sparkle', pose: 'cheer', prop: 'sparkles', color: '#ea580c', pastel: '#fff7ed' },
+      { id: '08_ok', cat: 'cheer', title: '오케이', text: '오케이!', expr: 'wink', pose: 'ok', prop: 'sparkles', color: '#059669', pastel: '#ecfdf5' },
+      { id: '09_best', cat: 'cheer', title: '최고야', text: '최고야!', expr: 'smug', pose: 'ok', prop: 'sparkles', color: '#4f46e5', pastel: '#eef2ff' },
+      { id: '10_love', cat: 'cheer', title: '사랑해', text: '사랑해♥', expr: 'love', pose: 'heart', prop: 'hearts', color: '#e11d48', pastel: '#fff1f2' },
+      { id: '11_congrats', cat: 'cheer', title: '축하해', text: '축하해!', expr: 'smile', pose: 'cheer', prop: 'party', color: '#d97706', pastel: '#fffbeb' },
+      { id: '12_goodluck', cat: 'cheer', title: '행운 가득', text: '행운 뿜뿜', expr: 'happy', pose: 'wave', prop: 'clover', color: '#15803d', pastel: '#f0fdf4' },
+
+      // 감정 표현 (6)
+      { id: '13_lol', cat: 'emotion', title: 'ㅋㅋㅋ', text: 'ㅋㅋㅋㅋ', expr: 'smile', pose: 'cheer', prop: 'sparkles', color: '#0f766e', pastel: '#f0fdfa' },
+      { id: '14_shock', cat: 'emotion', title: '헐?!', text: '헐...?!', expr: 'shock', pose: 'cover', prop: 'sweat', color: '#7c3aed', pastel: '#f5f3ff' },
+      { id: '15_cry', cat: 'emotion', title: '엉엉', text: '엉엉 ㅠㅠ', expr: 'cry', pose: 'rest', prop: 'sweat', color: '#0284c7', pastel: '#f0f9ff' },
+      { id: '16_angry', cat: 'emotion', title: '화났어', text: '화났어!!', expr: 'angry', pose: 'cheer', prop: 'anger', color: '#dc2626', pastel: '#fef2f2' },
+      { id: '17_pout', cat: 'emotion', title: '삐짐', text: '흥! 삐짐', expr: 'pout', pose: 'rest', prop: 'anger', color: '#db2777', pastel: '#fdf2f8' },
+      { id: '18_blank', cat: 'emotion', title: '멍~', text: '멍......', expr: 'blank', pose: 'rest', prop: 'none', color: '#475569', pastel: '#f8fafc' },
+
+      // 직장 · 일상 (6)
+      { id: '19_leave', cat: 'work', title: '칼퇴 가자', text: '칼퇴 가자!', expr: 'sparkle', pose: 'cheer', prop: 'party', color: '#0f766e', pastel: '#ecfeff' },
+      { id: '20_coffee', cat: 'work', title: '커피 수혈', text: '커피 한잔', expr: 'happy', pose: 'rest', prop: 'coffee', color: '#92400e', pastel: '#fffbeb' },
+      { id: '21_hungry', cat: 'work', title: '배고파', text: '배고파요', expr: 'sparkle', pose: 'rest', prop: 'fish', color: '#ea580c', pastel: '#fff7ed' },
+      { id: '22_wait', cat: 'work', title: '잠깐만', text: '잠깐만요!', expr: 'wink', pose: 'wave', prop: 'sweat', color: '#2563eb', pastel: '#eff6ff' },
+      { id: '23_done', cat: 'work', title: '완료!', text: '처리 완료!', expr: 'smug', pose: 'ok', prop: 'sparkles', color: '#059669', pastel: '#ecfdf5' },
+      { id: '24_tired', cat: 'work', title: '집에 갈래', text: '집에 갈래', expr: 'sleep', pose: 'cover', prop: 'zzz', color: '#475569', pastel: '#f1f5f9' },
+    ];
+
+    const state = {
+      activeTab: 'gallery',
+      activeCat: 'all',
+      bgMode: 'transparent',
+      exportSize: 360,
+    };
+
+    // =========================================================
+    // 아기 고양이 '신비' 전용 고품질 2D 벡터 일러스트 렌더러
+    // (기준 좌표계: 512 x 512, 출력 크기 자동 스케일링)
+    // =========================================================
+    function drawSinbiSticker(canvas, cfg, bgMode) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const scale = W / 512;
+
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+      ctx.scale(scale, scale);
+
+      // 1. 배경 처리
+      if (bgMode === 'white' || bgMode === 'pastel') {
+        const fill = bgMode === 'white' ? '#ffffff' : (cfg.pastel || '#f8fafc');
+        const stroke = bgMode === 'white' ? '#e2e8f0' : '#cbd5e1';
+        roundRect(ctx, 18, 18, 476, 476, 56, fill, stroke, 6);
+      }
+
+      // 2. 부드러운 바닥 그림자
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(256, 404, 118, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. 꼬리 (오른쪽 뒤로 귀엽게 말림)
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 34;
+      ctx.beginPath();
+      ctx.moveTo(335, 365);
+      ctx.quadraticCurveTo(415, 355, 412, 295);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.moveTo(335, 365);
+      ctx.quadraticCurveTo(415, 355, 412, 295);
+      ctx.stroke();
+
+      // 꼬리 끝 회색 줄무늬 포인트
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(395, 326);
+      ctx.lineTo(418, 324);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. 몸통 (복실복실한 하얀 가슴 + 연실버 몸)
+      const bodyGrad = ctx.createRadialGradient(256, 330, 20, 256, 350, 125);
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(0.65, '#f1f5f9');
+      bodyGrad.addColorStop(1, '#dbe4ee');
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.ellipse(256, 348, 96, 66, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 하얀 가슴털
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(256, 348, 56, 44, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5. 귀 (좌/우 둥근 삼각형 + 분홍 안쪽 귀)
+      drawEar(ctx, 165, 166, -0.32);
+      drawEar(ctx, 347, 166, 0.32);
+
+      // 6. 얼굴 (신비 특유의 모찌 동글 얼굴 + 은빛 그라데이션)
+      const faceGrad = ctx.createRadialGradient(256, 232, 30, 256, 218, 155);
+      faceGrad.addColorStop(0, '#ffffff');
+      faceGrad.addColorStop(0.58, '#f1f5f9');
+      faceGrad.addColorStop(1, '#cbd5e1');
+
+      ctx.fillStyle = faceGrad;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 7.5;
+      ctx.beginPath();
+      ctx.moveTo(132, 224);
+      ctx.bezierCurveTo(132, 134, 380, 134, 380, 224);
+      ctx.bezierCurveTo(388, 288, 336, 326, 256, 326);
+      ctx.bezierCurveTo(176, 326, 124, 288, 132, 224);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 하얀 볼·입 주변 털
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.ellipse(256, 272, 86, 46, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 7. 신비 시그니처 이마 실버 태비 무늬 (3가닥 + 양옆 2가닥)
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 8.5;
+      // 중앙
+      ctx.beginPath(); ctx.moveTo(256, 158); ctx.lineTo(256, 190); ctx.stroke();
+      // 좌/우
+      ctx.lineWidth = 7.5;
+      ctx.beginPath(); ctx.moveTo(234, 161); ctx.quadraticCurveTo(237, 178, 240, 188); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(278, 161); ctx.quadraticCurveTo(275, 178, 272, 188); ctx.stroke();
+      // 볼 옆 줄무늬
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.moveTo(144, 232); ctx.lineTo(166, 236); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(146, 250); ctx.lineTo(167, 249); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(368, 232); ctx.lineTo(346, 236); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(366, 250); ctx.lineTo(345, 249); ctx.stroke();
+      ctx.restore();
+
+      // 8. 발그레한 볼터치
+      const blushColor = cfg.expr === 'angry' ? 'rgba(239, 68, 68, 0.42)' : 'rgba(251, 113, 133, 0.34)';
+      ctx.fillStyle = blushColor;
+      ctx.beginPath(); ctx.ellipse(176, 266, 24, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(336, 266, 24, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 9. 표정 (눈 · 코 · 입)
+      drawExpression(ctx, cfg.expr || 'happy');
+
+      // 10. 앞발 포즈
+      drawPaws(ctx, cfg.pose || 'wave');
+
+      // 11. 장식 / 소품
+      drawProp(ctx, cfg.prop || 'sparkles');
+
+      // 12. 상단/하단 깔끔한 말풍선 스타일 텍스트 (두꺼운 흰 테두리 + 컬러 글자)
+      if (cfg.text && cfg.text.trim()) {
+        drawStickerText(ctx, cfg.text.trim(), cfg.color || '#0f766e');
+      }
+
+      ctx.restore();
+    }
+
+    function drawEar(ctx, cx, cy, angle) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      // 외곽 귀
+      ctx.fillStyle = '#cbd5e1';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-36, 26);
+      ctx.quadraticCurveTo(-26, -42, 0, -48);
+      ctx.quadraticCurveTo(26, -42, 36, 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 분홍 귀 안쪽
+      ctx.fillStyle = '#fbcfe8';
+      ctx.beginPath();
+      ctx.moveTo(-20, 16);
+      ctx.quadraticCurveTo(-13, -22, 0, -28);
+      ctx.quadraticCurveTo(13, -22, 20, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawEmeraldEye(ctx, x, y, r, lookX = 0, lookY = 0) {
+      // 흰자 외곽
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 신비 시그니처 에메랄드/청록 홍채
+      const g = ctx.createRadialGradient(x + lookX, y + lookY + 4, 4, x + lookX, y + lookY, r * 0.85);
+      g.addColorStop(0, '#5eead4');
+      g.addColorStop(0.55, '#0f766e');
+      g.addColorStop(1, '#115e59');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x + lookX, y + lookY + 2, r * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 동공
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(x + lookX, y + lookY, r * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 반짝이는 하이라이트 2개
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x - r * 0.28, y - r * 0.28, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x + r * 0.28, y + r * 0.25, r * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawNoseAndMouth(ctx, mouthType) {
+      // 분홍색 작은 역삼각형 코
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.moveTo(248, 256);
+      ctx.quadraticCurveTo(256, 252, 264, 256);
+      ctx.quadraticCurveTo(260, 265, 256, 265);
+      ctx.quadraticCurveTo(252, 265, 248, 256);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (mouthType === 'cat') {
+        ctx.beginPath();
+        ctx.moveTo(256, 265);
+        ctx.quadraticCurveTo(248, 280, 236, 274);
+        ctx.moveTo(256, 265);
+        ctx.quadraticCurveTo(264, 280, 276, 274);
+        ctx.stroke();
+      } else if (mouthType === 'open') {
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(256, 274, 13, 0, Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (mouthType === 'o') {
+        ctx.fillStyle = '#fda4af';
+        ctx.beginPath();
+        ctx.ellipse(256, 279, 9, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (mouthType === 'sad') {
+        ctx.beginPath();
+        ctx.arc(256, 286, 13, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+      } else if (mouthType === 'flat') {
+        ctx.beginPath();
+        ctx.moveTo(244, 277);
+        ctx.lineTo(268, 277);
+        ctx.stroke();
+      }
+    }
+
+    function drawExpression(ctx, expr) {
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+
+      if (expr === 'happy') {
+        drawEmeraldEye(ctx, 206, 234, 24);
+        drawEmeraldEye(ctx, 306, 234, 24);
+        drawNoseAndMouth(ctx, 'cat');
+      } else if (expr === 'smile') {
+        ctx.beginPath(); ctx.arc(206, 240, 20, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(306, 240, 20, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        drawNoseAndMouth(ctx, 'open');
+      } else if (expr === 'wink') {
+        drawEmeraldEye(ctx, 206, 234, 24);
+        ctx.beginPath(); ctx.arc(306, 240, 19, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        drawNoseAndMouth(ctx, 'cat');
+      } else if (expr === 'sparkle') {
+        drawEmeraldEye(ctx, 206, 234, 26);
+        drawEmeraldEye(ctx, 306, 234, 26);
+        // 눈 속 별 반짝임 추가
+        drawMiniStar(ctx, 198, 224, 9, '#fef08a');
+        drawMiniStar(ctx, 298, 224, 9, '#fef08a');
+        drawNoseAndMouth(ctx, 'open');
+      } else if (expr === 'love') {
+        drawMiniHeart(ctx, 206, 234, 24, '#f43f5e');
+        drawMiniHeart(ctx, 306, 234, 24, '#f43f5e');
+        drawNoseAndMouth(ctx, 'cat');
+      } else if (expr === 'sleep') {
+        ctx.beginPath(); ctx.arc(206, 236, 18, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(306, 236, 18, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+        drawNoseAndMouth(ctx, 'cat');
+      } else if (expr === 'shock') {
+        drawEmeraldEye(ctx, 206, 234, 22);
+        drawEmeraldEye(ctx, 306, 234, 22);
+        // 작은 동공으로 놀란 느낌 강조
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(206, 234, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(306, 234, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f766e';
+        ctx.beginPath(); ctx.arc(206, 234, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(306, 234, 7, 0, Math.PI * 2); ctx.fill();
+        drawNoseAndMouth(ctx, 'o');
+      } else if (expr === 'cry') {
+        // 눈물 줄기
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        roundRect(ctx, 194, 246, 20, 44, 10, 'rgba(56, 189, 248, 0.55)', null, 0);
+        roundRect(ctx, 298, 246, 20, 44, 10, 'rgba(56, 189, 248, 0.55)', null, 0);
+        ctx.beginPath(); ctx.arc(206, 238, 18, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(306, 238, 18, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        drawNoseAndMouth(ctx, 'sad');
+      } else if (expr === 'angry') {
+        drawEmeraldEye(ctx, 206, 238, 21);
+        drawEmeraldEye(ctx, 306, 238, 21);
+        // 찡그린 눈썹
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(186, 208); ctx.lineTo(226, 222); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(326, 208); ctx.lineTo(286, 222); ctx.stroke();
+        drawNoseAndMouth(ctx, 'sad');
+      } else if (expr === 'pout') {
+        drawEmeraldEye(ctx, 206, 236, 21, 5, -2);
+        drawEmeraldEye(ctx, 306, 236, 21, 5, -2);
+        // 반쯤 감은 눈꺼풀
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(182, 210, 48, 18);
+        ctx.fillRect(282, 210, 48, 18);
+        ctx.beginPath(); ctx.moveTo(184, 228); ctx.lineTo(228, 228); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(284, 228); ctx.lineTo(328, 228); ctx.stroke();
+        drawNoseAndMouth(ctx, 'flat');
+      } else if (expr === 'blank') {
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.arc(206, 236, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(306, 236, 9, 0, Math.PI * 2); ctx.fill();
+        drawNoseAndMouth(ctx, 'flat');
+      } else if (expr === 'smug') {
+        drawEmeraldEye(ctx, 206, 234, 22);
+        drawEmeraldEye(ctx, 306, 234, 22);
+        ctx.beginPath(); ctx.moveTo(188, 206); ctx.quadraticCurveTo(206, 198, 224, 206); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(288, 206); ctx.quadraticCurveTo(306, 198, 324, 206); ctx.stroke();
+        drawNoseAndMouth(ctx, 'cat');
+      }
+    }
+
+    function drawSinglePaw(ctx, x, y, rot, showPad = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 26, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (showPad) {
+        // 핑크 젤리 발바닥
+        ctx.fillStyle = '#fda4af';
+        ctx.beginPath(); ctx.ellipse(0, 4, 9, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-9, -6, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -9, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, -6, 4, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // 귀여운 발가락 선
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-7, 12); ctx.lineTo(-7, 20);
+        ctx.moveTo(7, 12); ctx.lineTo(7, 20);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawPaws(ctx, pose) {
+      if (pose === 'wave') {
+        drawSinglePaw(ctx, 162, 324, -0.5, true);
+        drawSinglePaw(ctx, 318, 372, 0.15, false);
+      } else if (pose === 'cheer') {
+        drawSinglePaw(ctx, 152, 302, -0.6, true);
+        drawSinglePaw(ctx, 360, 302, 0.6, true);
+      } else if (pose === 'heart') {
+        drawMiniHeart(ctx, 256, 354, 42, '#f43f5e');
+        drawSinglePaw(ctx, 204, 356, -0.25, false);
+        drawSinglePaw(ctx, 308, 356, 0.25, false);
+      } else if (pose === 'ok') {
+        drawSinglePaw(ctx, 198, 372, -0.1, false);
+        drawSinglePaw(ctx, 344, 312, 0.45, true);
+      } else if (pose === 'cover') {
+        drawSinglePaw(ctx, 208, 294, 0.35, false);
+        drawSinglePaw(ctx, 304, 294, -0.35, false);
+      } else {
+        drawSinglePaw(ctx, 204, 376, -0.1, false);
+        drawSinglePaw(ctx, 308, 376, 0.1, false);
+      }
+    }
+
+    function drawMiniHeart(ctx, x, y, size, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size * 0.5;
+      ctx.moveTo(0, s * 0.75);
+      ctx.bezierCurveTo(-s * 1.3, -s * 0.15, -s * 0.9, -s * 1.15, 0, -s * 0.35);
+      ctx.bezierCurveTo(s * 0.9, -s * 1.15, s * 1.3, -s * 0.15, 0, s * 0.75);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMiniStar(ctx, x, y, r, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.lineTo(Math.cos(a + Math.PI / 4) * r * 0.32, Math.sin(a + Math.PI / 4) * r * 0.32);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawProp(ctx, prop) {
+      if (prop === 'sparkles') {
+        drawMiniStar(ctx, 96, 152, 22, '#fbbf24');
+        drawMiniStar(ctx, 418, 162, 18, '#2dd4bf');
+        drawMiniStar(ctx, 410, 222, 12, '#fbbf24');
+      } else if (prop === 'hearts') {
+        drawMiniHeart(ctx, 98, 166, 30, '#fb7185');
+        drawMiniHeart(ctx, 416, 154, 24, '#f43f5e');
+        drawMiniHeart(ctx, 434, 204, 16, '#fda4af');
+      } else if (prop === 'sweat') {
+        ctx.save();
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(392, 150);
+        ctx.quadraticCurveTo(412, 186, 392, 198);
+        ctx.quadraticCurveTo(372, 186, 392, 150);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (prop === 'anger') {
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        const ax = 392, ay = 160;
+        ctx.beginPath();
+        ctx.moveTo(ax - 16, ay - 6); ctx.quadraticCurveTo(ax - 6, ay - 6, ax - 6, ay - 16);
+        ctx.moveTo(ax + 16, ay - 6); ctx.quadraticCurveTo(ax + 6, ay - 6, ax + 6, ay - 16);
+        ctx.moveTo(ax - 16, ay + 6); ctx.quadraticCurveTo(ax - 6, ay + 6, ax - 6, ay + 16);
+        ctx.moveTo(ax + 16, ay + 6); ctx.quadraticCurveTo(ax + 6, ay + 6, ax + 6, ay + 16);
+        ctx.stroke();
+        ctx.restore();
+      } else if (prop === 'zzz') {
+        ctx.save();
+        ctx.fillStyle = '#6366f1';
+        ctx.font = '900 34px "Inter", sans-serif';
+        ctx.fillText('Z', 376, 174);
+        ctx.font = '900 24px "Inter", sans-serif';
+        ctx.fillText('z', 406, 148);
+        ctx.font = '900 18px "Inter", sans-serif';
+        ctx.fillText('z', 426, 128);
+        ctx.restore();
+      } else if (prop === 'coffee') {
+        ctx.save();
+        roundRect(ctx, 352, 316, 62, 66, 12, '#ffffff', '#334155', 6);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(360, 326, 46, 14);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(414, 348, 16, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+        // 김 모락모락
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(374, 306); ctx.quadraticCurveTo(368, 294, 376, 284); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(392, 306); ctx.quadraticCurveTo(386, 294, 394, 284); ctx.stroke();
+        ctx.restore();
+      } else if (prop === 'fish') {
+        ctx.save();
+        ctx.translate(392, 342);
+        ctx.rotate(-0.2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 5.5;
+        ctx.beginPath(); ctx.ellipse(0, 0, 36, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(52, -16); ctx.lineTo(52, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-16, -3, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (prop === 'clover') {
+        ctx.save();
+        ctx.translate(402, 166);
+        ctx.fillStyle = '#22c55e';
+        [0, 1, 2, 3].forEach(i => {
+          ctx.save();
+          ctx.rotate((i * Math.PI) / 2);
+          ctx.beginPath(); ctx.arc(0, -13, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(0, 8); ctx.quadraticCurveTo(4, 28, 12, 38); ctx.stroke();
+        ctx.restore();
+      } else if (prop === 'party') {
+        drawMiniStar(ctx, 92, 146, 18, '#f43f5e');
+        drawMiniStar(ctx, 422, 152, 18, '#fbbf24');
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(118, 198, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a855f7';
+        ctx.beginPath(); ctx.arc(398, 202, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.arc(136, 134, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawStickerText(ctx, text, color) {
+      ctx.save();
+      ctx.font = '900 54px "Jua", "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 16;
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeText(text, 256, 452);
+
+      ctx.fillStyle = color;
+      ctx.fillText(text, 256, 452);
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke, lw) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 4; ctx.stroke(); }
+    }
+
+    // =========================================================
+    // 내보내기 / 복사 유틸리티
+    // =========================================================
+    function renderOffscreenBlob(cfg, size, bgMode) {
+      return new Promise((resolve) => {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        drawSinbiSticker(c, cfg, bgMode);
+        c.toBlob((blob) => resolve(blob), 'image/png');
+      });
+    }
+
+    async function downloadSingleSticker(cfg, filename) {
+      const blob = await renderOffscreenBlob(cfg, state.exportSize, state.bgMode);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${filename}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`'${cfg.title || cfg.text}' PNG(${state.exportSize}px)를 저장했습니다.`);
+    }
+
+    async function copyStickerImage(cfg, toastElId) {
+      try {
+        const blob = await renderOffscreenBlob(cfg, state.exportSize, state.bgMode);
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast(`'${cfg.title || cfg.text}' 이미지 복사 완료! 카톡·블로그에 Ctrl+V 하세요.`, toastElId);
+        } else {
+          showToast('이 브라우저는 이미지 복사를 지원하지 않습니다. PNG 저장을 이용해 주세요.', toastElId);
+        }
+      } catch (e) {
+        showToast('이미지 복사 권한이 제한되어 있습니다. PNG 저장을 이용해 주세요.', toastElId);
+      }
+    }
+
+    async function downloadAllZip() {
+      const btn = document.getElementById('btnDownloadAllZip');
+      if (typeof JSZip === 'undefined') {
+        showToast('ZIP 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '⏳ ZIP 생성 중...';
+      try {
+        const zip = new JSZip();
+        const folder = zip.folder('sinbi_emoticons_24');
+        for (const s of STICKERS) {
+          const blob = await renderOffscreenBlob(s, state.exportSize, state.bgMode);
+          folder.file(`sinbi_${s.id}.png`, blob);
+        }
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `신비_무료이모티콘_24종_${state.exportSize}px.zip`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('24종 전체 ZIP 파일을 다운로드했습니다.');
+      } catch (e) {
+        showToast('ZIP 파일 생성 중 오류가 발생했습니다.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⬇️ 24종 전체 ZIP 받기';
+      }
+    }
+
+    function showToast(msg, customElId) {
+      const el = document.getElementById(customElId || 'toastMsg');
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(() => {
+        if (el.textContent === msg) el.textContent = '';
+      }, 2800);
+    }
+
+    // =========================================================
+    // 갤러리 & 커스텀 UI 렌더링
+    // =========================================================
+    function renderCatButtons() {
+      const wrap = document.getElementById('catButtons');
+      wrap.innerHTML = CATEGORIES.map(c => {
+        const active = c.id === state.activeCat;
+        return `
+          <button type="button" data-cat="${c.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              active ? 'bg-slate-900 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            ${c.label}
+          </button>
+        `;
+      }).join('');
+      wrap.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCat = btn.getAttribute('data-cat');
+          renderCatButtons();
+          renderGallery();
+        });
+      });
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('stickerGrid');
+      const filtered = state.activeCat === 'all' ? STICKERS : STICKERS.filter(s => s.cat === state.activeCat);
+
+      grid.innerHTML = '';
+      filtered.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'sticker-card bg-white/95 rounded-2xl border border-slate-200 p-3 flex flex-col gap-2.5';
+
+        const previewWrap = document.createElement('div');
+        previewWrap.className = `aspect-square rounded-xl border border-slate-100 overflow-hidden flex items-center justify-center p-1.5 ${
+          state.bgMode === 'transparent' ? 'checker-bg' : 'bg-slate-50'
+        }`;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 360;
+        canvas.height = 360;
+        canvas.className = 'w-full h-full object-contain';
+        drawSinbiSticker(canvas, s, state.bgMode);
+        previewWrap.appendChild(canvas);
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'flex items-center justify-between px-0.5';
+        titleRow.innerHTML = `
+          <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${s.title}</span>
+          <span class="text-[10px] font-bold text-slate-400">${state.exportSize}px</span>
+        `;
+
+        const btnRow = document.createElement('div');
+        btnRow.className = 'grid grid-cols-2 gap-1.5';
+
+        const btnDl = document.createElement('button');
+        btnDl.type = 'button';
+        btnDl.className = 'py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition';
+        btnDl.textContent = '⬇️ PNG 저장';
+        btnDl.addEventListener('click', () => downloadSingleSticker(s, `sinbi_${s.id}`));
+
+        const btnCp = document.createElement('button');
+        btnCp.type = 'button';
+        btnCp.className = 'py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-extrabold transition';
+        btnCp.textContent = '📋 복사';
+        btnCp.addEventListener('click', () => copyStickerImage(s));
+
+        btnRow.appendChild(btnDl);
+        btnRow.appendChild(btnCp);
+
+        card.appendChild(previewWrap);
+        card.appendChild(titleRow);
+        card.appendChild(btnRow);
+        grid.appendChild(card);
+      });
+    }
+
+    function getCustomConfig() {
+      return {
+        title: document.getElementById('cText').value.trim() || '신비',
+        text: document.getElementById('cText').value.trim(),
+        color: document.getElementById('cTextColor').value,
+        expr: document.getElementById('cExpr').value,
+        pose: document.getElementById('cPose').value,
+        prop: document.getElementById('cProp').value,
+        pastel: '#f0fdfa',
+      };
+    }
+
+    function renderCustomPreview() {
+      const canvas = document.getElementById('customCanvas');
+      drawSinbiSticker(canvas, getCustomConfig(), state.bgMode);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const isGal = tab === 'gallery';
+      document.getElementById('gallerySection').classList.toggle('hidden', !isGal);
+      document.getElementById('categoryBar').classList.toggle('hidden', !isGal);
+      document.getElementById('customSection').classList.toggle('hidden', isGal);
+
+      document.getElementById('tabGallery').className = isGal
+        ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition'
+        : 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('tabCustom').className = !isGal
+        ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition'
+        : 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition';
+
+      if (!isGal) renderCustomPreview();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCatButtons();
+      renderGallery();
+      renderCustomPreview();
+
+      // 웹폰트(Jua) 로드 완료 후 깔끔하게 한 번 더 리렌더링
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          renderGallery();
+          renderCustomPreview();
+        });
+      }
+
+      document.getElementById('tabGallery').addEventListener('click', () => switchTab('gallery'));
+      document.getElementById('tabCustom').addEventListener('click', () => switchTab('custom'));
+
+      document.getElementById('optBg').addEventListener('change', (e) => {
+        state.bgMode = e.target.value;
+        renderGallery();
+        renderCustomPreview();
+      });
+      document.getElementById('optSize').addEventListener('change', (e) => {
+        state.exportSize = Number(e.target.value);
+        renderGallery();
+      });
+
+      document.getElementById('btnDownloadAllZip').addEventListener('click', downloadAllZip);
+
+      ['cText', 'cTextColor', 'cExpr', 'cPose', 'cProp'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderCustomPreview);
+        document.getElementById(id).addEventListener('change', renderCustomPreview);
+      });
+
+      document.getElementById('btnCustomDownload').addEventListener('click', () => {
+        const cfg = getCustomConfig();
+        const safe = (cfg.text || 'custom').replace(/[\\/:*?"<>|\s]+/g, '_');
+        downloadSingleSticker(cfg, `sinbi_custom_${safe}`);
+      });
+      document.getElementById('btnCustomCopy').addEventListener('click', () => {
+        copyStickerImage(getCustomConfig(), 'customToast');
+      });
+    });
+  </script>
+</body>
+</html>
