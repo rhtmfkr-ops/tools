@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="설치·로그인 없이 브라우저에서 바로 작성하는 2027 만다라트(Mandalart) 목표표 생성기. 중앙 핵심 목표와 8개 세부 목표 자동 동기화, 모바일 집중 입력 모드, 달성률 체크, 고해상도 PNG 저장 및 A4 인쇄를 지원합니다." />
+  <title>2027 만다라트(Mandalart) 목표표 생성기 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(219, 234, 254, 0.5) 0px, transparent 42%),
+        radial-gradient(at 92% 10%, rgba(224, 231, 255, 0.5) 0px, transparent 42%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.45) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    /* 9x9 전체 만다라트 그리드 */
+    .mandalart-outer {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      min-width: 760px;
+    }
+    .mandalart-block {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .m-cell {
+      aspect-ratio: 1 / 1;
+      position: relative;
+      border-radius: 7px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .m-cell:focus-within {
+      border-color: var(--accent-main, #4f46e5);
+      box-shadow: 0 0 0 2px var(--accent-ring, rgba(79, 70, 229, 0.2));
+      z-index: 5;
+    }
+    .m-cell textarea {
+      width: 100%;
+      height: 100%;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.28;
+      padding: 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      word-break: keep-all;
+      color: #0f172a;
+      font-weight: 500;
+    }
+    .m-cell.is-core {
+      background: var(--accent-main, #0f172a);
+      border-color: var(--accent-main, #0f172a);
+    }
+    .m-cell.is-core textarea {
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 12px;
+    }
+    .m-cell.is-core textarea::placeholder {
+      color: rgba(255, 255, 255, 0.65);
+    }
+    .m-cell.is-sub {
+      background: var(--accent-soft, #eef2ff);
+      border-color: var(--accent-border, #c7d2fe);
+    }
+    .m-cell.is-sub textarea {
+      color: var(--accent-text, #312e81);
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+    .m-cell.is-done {
+      background: #ecfdf5 !important;
+      border-color: #6ee7b7 !important;
+    }
+    .m-cell.is-done textarea {
+      color: #065f46 !important;
+      text-decoration: line-through;
+      opacity: 0.82;
+    }
+    .done-badge {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* 집중 입력 모드 (3x3 확대) */
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    .focus-grid .m-cell {
+      border-radius: 14px;
+    }
+    .focus-grid .m-cell textarea {
+      font-size: 14px;
+      padding: 12px 8px;
+      line-height: 1.4;
+    }
+    .focus-grid .m-cell.is-core textarea {
+      font-size: 15px;
+    }
+    .focus-grid .m-cell.is-sub textarea {
+      font-size: 14px;
+    }
+
+    /* 인쇄 전용 스타일 */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      header, footer, .no-print, #focusPanel {
+        display: none !important;
+      }
+      #fullBoardPanel {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .mandalart-scroll {
+        overflow: visible !important;
+      }
+      .mandalart-outer {
+        min-width: 0 !important;
+        width: 100% !important;
+        gap: 6px !important;
+      }
+      .m-cell {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 (로고 + 도구 모음 복귀 버튼) -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="./" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5 flex-1">
+
+    <!-- 상단 타이틀 -->
+    <section class="text-center space-y-2 no-print">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-emerald-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>100% 브라우저 자동 저장 · 무설치 · 무로그인</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        🎯 2027 만다라트(Mandalart) 목표표
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+        정중앙 핵심 목표 1개와 8개 세부 목표, 64개 실천 행동을 한 장의 표로 완성하세요. 중앙 8개 목표를 입력하면 외곽 8개 블록 중심에 자동 동기화됩니다.
+      </p>
+    </section>
+
+    <!-- 상단 컨트롤 툴바 -->
+    <section class="no-print bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
+      <!-- 1행: 제목 입력 & 달성률 요약 -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-1 min-w-0">
+          <input id="boardTitle" type="text" maxlength="36" value="2027 나의 만다라트 목표표"
+            class="w-full md:max-w-sm px-3.5 py-2 text-sm font-extrabold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            placeholder="만다라트 제목 입력" />
+          <span id="saveIndicator" class="text-[11px] font-bold text-emerald-600 shrink-0">자동 저장됨</span>
+        </div>
+
+        <!-- 달성률 바 -->
+        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 shrink-0">
+          <div class="text-xs font-extrabold text-slate-700">
+            실천 달성률 <span id="progressText" class="text-emerald-600 ml-1 tabular-nums">0 / 0 (0%)</span>
+          </div>
+          <div class="w-24 h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2행: 모드 전환 · 테마 · 템플릿 · 내보내기 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+        <!-- 좌측: 보기 모드 & 체크 모드 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+            <button type="button" id="btnViewFull" class="px-3 py-1.5 rounded-lg font-extrabold transition bg-slate-900 text-white">
+              전체 9×9 보기
+            </button>
+            <button type="button" id="btnViewFocus" class="px-3 py-1.5 rounded-lg font-extrabold transition text-slate-600 hover:text-slate-900">
+              집중 3×3 입력
+            </button>
+          </div>
+
+          <button type="button" id="btnCheckMode"
+            class="px-3 py-1.5 rounded-xl font-extrabold border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
+            ✅ 달성 체크 모드: OFF
+          </button>
+
+          <!-- 컬러 테마 -->
+          <div class="inline-flex items-center gap-1 pl-1" aria-label="테마 색상">
+            <button type="button" data-theme="indigo" class="theme-dot w-5 h-5 rounded-full bg-indigo-600 ring-2 ring-offset-1 ring-slate-900" title="인디고"></button>
+            <button type="button" data-theme="emerald" class="theme-dot w-5 h-5 rounded-full bg-emerald-600" title="에메랄드"></button>
+            <button type="button" data-theme="amber" class="theme-dot w-5 h-5 rounded-full bg-amber-600" title="정미년 골드"></button>
+            <button type="button" data-theme="rose" class="theme-dot w-5 h-5 rounded-full bg-rose-600" title="로즈"></button>
+            <button type="button" data-theme="slate" class="theme-dot w-5 h-5 rounded-full bg-slate-800" title="모노(인쇄용)"></button>
+          </div>
+        </div>
+
+        <!-- 우측: 템플릿 · 내보내기 · 초기화 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="templateSelect" aria-label="예시 템플릿 불러오기"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 cursor-pointer focus:outline-none">
+            <option value="">📋 예시 템플릿 불러오기...</option>
+            <option value="worker2027">💼 2027 직장인 갓생 템플릿</option>
+            <option value="growth">🌱 균형 잡힌 자기계발 예시</option>
+            <option value="empty">🧹 빈 양식으로 비우기</option>
+          </select>
+
+          <button type="button" id="btnExportPng"
+            class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold transition">
+            🖼️ PNG 저장
+          </button>
+          <button type="button" id="btnPrint"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 transition">
+            🖨️ 인쇄
+          </button>
+          <button type="button" id="btnBackupJson"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 transition">
+            💾 백업
+          </button>
+          <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 transition cursor-pointer">
+            📂 복원
+            <input id="inputRestoreJson" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 달성 체크 모드 안내 배너 -->
+      <div id="checkModeHint" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs font-bold text-emerald-800 flex items-center justify-between gap-2">
+        <span>✅ <strong>달성 체크 모드 활성:</strong> 완료한 실천 행동 칸을 클릭하면 달성 표시(취소선·체크)가 토글됩니다. 수정하려면 체크 모드를 끄세요.</span>
+      </div>
+    </section>
+
+    <!-- [패널 1] 전체 9x9 만다라트 보드 -->
+    <section id="fullBoardPanel" class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-3 sm:p-5 space-y-3">
+      <div class="hidden print:block text-center pb-2">
+        <h2 id="printTitle" class="text-xl font-black text-slate-900">2027 나의 만다라트 목표표</h2>
+      </div>
+      <div class="mandalart-scroll overflow-x-auto pb-1">
+        <div id="fullGrid" class="mandalart-outer"></div>
+      </div>
+      <p class="no-print text-[11px] text-slate-400 text-center sm:hidden">
+        💡 모바일에서는 좌우로 스크롤하거나 상단 <strong>[집중 3×3 입력]</strong> 모드를 쓰면 훨씬 편하게 입력할 수 있습니다.
+      </p>
+    </section>
+
+    <!-- [패널 2] 집중 3x3 입력 모드 (모바일 친화) -->
+    <section id="focusPanel" class="hidden bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-500">편집할 3×3 구역 선택 (중앙 핵심 또는 8개 세부 목표)</span>
+          <span id="focusBlockLabel" class="text-xs font-black text-indigo-700">중앙 핵심 목표</span>
+        </div>
+        <div id="focusNav" class="grid grid-cols-3 gap-1.5 max-w-md mx-auto"></div>
+      </div>
+
+      <div id="focusGrid" class="focus-grid"></div>
+    </section>
+
+    <!-- 사용 가이드 -->
+    <section class="no-print bg-white/90 rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5">
+      <h2 class="text-xs sm:text-sm font-extrabold text-slate-800 mb-2">📌 만다라트 작성 3단계 팁</h2>
+      <ol class="text-xs text-slate-600 space-y-1 leading-relaxed list-decimal pl-4">
+        <li><strong>정중앙 핵심 목표 1개 입력:</strong> 올해 가장 이루고 싶은 핵심 키워드나 한 문장을 정가운데 칸에 적습니다.</li>
+        <li><strong>주변 8개 세부 목표 채우기:</strong> 핵심 목표를 둘러싼 8칸(건강·재테크·업무·학습 등)을 채우면 바깥쪽 8개 블록의 중심으로 자동 복사됩니다.</li>
+        <li><strong>구체적 실천 행동 64개 작성 &amp; 체크:</strong> 각 세부 목표 주변 8칸에 실행 가능한 행동을 적고, 연중 <strong>[달성 체크 모드]</strong>로 진행률을 관리하세요.</li>
+      </ol>
+    </section>
+
+    <!-- 하단 워크스마트 랩 블로그 안내 박스 -->
+    <section class="no-print bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 -->
+    <div class="no-print">
+      <script src="https://ads-partners.coupang.com/g.js"></script>
+      <script src="./coupang_banner.js" data-category="default"></script>
+    </div>
+
+  </main>
+
+  <footer class="no-print max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    작성한 만다라트 데이터는 외부 서버로 전송되지 않으며 본인 브라우저(localStorage)에만 안전하게 저장됩니다.
+  </footer>
+
+  <!-- 고해상도 PNG 내보내기용 숨김 캔버스 -->
+  <canvas id="exportCanvas" width="1800" height="2020" class="hidden"></canvas>
+
+  <script>
+    const STORAGE_KEY = 'worksmart_mandalart_2027_v1';
+
+    // 블록 인덱스: 0..8 (4가 정중앙 핵심 블록)
+    // 외곽 블록 인덱스(0,1,2,3,5,6,7,8)는 중앙 블록(4)의 같은 셀 인덱스(0,1,2,3,5,6,7,8)와 1:1 매핑됨!
+    const THEMES = {
+      indigo: { main: '#3730a3', soft: '#eef2ff', border: '#c7d2fe', text: '#312e81', ring: 'rgba(79,70,229,0.22)' },
+      emerald: { main: '#065f46', soft: '#ecfdf5', border: '#a7f3d0', text: '#064e3b', ring: 'rgba(16,185,129,0.22)' },
+      amber: { main: '#92400e', soft: '#fffbeb', border: '#fde68a', text: '#78350f', ring: 'rgba(245,158,11,0.24)' },
+      rose: { main: '#9f1239', soft: '#fff1f2', border: '#fecdd3', text: '#881337', ring: 'rgba(225,29,72,0.2)' },
+      slate: { main: '#0f172a', soft: '#f1f5f9', border: '#cbd5e1', text: '#1e293b', ring: 'rgba(15,23,42,0.18)' },
+    };
+
+    function createEmptyGrid() {
+      return Array.from({ length: 9 }, () => Array(9).fill(''));
+    }
+    function createEmptyDone() {
+      return Array.from({ length: 9 }, () => Array(9).fill(false));
+    }
+
+    const TEMPLATES = {
+      worker2027: {
+        title: '2027 직장인 갓생 만다라트',
+        core: '2027\n더 단단한 나',
+        subs: {
+          0: '건강 · 체력',
+          1: '재테크 · 자산',
+          2: '업무 · 커리어',
+          3: '어학 · 공부',
+          5: '독서 · 기록',
+          6: '가족 · 관계',
+          7: '생활 습관',
+          8: '취미 · 휴식',
+        },
+        actions: {
+          0: ['주 3회 러닝', '하루 물 2L', '체지방 5kg 감량', '야식 주 1회 이하', '아침 스트레칭 10분', '건강검진 상반기 완료', '계단 오르기 실천', '취침 전 폰 멀리두기'],
+          1: ['월급 50% 저축·투자', '가계부 매월 결산', '미사용 구독 해지', 'ETF 적립식 유지', '비상금 통장 채우기', '연말정산 미리 점검', '충동구매 24시간 보류', '배달비 30% 절감'],
+          2: ['반복 업무 자동화', '핵심 프로젝트 완수', '업무 매뉴얼 문서화', '매일 핵심 3가지 정리', '퇴근 전 내일 할 일 메모', '보고서 두괄식 훈련', '동료와 지식 공유', '연봉·역량 포트폴리오'],
+          3: ['매일 단어 10개', '출퇴근 리스닝 15분', '기초 회화 앱 연속출석', '실무 영문 메일 정리', '자격증 1개 도전', '주말 1시간 복습', '여행 회화 30문장 암기', '오답노트 주 1회 확인'],
+          5: ['월 2권 책 완독', '블로그 주 2회 발행', '주간 회고 3줄 기록', '좋은 문장 메모 습관', 'IT·경제 뉴스 10분', '실무 팁 아카이빙', '월말 결산 포스팅', '종이책 1권 가방에 휴대'],
+          6: ['가족 여행 2회 계획', '부모님 주 1회 안부', '기념일 미리 챙기기', '주말 가족 식사 시간', '고마움 말로 표현하기', '오랜 친구 분기 모임', '경청하는 대화 습관', '사진 앨범 분기 정리'],
+          7: ['평일 30분 일찍 기상', '주 1회 책상 정리', '안 쓰는 물건 비우기', '약속 10분 전 도착', '카페인 오후 2시 컷', '아침 물 한 잔 시작', '주말 밀린 일괄 처리', '하루 10분 멍때리기'],
+          8: ['새 취미 1개 배우기', '분기별 전시·공연 관람', '맛집·카페 리스트 기록', '산책 코스 5곳 발굴', '디지털 디톡스 반나절', '좋아하는 영화 10편', '스트레스 해소 루틴', '연말 나에게 주는 선물'],
+        },
+      },
+      growth: {
+        title: '2027 균형 잡힌 자기계발 만다라트',
+        core: '원하는 삶을\n직접 만들기',
+        subs: {
+          0: '신체 건강',
+          1: '멘탈 관리',
+          2: '경제적 자유',
+          3: '전문성 강화',
+          5: '인간관계',
+          6: '시간 관리',
+          7: '배움 · 독서',
+          8: '경험 · 여행',
+        },
+        actions: {
+          0: ['주 3회 유산소', '주 2회 근력 운동', '7시간 수면 확보', '가공식품 줄이기', '영양제 챙겨 먹기', '정기 치과·건강검진', '바른 자세 스트레칭', '주말 야외 산책'],
+          1: ['감사 일기 3줄', '비교하는 SNS 줄이기', '화날 때 10초 멈춤', '명상·호흡 5분', '완벽주의 내려놓기', '나만의 회복 루틴', '부정적 혼잣말 교정', '충분한 휴식 죄책감 X'],
+          2: ['고정비 10% 절감', '자산 배분 리밸런싱', '투자 원칙 문서화', '부수입 파이프라인', '세금·절세 계좌 활용', '목표 시드머니 달성', '경제 서적 4권 읽기', '현금흐름표 월간 작성'],
+          3: ['핵심 직무 스킬업', '신기술 트렌드 학습', '실무 케이스 정리', '발표·커뮤니케이션', '업무 도구·AI 활용', '사이드 프로젝트 1건', '피드백 적극 수용', '성과 지표 정량화'],
+          5: ['가족과 정기 나들이', '먼저 안부 인사하기', '약속 시간 엄수', '선한 영향력 나누기', '감정 대신 사실 전달', '좋은 멘토·동료 교류', '감사 선물 챙기기', '불필요한 관계 정리'],
+          6: ['오전 딥워크 2시간', '알림 최소화 설정', '주간 플래너 작성', '2분 규칙 즉시 처리', '우선순위 1~3번 집중', '불필요한 회의 줄이기', '자투리 시간 활용', '저녁 루틴 고정하기'],
+          7: ['월 2권 이상 독서', '외국어 매일 15분', '온라인 강의 2개 완강', '독후감 핵심 요약', '새로운 분야 1개 탐구', '메모장 아이디어 수집', '배운 내용 남에게 설명', '분기별 학습 점검'],
+          8: ['국내 소도시 여행', '해외 여행 1회 다녀오기', '새로운 운동 체험', '계절별 자연 즐기기', '혼자만의 여행 하루', '요리 레시피 5개 익히기', '버킷리스트 3개 실행', '연말 1년 사진집 제작'],
+        },
+      },
+    };
+
+    const state = {
+      title: '2027 나의 만다라트 목표표',
+      theme: 'indigo',
+      viewMode: 'full', // 'full' | 'focus'
+      focusBlock: 4, // 0..8
+      checkMode: false,
+      cells: createEmptyGrid(),
+      done: createEmptyDone(),
+    };
+
+    function applyThemeVars() {
+      const t = THEMES[state.theme] || THEMES.indigo;
+      const root = document.documentElement;
+      root.style.setProperty('--accent-main', t.main);
+      root.style.setProperty('--accent-soft', t.soft);
+      root.style.setProperty('--accent-border', t.border);
+      root.style.setProperty('--accent-text', t.text);
+      root.style.setProperty('--accent-ring', t.ring);
+
+      document.querySelectorAll('.theme-dot').forEach(dot => {
+        const active = dot.getAttribute('data-theme') === state.theme;
+        dot.classList.toggle('ring-2', active);
+        dot.classList.toggle('ring-offset-1', active);
+        dot.classList.toggle('ring-slate-900', active);
+      });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          title: state.title,
+          theme: state.theme,
+          cells: state.cells,
+          done: state.done,
+        }));
+        const ind = document.getElementById('saveIndicator');
+        if (ind) {
+          ind.textContent = '저장 완료';
+          setTimeout(() => { ind.textContent = '자동 저장됨'; }, 1200);
+        }
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.title) state.title = parsed.title;
+          if (parsed.theme && THEMES[parsed.theme]) state.theme = parsed.theme;
+          if (Array.isArray(parsed.cells) && parsed.cells.length === 9) state.cells = parsed.cells;
+          if (Array.isArray(parsed.done) && parsed.done.length === 9) state.done = parsed.done;
+        }
+      } catch (e) {}
+    }
+
+    function setCellValue(bIdx, cIdx, val) {
+      state.cells[bIdx][cIdx] = val;
+      // 중앙 블록(4)의 주변 8칸(cIdx !== 4) <-> 해당 외곽 블록(cIdx)의 중심 칸(4) 양방향 자동 동기화
+      if (bIdx === 4 && cIdx !== 4) {
+        state.cells[cIdx][4] = val;
+        syncDomTextarea(cIdx, 4, val);
+      } else if (bIdx !== 4 && cIdx === 4) {
+        state.cells[4][bIdx] = val;
+        syncDomTextarea(4, bIdx, val);
+      }
+      updateProgress();
+      if (state.viewMode === 'focus') renderFocusNav();
+      saveState();
+    }
+
+    function syncDomTextarea(bIdx, cIdx, val) {
+      document.querySelectorAll(`textarea[data-b="${bIdx}"][data-c="${cIdx}"]`).forEach(ta => {
+        if (ta.value !== val) ta.value = val;
+      });
+    }
+
+    function isActionCell(bIdx, cIdx) {
+      return bIdx !== 4 && cIdx !== 4;
+    }
+
+    function updateProgress() {
+      let filled = 0;
+      let completed = 0;
+      for (let b = 0; b < 9; b++) {
+        if (b === 4) continue;
+        for (let c = 0; c < 9; c++) {
+          if (c === 4) continue;
+          if (state.cells[b][c].trim() !== '') {
+            filled++;
+            if (state.done[b][c]) completed++;
+          }
+        }
+      }
+      const pct = filled > 0 ? Math.round((completed / filled) * 100) : 0;
+      document.getElementById('progressText').textContent = `${completed} / ${filled} (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function getPlaceholder(bIdx, cIdx) {
+      if (bIdx === 4 && cIdx === 4) return '핵심 목표';
+      if (bIdx === 4 && cIdx !== 4) return `세부 목표 ${cIdx < 4 ? cIdx + 1 : cIdx}`;
+      if (bIdx !== 4 && cIdx === 4) return `세부 목표 ${bIdx < 4 ? bIdx + 1 : bIdx}`;
+      return '실천 행동';
+    }
+
+    function createCellElement(bIdx, cIdx) {
+      const cell = document.createElement('div');
+      const isCore = bIdx === 4 && cIdx === 4;
+      const isSub = (bIdx === 4 && cIdx !== 4) || (bIdx !== 4 && cIdx === 4);
+      const isAction = isActionCell(bIdx, cIdx);
+      const isDone = isAction && state.done[bIdx][cIdx] && state.cells[bIdx][cIdx].trim() !== '';
+
+      cell.className = `m-cell ${isCore ? 'is-core' : isSub ? 'is-sub' : 'bg-white'} ${isDone ? 'is-done' : ''}`;
+      if (state.checkMode && isAction) {
+        cell.classList.add('cursor-pointer', 'hover:border-emerald-400');
+      }
+
+      const ta = document.createElement('textarea');
+      ta.value = state.cells[bIdx][cIdx];
+      ta.placeholder = getPlaceholder(bIdx, cIdx);
+      ta.maxLength = 42;
+      ta.dataset.b = bIdx;
+      ta.dataset.c = cIdx;
+      ta.readOnly = state.checkMode;
+      if (state.checkMode && isAction) {
+        ta.style.cursor = 'pointer';
+        ta.style.pointerEvents = 'none';
+      }
+
+      ta.addEventListener('input', (e) => {
+        setCellValue(bIdx, cIdx, e.target.value);
+      });
+
+      cell.appendChild(ta);
+
+      if (isDone) {
+        const badge = document.createElement('span');
+        badge.className = 'done-badge';
+        badge.textContent = '✓';
+        cell.appendChild(badge);
+      }
+
+      if (state.checkMode && isAction) {
+        cell.addEventListener('click', () => {
+          if (state.cells[bIdx][cIdx].trim() === '') return;
+          state.done[bIdx][cIdx] = !state.done[bIdx][cIdx];
+          saveState();
+          renderActiveView();
+          updateProgress();
+        });
+      }
+
+      return cell;
+    }
+
+    function renderFullGrid() {
+      const container = document.getElementById('fullGrid');
+      container.innerHTML = '';
+      for (let b = 0; b < 9; b++) {
+        const block = document.createElement('div');
+        block.className = `mandalart-block ${b === 4 ? 'ring-2 ring-slate-900/15' : ''}`;
+        for (let c = 0; c < 9; c++) {
+          block.appendChild(createCellElement(b, c));
+        }
+        container.appendChild(block);
+      }
+    }
+
+    function renderFocusNav() {
+      const nav = document.getElementById('focusNav');
+      nav.innerHTML = '';
+      for (let b = 0; b < 9; b++) {
+        const btn = document.createElement('button');
+        const active = state.focusBlock === b;
+        const labelText = b === 4
+          ? (state.cells[4][4].trim() || '★ 핵심 목표')
+          : (state.cells[4][b].trim() || `세부 목표 ${b < 4 ? b + 1 : b}`);
+
+        btn.type = 'button';
+        btn.className = `px-2 py-2 rounded-xl text-[11px] font-extrabold border truncate transition ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+            : b === 4
+              ? 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+        }`;
+        btn.textContent = labelText.replace(/\n/g, ' ');
+        btn.addEventListener('click', () => {
+          state.focusBlock = b;
+          renderFocusPanel();
+        });
+        nav.appendChild(btn);
+      }
+
+      const curLabel = state.focusBlock === 4
+        ? '중앙 핵심 목표 블록'
+        : `세부 목표: ${state.cells[4][state.focusBlock].trim().replace(/\n/g, ' ') || (state.focusBlock < 4 ? state.focusBlock + 1 : state.focusBlock) + '번 구역'}`;
+      document.getElementById('focusBlockLabel').textContent = curLabel;
+    }
+
+    function renderFocusPanel() {
+      renderFocusNav();
+      const grid = document.getElementById('focusGrid');
+      grid.innerHTML = '';
+      for (let c = 0; c < 9; c++) {
+        grid.appendChild(createCellElement(state.focusBlock, c));
+      }
+    }
+
+    function renderActiveView() {
+      const fullPanel = document.getElementById('fullBoardPanel');
+      const focusPanel = document.getElementById('focusPanel');
+      const btnFull = document.getElementById('btnViewFull');
+      const btnFocus = document.getElementById('btnViewFocus');
+
+      if (state.viewMode === 'full') {
+        fullPanel.classList.remove('hidden');
+        focusPanel.classList.add('hidden');
+        btnFull.className = 'px-3 py-1.5 rounded-lg font-extrabold transition bg-slate-900 text-white';
+        btnFocus.className = 'px-3 py-1.5 rounded-lg font-extrabold transition text-slate-600 hover:text-slate-900';
+        renderFullGrid();
+      } else {
+        fullPanel.classList.add('hidden');
+        focusPanel.classList.remove('hidden');
+        btnFocus.className = 'px-3 py-1.5 rounded-lg font-extrabold transition bg-slate-900 text-white';
+        btnFull.className = 'px-3 py-1.5 rounded-lg font-extrabold transition text-slate-600 hover:text-slate-900';
+        renderFocusPanel();
+      }
+    }
+
+    function loadTemplate(key) {
+      if (!key) return;
+      const hasContent = state.cells.some(row => row.some(v => v.trim() !== ''));
+      if (hasContent && !window.confirm('현재 작성 중인 만다라트 내용을 덮어쓰고 선택한 템플릿을 불러올까요?')) {
+        document.getElementById('templateSelect').value = '';
+        return;
+      }
+
+      state.cells = createEmptyGrid();
+      state.done = createEmptyDone();
+
+      if (key !== 'empty' && TEMPLATES[key]) {
+        const tpl = TEMPLATES[key];
+        state.title = tpl.title;
+        state.cells[4][4] = tpl.core;
+        Object.entries(tpl.subs).forEach(([bKey, text]) => {
+          const bIdx = Number(bKey);
+          state.cells[4][bIdx] = text;
+          state.cells[bIdx][4] = text;
+        });
+        Object.entries(tpl.actions).forEach(([bKey, arr]) => {
+          const bIdx = Number(bKey);
+          const slots = [0, 1, 2, 3, 5, 6, 7, 8];
+          arr.forEach((act, i) => {
+            if (slots[i] !== undefined) state.cells[bIdx][slots[i]] = act;
+          });
+        });
+      } else if (key === 'empty') {
+        state.title = '2027 나의 만다라트 목표표';
+      }
+
+      document.getElementById('boardTitle').value = state.title;
+      document.getElementById('printTitle').textContent = state.title;
+      document.getElementById('templateSelect').value = '';
+      saveState();
+      renderActiveView();
+      updateProgress();
+    }
+
+    // =========================================================
+    // 고해상도 9x9 PNG 이미지 내보내기
+    // =========================================================
+    function drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lw) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+    }
+
+    function drawCenteredWrappedText(ctx, text, cx, cy, maxW, lineH) {
+      if (!text) return;
+      const rawLines = text.split('\n');
+      const lines = [];
+      rawLines.forEach(rl => {
+        let cur = '';
+        for (const ch of rl) {
+          const test = cur + ch;
+          if (ctx.measureText(test).width > maxW && cur.length > 0) {
+            lines.push(cur);
+            cur = ch;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+      });
+      const clipped = lines.slice(0, 4);
+      const totalH = clipped.length * lineH;
+      let startY = cy - totalH / 2 + lineH / 2;
+      clipped.forEach(line => {
+        ctx.fillText(line, cx, startY);
+        startY += lineH;
+      });
+    }
+
+    function exportPng() {
+      const canvas = document.getElementById('exportCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const t = THEMES[state.theme] || THEMES.indigo;
+
+      // 배경
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, W, H);
+
+      // 상단 제목 영역
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 44px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(state.title || '2027 만다라트 목표표', W / 2, 86);
+
+      // 달성률 서브텍스트
+      const progStr = document.getElementById('progressText').textContent;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 22px "Inter", "Noto Sans KR", sans-serif';
+      ctx.fillText(`실천 달성률 ${progStr}  ·  WorkSmart Lab`, W / 2, 136);
+
+      // 9x9 본체 배치
+      const padX = 72;
+      const startY = 186;
+      const boardSize = W - padX * 2; // 1656
+      const blockGap = 18;
+      const blockSize = (boardSize - blockGap * 2) / 3; // 540
+      const blockPad = 10;
+      const cellGap = 6;
+      const cellSize = (blockSize - blockPad * 2 - cellGap * 2) / 3; // ~169.3
+
+      for (let b = 0; b < 9; b++) {
+        const bRow = Math.floor(b / 3);
+        const bCol = b % 3;
+        const bx = padX + bCol * (blockSize + blockGap);
+        const by = startY + bRow * (blockSize + blockGap);
+
+        drawRoundRect(ctx, bx, by, blockSize, blockSize, 18, '#ffffff', b === 4 ? t.main : '#cbd5e1', b === 4 ? 4 : 2);
+
+        for (let c = 0; c < 9; c++) {
+          const cRow = Math.floor(c / 3);
+          const cCol = c % 3;
+          const cx = bx + blockPad + cCol * (cellSize + cellGap);
+          const cy = by + blockPad + cRow * (cellSize + cellGap);
+
+          const isCore = b === 4 && c === 4;
+          const isSub = (b === 4 && c !== 4) || (b !== 4 && c === 4);
+          const isAction = b !== 4 && c !== 4;
+          const txt = (state.cells[b][c] || '').trim();
+          const isDone = isAction && state.done[b][c] && txt !== '';
+
+          let bg = '#ffffff';
+          let bd = '#e2e8f0';
+          let fg = '#0f172a';
+          let font = '600 20px "Noto Sans KR", sans-serif';
+
+          if (isCore) {
+            bg = t.main; bd = t.main; fg = '#ffffff';
+            font = '900 24px "Noto Sans KR", sans-serif';
+          } else if (isSub) {
+            bg = t.soft; bd = t.border; fg = t.text;
+            font = '800 22px "Noto Sans KR", sans-serif';
+          } else if (isDone) {
+            bg = '#ecfdf5'; bd = '#6ee7b7'; fg = '#065f46';
+          }
+
+          drawRoundRect(ctx, cx, cy, cellSize, cellSize, 10, bg, bd, 2);
+
+          if (txt) {
+            ctx.fillStyle = fg;
+            ctx.font = font;
+            drawCenteredWrappedText(ctx, txt, cx + cellSize / 2, cy + cellSize / 2, cellSize - 22, 27);
+          }
+
+          if (isDone) {
+            ctx.beginPath();
+            ctx.arc(cx + cellSize - 18, cy + 18, 11, 0, Math.PI * 2);
+            ctx.fillStyle = '#10b981';
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 15px "Inter", sans-serif';
+            ctx.fillText('✓', cx + cellSize - 18, cy + 19);
+          }
+        }
+      }
+
+      // 하단 푸터
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 20px "Inter", "Noto Sans KR", sans-serif';
+      ctx.fillText('rhtmfkr-ops.github.io/tools  |  WorkSmart Lab', W / 2, H - 56);
+
+      const link = document.createElement('a');
+      const safeTitle = (state.title || 'mandalart_2027').replace(/[\\/:*?"<>|\s]+/g, '_');
+      link.download = `${safeTitle}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function backupJson() {
+      const payload = JSON.stringify({
+        title: state.title,
+        theme: state.theme,
+        cells: state.cells,
+        done: state.done,
+        exportedAt: new Date().toISOString(),
+      }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mandalart_2027_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.cells) || parsed.cells.length !== 9) throw new Error('invalid');
+          state.title = parsed.title || '2027 나의 만다라트 목표표';
+          state.theme = THEMES[parsed.theme] ? parsed.theme : 'indigo';
+          state.cells = parsed.cells;
+          state.done = Array.isArray(parsed.done) && parsed.done.length === 9 ? parsed.done : createEmptyDone();
+          document.getElementById('boardTitle').value = state.title;
+          document.getElementById('printTitle').textContent = state.title;
+          applyThemeVars();
+          saveState();
+          renderActiveView();
+          updateProgress();
+        } catch (e) {
+          window.alert('올바른 만다라트 백업(JSON) 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      // 모바일 초기 진입 시 3x3 집중 모드로 시작하면 사용성이 훨씬 좋음
+      if (window.innerWidth < 768) {
+        state.viewMode = 'focus';
+      }
+
+      document.getElementById('boardTitle').value = state.title;
+      document.getElementById('printTitle').textContent = state.title;
+      applyThemeVars();
+      renderActiveView();
+      updateProgress();
+
+      document.getElementById('boardTitle').addEventListener('input', (e) => {
+        state.title = e.target.value;
+        document.getElementById('printTitle').textContent = state.title || '2027 나의 만다라트 목표표';
+        saveState();
+      });
+
+      document.getElementById('btnViewFull').addEventListener('click', () => {
+        state.viewMode = 'full';
+        renderActiveView();
+      });
+      document.getElementById('btnViewFocus').addEventListener('click', () => {
+        state.viewMode = 'focus';
+        renderActiveView();
+      });
+
+      document.getElementById('btnCheckMode').addEventListener('click', (e) => {
+        state.checkMode = !state.checkMode;
+        e.currentTarget.textContent = state.checkMode ? '✅ 달성 체크 모드: ON' : '✅ 달성 체크 모드: OFF';
+        e.currentTarget.classList.toggle('bg-emerald-600', state.checkMode);
+        e.currentTarget.classList.toggle('text-white', state.checkMode);
+        e.currentTarget.classList.toggle('bg-emerald-50', !state.checkMode);
+        e.currentTarget.classList.toggle('text-emerald-700', !state.checkMode);
+        document.getElementById('checkModeHint').classList.toggle('hidden', !state.checkMode);
+        renderActiveView();
+      });
+
+      document.querySelectorAll('.theme-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          state.theme = dot.getAttribute('data-theme');
+          applyThemeVars();
+          saveState();
+        });
+      });
+
+      document.getElementById('templateSelect').addEventListener('change', (e) => {
+        loadTemplate(e.target.value);
+      });
+
+      document.getElementById('btnExportPng').addEventListener('click', exportPng);
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        const prev = state.viewMode;
+        if (prev !== 'full') {
+          state.viewMode = 'full';
+          renderActiveView();
+        }
+        window.print();
+        if (prev !== 'full') {
+          state.viewMode = prev;
+          renderActiveView();
+        }
+      });
+      document.getElementById('btnBackupJson').addEventListener('click', backupJson);
+      document.getElementById('inputRestoreJson').addEventListener('change', (e) => {
+        restoreJson(e.target.files[0]);
+        e.target.value = '';
+      });
+    });
+  </script>
+</body>
+</html>
