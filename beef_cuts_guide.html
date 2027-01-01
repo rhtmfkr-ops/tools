@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="한우·소고기 16대 핵심 부위(등심·안심·채끝·살치살·새우살·안창살·토시살·갈비살·부채살·차돌박이·양지·사태 등)의 마블링 단면과 식감·용도 정리, 인터랙티브 해부도, 스테이크 굽기·레스팅 타이머, 고깃집 구이 순서 플래너, 부위 감별 퀴즈를 한곳에 모았습니다." />
+  <title>소고기 부위 백과사전 · 굽기 타이머 & 구이 순서 가이드 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(254, 226, 226, 0.52) 0px, transparent 44%),
+        radial-gradient(at 92% 10%, rgba(254, 243, 199, 0.55) 0px, transparent 44%),
+        radial-gradient(at 50% 96%, rgba(241, 245, 249, 0.65) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .cut-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .cut-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.14);
+      border-color: #fca5a5;
+    }
+    .hotspot {
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease;
+    }
+    .hotspot:hover {
+      filter: brightness(1.08);
+      opacity: 0.96;
+    }
+    .hotspot.is-selected {
+      stroke: #0f172a;
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 6px rgba(185, 28, 28, 0.45));
+    }
+    .tab-btn.is-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 (로고 + 도구 모음 복귀 버튼) -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="./" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- 타이틀 영역 -->
+    <section class="text-center space-y-2">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-red-200 text-xs font-bold text-red-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-red-600"></span>
+        <span>한우 · 수입육 16대 핵심 부위 · 100% 브라우저 로컬 처리</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        🥩 소고기 부위 백과사전 &amp; 굽기 마스터
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto leading-relaxed">
+        등심·안심·채끝부터 살치·새우·안창·토시살까지 16개 부위의 마블링 단면과 특징을 비교하고, <strong>구이 순서 플래너</strong>, <strong>스테이크 굽기·레스팅 타이머</strong>, <strong>부위 감별 퀴즈</strong>까지 바로 활용해 보세요.
+      </p>
+    </section>
+
+    <!-- 메인 기능 탭 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-2.5 sm:p-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist">
+        <button type="button" data-main-tab="guide" class="tab-btn is-active px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+          🗺️ 해부도 · 부위 도감
+        </button>
+        <button type="button" data-main-tab="course" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+          🍽️ 구이 순서 · 곁들임
+        </button>
+        <button type="button" data-main-tab="grill" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+          🔥 굽기 · 레스팅 타이머
+        </button>
+        <button type="button" data-main-tab="quiz" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+          🧠 부위 감별 퀴즈
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [탭 1] 인터랙티브 소 해부도 & 16종 부위 도감 -->
+    <!-- ========================================================= -->
+    <section id="panel-guide" class="space-y-6">
+
+      <!-- 1-1. 인터랙티브 소 해부도 -->
+      <div class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-slate-900">🗺️ 인터랙티브 소고기 부위 해부도 (부위를 클릭하세요)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">부위를 클릭하면 우측(모바일은 하단)에 마블링 단면, 식감 지표, 추천 조리법이 즉시 표시됩니다.</p>
+          </div>
+          <div id="quickSpecialBar" class="flex flex-wrap items-center gap-1 text-[11px]">
+            <span class="font-extrabold text-slate-400 mr-1">인기 특수부위 바로보기:</span>
+            <button type="button" data-jump-cut="salchi" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-bold transition">살치살</button>
+            <button type="button" data-jump-cut="saeu" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-bold transition">새우살</button>
+            <button type="button" data-jump-cut="anchang" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-bold transition">안창살</button>
+            <button type="button" data-jump-cut="tosi" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-bold transition">토시살</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- 좌측 SVG 해부도 -->
+          <div class="lg:col-span-7 bg-slate-50/90 rounded-2xl border border-slate-200/80 p-3 sm:p-4">
+            <svg id="svgBeef" viewBox="0 0 680 340" class="w-full h-auto select-none">
+              <defs>
+                <linearGradient id="bgMeadow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fffbeb" />
+                  <stop offset="100%" stop-color="#fef2f2" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="680" height="340" rx="18" fill="url(#bgMeadow)" />
+
+              <!-- 머리, 뿔, 꼬리, 발굽 (배경 실루엣) -->
+              <path d="M126 98 C98 94, 72 110, 56 142 C46 164, 54 180, 74 182 C96 184, 122 174, 140 162 Z" fill="#475569" stroke="#1e293b" stroke-width="2.5" />
+              <path d="M110 100 Q100 72 122 68 Q114 84 122 98 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
+              <circle cx="88" cy="134" r="4.5" fill="#ffffff" />
+              <circle cx="87" cy="134" r="2.2" fill="#0f172a" />
+              <!-- 꼬리 -->
+              <path d="M582 104 Q618 118 616 196 Q616 210 622 224" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round" />
+              <!-- 발굽 -->
+              <rect x="192" y="294" width="24" height="14" rx="4" fill="#1e293b" />
+              <rect x="236" y="294" width="24" height="14" rx="4" fill="#1e293b" />
+              <rect x="470" y="294" width="24" height="14" rx="4" fill="#1e293b" />
+              <rect x="522" y="294" width="24" height="14" rx="4" fill="#1e293b" />
+
+              <!-- 1) 목심 -->
+              <path data-cut="moksim" class="hotspot" d="M132 94 L218 76 L218 160 L144 168 C134 146, 128 118, 132 94 Z"
+                fill="#dc2626" opacity="0.86" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 2) 등심 (꽃등심·윗등심·아랫등심) -->
+              <path data-cut="deungsim" class="hotspot" d="M218 76 L378 72 L378 148 L218 156 Z"
+                fill="#f43f5e" opacity="0.9" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 2-1) 살치살 (윗등심 앞쪽) -->
+              <path data-cut="salchi" class="hotspot" d="M218 76 L268 74 L268 114 L218 118 Z"
+                fill="#fb7185" opacity="0.96" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 2-2) 새우살 (등심 상단 덮개) -->
+              <path data-cut="saeu" class="hotspot" d="M270 74 L352 72 L346 102 L270 104 Z"
+                fill="#fda4af" opacity="0.96" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 3) 채끝 -->
+              <path data-cut="chaekkeut" class="hotspot" d="M378 72 L462 76 L462 130 L378 130 Z"
+                fill="#e11d48" opacity="0.9" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 4) 안심 (채끝 아래 안쪽) -->
+              <path data-cut="ansim" class="hotspot" d="M378 130 L462 130 L452 162 L378 160 Z"
+                fill="#f59e0b" opacity="0.95" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 5) 우둔 · 설도 (엉덩이/뒷다리 상단) -->
+              <path data-cut="udun" class="hotspot" d="M462 76 C532 82, 578 96, 584 128 L572 216 L462 216 Z"
+                fill="#991b1b" opacity="0.86" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 6) 앞다리 · 부채살 -->
+              <path data-cut="buchae" class="hotspot" d="M144 168 L244 156 L248 232 L176 232 C156 218, 146 196, 144 168 Z"
+                fill="#ea580c" opacity="0.86" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 7) 갈비 (갈비살·꽃갈비·안창·토시·제비추리 구역) -->
+              <path data-cut="galbisal" class="hotspot" d="M244 156 L378 148 L378 214 L248 214 Z"
+                fill="#fb923c" opacity="0.9" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 8) 차돌박이 (가슴 앞쪽) -->
+              <path data-cut="chadol" class="hotspot" d="M176 232 L252 232 L252 260 L196 258 C184 252, 178 242, 176 232 Z"
+                fill="#fde68a" opacity="0.96" stroke="#d97706" stroke-width="2" />
+
+              <!-- 9) 양지 (양지머리) -->
+              <path data-cut="yangji" class="hotspot" d="M248 214 L378 214 L378 258 L252 260 Z"
+                fill="#facc15" opacity="0.88" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 10) 업진살 (복부 뒤쪽 양지) -->
+              <path data-cut="eopjin" class="hotspot" d="M378 160 L462 162 L462 246 L378 258 Z"
+                fill="#fbbf24" opacity="0.88" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 11) 사태 (앞다리·뒷다리 정강이) -->
+              <path data-cut="satae" class="hotspot" d="M188 256 L248 258 L258 294 L236 294 L228 272 L214 272 L214 294 L192 294 Z"
+                fill="#7f1d1d" opacity="0.88" stroke="#ffffff" stroke-width="2" />
+              <path data-cut="satae" class="hotspot" d="M466 216 L562 216 L546 294 L522 294 L516 256 L498 256 L494 294 L470 294 Z"
+                fill="#7f1d1d" opacity="0.88" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 부위 라벨 -->
+              <g font-family="Noto Sans KR, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle" pointer-events="none">
+                <text x="176" y="132">목심</text>
+                <text x="243" y="100" font-size="10">살치</text>
+                <text x="308" y="92" font-size="10" fill="#881337">새우살</text>
+                <text x="310" y="132">등심 (꽃등심)</text>
+                <text x="420" y="106">채끝</text>
+                <text x="418" y="150" fill="#0f172a">안심</text>
+                <text x="524" y="152">우둔 · 설도</text>
+                <text x="196" y="198">부채살</text>
+                <text x="312" y="186" fill="#431407">갈비 · 안창 · 토시</text>
+                <text x="218" y="250" font-size="10.5" fill="#78350f">차돌</text>
+                <text x="315" y="241" fill="#713f12">양지</text>
+                <text x="420" y="212" fill="#78350f">업진살</text>
+                <text x="512" y="246" font-size="10.5">사태</text>
+              </g>
+              <text x="656" y="324" text-anchor="end" font-family="Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#64748b">※ 부위를 클릭해 마블링 단면과 추천 조리법을 확인하세요</text>
+            </svg>
+          </div>
+
+          <!-- 우측 선택 부위 실시간 상세 프리뷰 -->
+          <div id="spotDetailCard" class="lg:col-span-5 rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 space-y-3.5 shadow-2xs">
+            <!-- JS 자동 렌더링 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-2. 필터 & 검색 + 16종 전체 부위 도감 카드 -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="filterButtons" class="flex flex-wrap items-center gap-1.5"></div>
+        <input id="cutSearch" type="search" placeholder="부위명(살치·새우·안창 등), 용도, 식감 검색..."
+          class="w-full md:w-72 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500 transition" />
+      </div>
+
+      <div id="cutGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- 1-3. 한우 등급 & 수입육 비교표 -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-3">
+        <h2 class="text-sm sm:text-base font-black text-slate-900">🏷️ 정육점 · 마트 필수 상식: 한우 등급 &amp; 수입육 비교</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[620px]">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-2.5 text-left rounded-tl-xl">구분 / 등급</th>
+                <th class="p-2.5 text-center">근내지방도 (마블링)</th>
+                <th class="p-2.5 text-left">식감 · 풍미 특징</th>
+                <th class="p-2.5 text-left rounded-tr-xl">추천 용도</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr class="bg-red-50/40">
+                <td class="p-2.5 font-extrabold text-red-800">한우 1++ (No.7~9)</td>
+                <td class="p-2.5 text-center font-bold">최상 (★★★★★)</td>
+                <td class="p-2.5">눈꽃 마블링이 촘촘하고 녹진한 고소함·극강의 부드러움 (No.9가 최고)</td>
+                <td class="p-2.5">특별한 날 구이, 살치·새우·꽃등심·선물세트</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-extrabold text-slate-900">한우 1+ / 1등급</td>
+                <td class="p-2.5 text-center font-bold">상~중상 (★★★★)</td>
+                <td class="p-2.5">지방과 살코기의 균형이 좋아 덜 느끼하고 진한 한우 육향이 살아있음</td>
+                <td class="p-2.5">일상 구이, 스테이크, 안심·채끝·갈비살 (가성비 최적)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-extrabold text-slate-700">한우 2 · 3등급</td>
+                <td class="p-2.5 text-center font-bold">중하 (★★)</td>
+                <td class="p-2.5">지방이 적어 담백하고 씹는 맛이 강함</td>
+                <td class="p-2.5">국거리(양지), 장조림(홍두깨), 육회(우둔), 수육(사태)</td>
+              </tr>
+              <tr class="bg-amber-50/40">
+                <td class="p-2.5 font-extrabold text-amber-800">미국산 프라임 / 초이스</td>
+                <td class="p-2.5 text-center font-bold">상~중상 (★★★★)</td>
+                <td class="p-2.5">곡물 비육으로 고소하고 두꺼운 스테이크·LA갈비·살치살 가성비가 우수</td>
+                <td class="p-2.5">홈 스테이크(프라임), 캠핑 바비큐, 갈비찜</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-extrabold text-emerald-800">호주산 와규 / 청정우</td>
+                <td class="p-2.5 text-center font-bold">와규 ★★★★★ / 목초 ★★</td>
+                <td class="p-2.5">와규(MB6~9)는 부드럽고, 목초 사육 청정우는 담백하고 깔끔한 육향</td>
+                <td class="p-2.5">와규: 구이·스테이크 / 청정우: 불고기·다이어트·국거리</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [탭 2] 고깃집 구이 순서 & 곁들임 페어링 플래너 -->
+    <!-- ========================================================= -->
+    <section id="panel-course" class="hidden space-y-5">
+      <div class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <div class="space-y-1.5">
+          <h2 class="text-base sm:text-lg font-black text-slate-900">🍽️ 소고기 구이 순서 &amp; 곁들임 페어링 플래너</h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            구매했거나 주문한 부위를 체크하면 불판과 입맛이 느끼해지지 않는 <strong>최적의 구이 순서(담백·연한 살 → 균형 등심·채끝 → 진한 특수부위 → 고지방·차돌 마무리)</strong>와 소스·주류 궁합을 자동 정렬해 드립니다.
+          </p>
+        </div>
+
+        <!-- 빠른 세트 프리셋 -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-extrabold text-slate-500">빠른 세팅:</span>
+          <button type="button" data-preset-course="omakase" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 font-bold transition">✨ 한우 오마카세 모둠</button>
+          <button type="button" data-preset-course="camp" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold transition">🔥 캠핑·정육식당 베스트</button>
+          <button type="button" data-preset-course="special" class="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 font-bold transition">💎 특수부위 마니아 세트</button>
+          <button type="button" data-preset-course="clear" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">초기화</button>
+        </div>
+
+        <!-- 부위 선택 체크박스 -->
+        <div id="courseCheckboxGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
+
+        <!-- 자동 정렬 타임라인 -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-slate-900">📋 추천 구이 순서 &amp; 소스·주류 궁합</h3>
+            <span id="courseCountBadge" class="text-xs font-extrabold text-red-700 bg-red-50 px-2.5 py-0.5 rounded-full border border-red-200">0개 선택</span>
+          </div>
+          <div id="courseTimeline" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 실전 구이 상식 박스 -->
+        <div class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 space-y-2">
+          <div class="text-xs font-extrabold text-amber-300">💡 고깃집 고수의 소고기 굽기 원칙 3가지</div>
+          <ul class="text-xs text-slate-200 space-y-1 leading-relaxed list-disc pl-4">
+            <li><strong>기름 적은 부위 → 기름 많은 부위 순으로:</strong> 차돌박이나 살치살을 먼저 구우면 불판에 기름이 과도하게 고이고 입이 금방 물립니다. 안심·채끝·등심으로 시작해 살치·갈비·차돌로 마무리하세요.</li>
+            <li><strong>양념 없는 생고기 → 양념고기 순으로:</strong> 양념갈비·불고기는 불판이 금방 타므로 반드시 생고기를 모두 즐긴 뒤 마지막에 구워야 합니다.</li>
+            <li><strong>소금은 굽기 직전 또는 40분 전:</strong> 소금을 뿌리고 10~20분 방치하면 삼투압으로 육즙이 빠져나옵니다. 바로 굽거나, 아예 40분 이상 여유 있게 드라이 브라이닝하세요.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [탭 3] 스테이크 · 구이 굽기 & 레스팅 타이머 -->
+    <!-- ========================================================= -->
+    <section id="panel-grill" class="hidden space-y-5">
+      <div class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-3xl mx-auto space-y-6">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-black text-slate-900">🔥 소고기 스테이크 · 구이 굽기 &amp; 레스팅 타이머</h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            부위, 두께, 원하는 굽기 정도를 선택하면 <strong>앞면 시어링, 뒷면 굽기(버터 베이스팅), 레스팅 시간과 목표 심부온도</strong>를 계산하고 단계별 타이머를 제공합니다.
+          </p>
+        </div>
+
+        <!-- 입력 폼 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="space-y-1.5">
+            <label for="grillCutType" class="block text-xs font-extrabold text-slate-700">1. 부위 선택</label>
+            <select id="grillCutType" class="w-full px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500">
+              <option value="ribeye" selected>등심 · 채끝 (밸런스)</option>
+              <option value="tenderloin">안심 (저지방 · 두꺼움)</option>
+              <option value="marbled">살치살 · 새우살 · 갈비살</option>
+              <option value="thin">차돌박이 · 업진살 (얇은 구이)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="grillThick" class="block text-xs font-extrabold text-slate-700">2. 고기 두께</label>
+            <select id="grillThick" class="w-full px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500">
+              <option value="0.5">얇음 (~0.5cm · 차돌/대패)</option>
+              <option value="1.5">구이용 (1.5cm · 정육식당)</option>
+              <option value="2.5" selected>스테이크 기본 (2.5cm)</option>
+              <option value="3.5">두꺼운 스테이크 (3.5cm+)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="grillDone" class="block text-xs font-extrabold text-slate-700">3. 목표 굽기</label>
+            <select id="grillDone" class="w-full px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500">
+              <option value="rare">레어 (Rare · 50~52℃)</option>
+              <option value="mr" selected>미디엄 레어 (M-Rare · 54~57℃ 권장)</option>
+              <option value="medium">미디엄 (Medium · 58~62℃)</option>
+              <option value="mw">미디엄 웰 (M-Well · 63~67℃)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 계산 결과 요약 4카드 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-2xl bg-red-50/80 border border-red-200 p-3.5 text-center space-y-1">
+            <div class="text-[11px] font-extrabold text-red-700">🔥 1단계 · 앞면 시어링</div>
+            <div id="resSide1" class="text-xl sm:text-2xl font-black text-slate-900 tabular-nums">1분 40초</div>
+            <div class="text-[10px] font-semibold text-slate-500">강불 마이야르 크러스트</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-3.5 text-center space-y-1">
+            <div class="text-[11px] font-extrabold text-amber-800">🧈 2단계 · 뒷면+베이스팅</div>
+            <div id="resSide2" class="text-xl sm:text-2xl font-black text-slate-900 tabular-nums">1분 30초</div>
+            <div class="text-[10px] font-semibold text-slate-500">중약불 버터·마늘·허브</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3.5 text-center space-y-1">
+            <div class="text-[11px] font-extrabold text-emerald-700">⏳ 3단계 · 레스팅</div>
+            <div id="resRest" class="text-xl sm:text-2xl font-black text-slate-900 tabular-nums">4분 00초</div>
+            <div class="text-[10px] font-semibold text-slate-500">육즙 안정화 (필수)</div>
+          </div>
+          <div class="rounded-2xl bg-slate-100 border border-slate-200 p-3.5 text-center space-y-1">
+            <div class="text-[11px] font-extrabold text-slate-700">🌡️ 목표 심부온도</div>
+            <div id="resTemp" class="text-xl sm:text-2xl font-black text-slate-900 tabular-nums">55℃</div>
+            <div id="resTempNote" class="text-[10px] font-semibold text-slate-500">불 내릴 때 51℃ 기준</div>
+          </div>
+        </div>
+
+        <!-- 실시간 카운트다운 타이머 -->
+        <div class="rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-center sm:text-left space-y-1">
+            <div id="timerPhaseLabel" class="text-xs font-extrabold text-amber-300">1단계 · 앞면 시어링 타이머 대기 중</div>
+            <div id="timerDisplay" class="text-4xl font-black tracking-tight tabular-nums">01:40</div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" id="btnTimerSide1" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">▶ 앞면 굽기</button>
+            <button type="button" id="btnTimerSide2" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">▶ 뒷면 굽기</button>
+            <button type="button" id="btnTimerRest" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">▶ 레스팅</button>
+            <button type="button" id="btnTimerStop" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-extrabold transition">리셋</button>
+          </div>
+        </div>
+
+        <!-- 단계별 스테이크 체크리스트 -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <div class="text-xs font-extrabold text-slate-800">✅ 육즙 가두는 스테이크 4단계 공식</div>
+          <ol class="text-xs text-slate-600 space-y-1.5 list-decimal pl-4 leading-relaxed">
+            <li><strong>상온 방치 &amp; 물기 제거 (20~30분 전):</strong> 냉장고에서 꺼내 키친타월로 겉면 핏물을 완전히 닦아야 마이야르 반응(갈변)이 잘 일어납니다.</li>
+            <li><strong>강불 예열 &amp; 앞면 시어링:</strong> 발연점이 높은 식용유(포도씨유·아보카도유)를 두르고 연기가 살짝 올라올 때 고기를 올려 앞면을 바삭하게 굽습니다.</li>
+            <li><strong>뒤집기 &amp; 버터 베이스팅:</strong> 뒷면으로 뒤집은 뒤 불을 중약불로 줄이고 버터·으깬 마늘·로즈마리를 넣어 녹은 버터를 숟가락으로 끼얹어 줍니다.</li>
+            <li><strong>레스팅 (Resting):</strong> 굽자마자 자르면 육즙이 도마로 다 빠져나갑니다. 따뜻한 접시나 식힘망 위에서 위 시간만큼 휴지시킨 뒤 결 반대 방향으로 썰어 드세요.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [탭 4] 소고기 부위 감별 퀴즈 -->
+    <!-- ========================================================= -->
+    <section id="panel-quiz" class="hidden space-y-5">
+      <div class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-2xl mx-auto space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">🧠 소고기 부위 블라인드 감별 퀴즈 (8문항)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">마블링 단면과 식감·용도 힌트를 보고 어떤 부위인지 맞혀 보세요.</p>
+          </div>
+          <span id="quizProgress" class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-extrabold tabular-nums">1 / 8</span>
+        </div>
+
+        <div id="quizBody" class="space-y-4">
+          <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+            <canvas id="quizCanvas" width="240" height="170" class="w-48 h-34 rounded-xl border border-slate-200 bg-white shadow-2xs shrink-0"></canvas>
+            <div class="space-y-2 text-center sm:text-left">
+              <span id="quizGroupBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-red-100 text-red-800"></span>
+              <p id="quizHint" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed"></p>
+              <div id="quizStatsHint" class="text-[11px] font-semibold text-slate-500"></div>
+            </div>
+          </div>
+
+          <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <div id="quizFeedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm space-y-2"></div>
+        </div>
+
+        <div id="quizResult" class="hidden text-center space-y-4 py-4">
+          <div id="quizGradeIcon" class="text-5xl">🏆</div>
+          <div class="space-y-1">
+            <div id="quizScoreText" class="text-2xl sm:text-3xl font-black text-slate-900"></div>
+            <div id="quizGradeTitle" class="text-sm sm:text-base font-extrabold text-red-600"></div>
+            <p id="quizGradeDesc" class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto"></p>
+          </div>
+          <button type="button" id="btnRestartQuiz" class="px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition">
+            🔄 새 문제로 다시 도전하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="default"></script>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    모든 단면 이미지와 타이머·퀴즈 기능은 외부 이미지 서버 없이 100% 브라우저 로컬에서 안전하게 동작합니다.
+  </footer>
+
+  <script>
+    // =========================================================
+    // 소고기 16대 핵심 부위 데이터
+    // =========================================================
+    const CUTS = [
+      {
+        id: 'ansim',
+        group: 'grill',
+        groupLabel: '구이 · 스테이크',
+        name: '안심 (텐더로인)',
+        enName: 'Tenderloin / Filet Mignon',
+        orderRank: 1,
+        marbling: 2,
+        tender: 5,
+        flavor: 3,
+        price: 5,
+        doneness: '미디엄 레어 (54~56℃)',
+        sauce: '말돈 소금 + 생와사비 또는 레드와인 소스',
+        drink: '피노누아 · 부드러운 메를로 레드와인',
+        summary: '소 한 마리에서 약 2~3%만 나오는 가장 부드러운 부위. 지방이 적어 담백하면서도 결이 매우 고와 칼이 스르르 들어갈 정도로 연합니다.',
+        tips: '지방이 적어 오래 구우면 금방 퍽퍽해집니다. 2.5cm 이상 두껍게 썰어 미디엄 레어로 굽고 꼭 레스팅해 드세요.',
+        visual: { base: '#b91c1c', grad2: '#991b1b', veinColor: '#fecaca', veinCount: 4, veinWidth: 0.9, style: 'round' },
+      },
+      {
+        id: 'chaekkeut',
+        group: 'grill',
+        groupLabel: '구이 · 스테이크',
+        name: '채끝 (채끝등심)',
+        enName: 'Striploin / New York Strip',
+        orderRank: 2,
+        marbling: 3,
+        tender: 4,
+        flavor: 4,
+        price: 4,
+        doneness: '미디엄 레어 (55~57℃)',
+        sauce: '굵은 소금 + 통후추 + 홀그레인 머스타드',
+        drink: '카베르네 소비뇽 · 시라 레드와인',
+        summary: '등심과 우둔 사이에 위치한 스테이크의 정석 부위. 안심의 부드러움과 등심의 고소함을 반반씩 갖추어 질리지 않고 가장 깔끔하게 즐길 수 있습니다.',
+        tips: '겉면에 붙은 얇은 지방 띠(Fat Cap)를 세워 바삭하게 먼저 구우면 풍미가 한층 살아납니다.',
+        visual: { base: '#dc2626', grad2: '#b91c1c', veinColor: '#fff1f2', veinCount: 8, veinWidth: 1.8, style: 'strip' },
+      },
+      {
+        id: 'deungsim',
+        group: 'grill',
+        groupLabel: '구이 · 스테이크',
+        name: '등심 (꽃등심 · 립아이)',
+        enName: 'Ribeye (윗등심·꽃등심·아랫등심)',
+        orderRank: 4,
+        marbling: 4,
+        tender: 4,
+        flavor: 5,
+        price: 5,
+        doneness: '미디엄 레어 ~ 미디엄',
+        sauce: '소금 + 생와사비 + 구운 마늘',
+        drink: '풀바디 레드와인 · 소주 · 하이볼',
+        summary: '소고기 구이의 대표 주자. 알등심·새우살·떡심이 어우러져 풍부한 육즙과 고소한 마블링, 진한 육향을 한 번에 즐길 수 있습니다.',
+        tips: '가운데 떡심(질긴 힘줄) 주변을 살짝 칼집 내어 구우면 고기가 말리지 않고 고르게 익습니다.',
+        visual: { base: '#dc2626', grad2: '#ef4444', veinColor: '#fff7ed', veinCount: 12, veinWidth: 2.5, style: 'ribeye' },
+      },
+      {
+        id: 'buchae',
+        group: 'grill',
+        groupLabel: '구이 · 스테이크',
+        name: '부채살 (낙엽살)',
+        enName: 'Top Blade / Flat Iron',
+        orderRank: 3,
+        marbling: 3,
+        tender: 4,
+        flavor: 4,
+        price: 3,
+        doneness: '미디엄 레어 ~ 미디엄',
+        sauce: '소금 + 와사비 또는 스테이크 소스',
+        drink: '맥주 · 하이볼 · 데일리 와인',
+        summary: '앞다리 어깨뼈 안쪽의 가성비 최고 구이 부위. 가운데를 가로지르는 얇은 흰 힘줄이 낙엽 잎맥처럼 보여 낙엽살로도 불리며, 쫄깃하고 육즙이 풍부합니다.',
+        tips: '가운데 힘줄은 바싹 익히면 질겨지므로 미디엄 이하로 굽거나, 스테이크 시 힘줄을 제거하고 굽는 것도 좋습니다.',
+        visual: { base: '#b91c1c', grad2: '#dc2626', veinColor: '#ffffff', veinCount: 7, veinWidth: 1.5, style: 'blade' },
+      },
+      {
+        id: 'saeu',
+        group: 'special',
+        groupLabel: '특수부위',
+        name: '새우살 (알등심 덮개)',
+        enName: 'Ribeye Cap (Spinalis)',
+        orderRank: 6,
+        marbling: 5,
+        tender: 5,
+        flavor: 5,
+        price: 5,
+        doneness: '미디엄 레어 (55℃)',
+        sauce: '말돈 소금 소량 + 생와사비 단독',
+        drink: '고급 레드와인 · 증류식 소주',
+        summary: '꽃등심 바깥쪽을 새우 모양으로 감싸는 초희소 최상급 부위. 안심급의 부드러움과 살치살급의 마블링, 진한 육향을 모두 겸비해 "소고기 부위의 끝판왕"으로 꼽힙니다.',
+        tips: '풍미가 워낙 뛰어나 양념이나 쌈장 없이 소금 한 꼬집만 찍어 본연의 맛을 즐기는 것이 정석입니다.',
+        visual: { base: '#e11d48', grad2: '#fb7185', veinColor: '#fffbeb', veinCount: 15, veinWidth: 2.8, style: 'crescent' },
+      },
+      {
+        id: 'salchi',
+        group: 'special',
+        groupLabel: '특수부위',
+        name: '살치살 (윗등심 특수)',
+        enName: 'Chuck Flap Tail',
+        orderRank: 8,
+        marbling: 5,
+        tender: 5,
+        flavor: 4,
+        price: 5,
+        doneness: '미디엄 (지방 녹이기)',
+        sauce: '생와사비 듬뿍 + 소금 + 명이나물',
+        drink: '산미 좋은 레드와인 · 소주 · 사케',
+        summary: '윗등심 앞쪽에 붙은 마블링 최강 특수부위. 눈꽃처럼 하얗게 퍼진 지방 덕분에 입에 넣자마자 녹아내리는 극강의 고소함을 자랑합니다.',
+        tips: '지방 함량이 매우 높아 미디엄 정도로 지방을 충분히 녹여 구워야 느끼함이 줄고 고소함이 극대화됩니다.',
+        visual: { base: '#f43f5e', grad2: '#fda4af', veinColor: '#ffffff', veinCount: 16, veinWidth: 3.1, style: 'snowflake' },
+      },
+      {
+        id: 'galbisal',
+        group: 'grill',
+        groupLabel: '구이 · 스테이크',
+        name: '갈비살 · 꽃갈비',
+        enName: 'Rib Finger / Short Rib',
+        orderRank: 7,
+        marbling: 4,
+        tender: 3,
+        flavor: 5,
+        price: 4,
+        doneness: '미디엄 ~ 미디엄 웰',
+        sauce: '참기름 소금장 · 파채 · 양념장',
+        drink: '소주 · 맥주 · 막걸리',
+        summary: '갈비뼈 사이의 살코기로 뼈 주변 특유의 진한 감칠맛과 쫄깃하게 씹히는 탄력이 일품입니다. 특히 6~8번 갈비인 꽃갈비는 마블링이 뛰어나 최고급으로 칩니다.',
+        tips: '근막이 있어 살짝 더 익혀(미디엄~미디엄 웰) 구워야 쫄깃하고 고소한 뼈향 풍미가 살아납니다.',
+        visual: { base: '#b91c1c', grad2: '#dc2626', veinColor: '#fef3c7', veinCount: 10, veinWidth: 2.3, style: 'marbled' },
+      },
+      {
+        id: 'anchang',
+        group: 'special',
+        groupLabel: '특수부위',
+        name: '안창살 (횡격막)',
+        enName: 'Outside Skirt',
+        orderRank: 5,
+        marbling: 4,
+        tender: 3,
+        flavor: 5,
+        price: 5,
+        doneness: '미디엄 레어 ~ 미디엄',
+        sauce: '소금 + 생와사비 또는 참기름장',
+        drink: '증류식 소주 · 말벡 레드와인',
+        summary: '갈비 안쪽 횡격막을 이루는 얇은 특수부위. 내장(간·막창)과 가까워 특유의 짙고 묵직한 육향과 탱글하게 씹히는 육즙이 독보적입니다.',
+        tips: '결이 매우 굵어 반드시 결의 직각 방향으로 썰어 구워야 질기지 않고 육즙이 팡팡 터집니다.',
+        visual: { base: '#991b1b', grad2: '#b91c1c', veinColor: '#fecdd3', veinCount: 11, veinWidth: 2.0, style: 'fibrous' },
+      },
+      {
+        id: 'tosi',
+        group: 'special',
+        groupLabel: '특수부위',
+        name: '토시살 (주먹시)',
+        enName: 'Hanging Tender / Hanger',
+        orderRank: 5,
+        marbling: 3,
+        tender: 4,
+        flavor: 5,
+        price: 5,
+        doneness: '미디엄 레어 (55℃)',
+        sauce: '소금 + 후추 + 생와사비',
+        drink: '소주 · 풀바디 레드와인',
+        summary: '안창살과 이어진 두꺼운 횡격막 중심부로 소 1마리당 약 500g만 나옵니다. 안창살보다 부드럽고 육향이 진해 마니아층이 가장 열광하는 특수부위입니다.',
+        tips: '핏물이 많고 육향이 진해 강불에서 빠르게 겉면을 시어링해 미디엄 레어로 즐기는 것이 가장 맛있습니다.',
+        visual: { base: '#881337', grad2: '#991b1b', veinColor: '#fda4af', veinCount: 8, veinWidth: 1.7, style: 'fibrous' },
+      },
+      {
+        id: 'jebi',
+        group: 'special',
+        groupLabel: '특수부위',
+        name: '제비추리',
+        enName: 'Neck Chain',
+        orderRank: 3,
+        marbling: 2,
+        tender: 3,
+        flavor: 4,
+        price: 4,
+        doneness: '미디엄 레어 ~ 미디엄',
+        sauce: '소금 + 와사비 또는 기름장',
+        drink: '소주 · 청주',
+        summary: '목심과 갈비 안쪽을 잇는 제비 날개 모양의 가늘고 긴 희소 부위. 지방이 적어 담백하면서도 쫄깃한 식감과 진한 육즙이 살아있습니다.',
+        tips: '기름기가 적은 편이라 센 불에서 짧게 구워야 쫄깃하고 촉촉한 식감을 유지할 수 있습니다.',
+        visual: { base: '#991b1b', grad2: '#be123c', veinColor: '#ffe4e6', veinCount: 5, veinWidth: 1.2, style: 'fibrous' },
+      },
+      {
+        id: 'eopjin',
+        group: 'special',
+        groupLabel: '특수부위',
+        name: '업진살 (우삼겹)',
+        enName: 'Short Plate / Beef Belly',
+        orderRank: 9,
+        marbling: 5,
+        tender: 4,
+        flavor: 4,
+        price: 4,
+        doneness: '미디엄 웰 (바삭하게)',
+        sauce: '파채 + 간장소스 + 생와사비',
+        drink: '시원한 소맥 · 하이볼',
+        summary: '소 복부 아래쪽의 지방층과 살코기가 겹겹이 쌓인 부위. 얇게 썰면 우삼겹으로 즐기며, 두껍게 구우면 진한 고소함과 쫄깃함이 뛰어납니다.',
+        tips: '기름기가 많아 구이 후반부에 파채·묵은지·숙주와 함께 곁들여 드시면 느끼함이 싹 잡힙니다.',
+        visual: { base: '#dc2626', grad2: '#f87171', veinColor: '#fffbeb', veinCount: 7, veinWidth: 5.2, style: 'layered' },
+      },
+      {
+        id: 'chadol',
+        group: 'grill',
+        groupLabel: '구이 · 스테이크',
+        name: '차돌박이',
+        enName: 'Brisket Point',
+        orderRank: 10,
+        marbling: 5,
+        tender: 3,
+        flavor: 5,
+        price: 4,
+        doneness: '웰던 (앞뒤 10초 빠르게)',
+        sauce: '간장 양파절임 · 파채 · 된장찌개',
+        drink: '소주 · 맥주 · 막걸리',
+        summary: '앞가슴 양지 부위에 단단한 하얀 지방이 차돌처럼 박혀 있는 부위. 대패처럼 얇게 썰어 구우면 오독오독 씹히는 고소한 지방 맛이 일품입니다.',
+        tips: '불판 위에서 10~15초 만에 색이 변하면 바로 드세요. 마지막에 차돌 된장찌개나 볶음밥으로 활용해도 최고입니다.',
+        visual: { base: '#b91c1c', grad2: '#dc2626', veinColor: '#ffffff', veinCount: 5, veinWidth: 7.5, style: 'chadol' },
+      },
+      {
+        id: 'yangji',
+        group: 'soup',
+        groupLabel: '국 · 찌개 · 불고기',
+        name: '양지머리 (양지)',
+        enName: 'Brisket Flat',
+        orderRank: 11,
+        marbling: 2,
+        tender: 2,
+        flavor: 5,
+        price: 3,
+        doneness: '장시간 끓이기 (국·수육)',
+        sauce: '국간장 · 다진 마늘 · 파',
+        drink: '소주 · 막걸리 (국밥/수육)',
+        summary: '소 가슴 아래쪽의 결합조직이 풍부한 부위. 구이용으로는 질기지만 오랜 시간 끓이면 진하고 구수한 육수가 우러나 미역국·떡국·육개장의 최고 재료입니다.',
+        tips: '찬물에 30분 핏물을 뺀 뒤 통으로 삶아 결대로 찢어 넣으면 국물이 맑고 깊은 맛이 납니다.',
+        visual: { base: '#991b1b', grad2: '#b91c1c', veinColor: '#fef3c7', veinCount: 6, veinWidth: 2.2, style: 'layered' },
+      },
+      {
+        id: 'moksim',
+        group: 'soup',
+        groupLabel: '국 · 찌개 · 불고기',
+        name: '목심 (척아이롤)',
+        enName: 'Chuck Roll',
+        orderRank: 12,
+        marbling: 2,
+        tender: 3,
+        flavor: 4,
+        price: 2,
+        doneness: '불고기 · 국거리 · 가성비 스테이크',
+        sauce: '불고기 양념 · 간장 소스',
+        drink: '맥주 · 소주',
+        summary: '운동량이 많은 목 부위로 지방이 적고 붉은 살코기가 풍부합니다. 얇게 썰면 불고기·샤브샤브로, 수입산 척아이롤은 가성비 스테이크로 인기입니다.',
+        tips: '불고기용으로 양념할 때 배즙이나 키위를 살짝 넣으면 연육 작용으로 훨씬 부드러워집니다.',
+        visual: { base: '#991b1b', grad2: '#b91c1c', veinColor: '#fee2e2', veinCount: 6, veinWidth: 1.5, style: 'marbled' },
+      },
+      {
+        id: 'udun',
+        group: 'raw',
+        groupLabel: '육회 · 찜 · 수육',
+        name: '우둔 · 홍두깨살',
+        enName: 'Top Round / Eye of Round',
+        orderRank: 13,
+        marbling: 1,
+        tender: 3,
+        flavor: 4,
+        price: 3,
+        doneness: '생식(육회) · 장조림 · 산적',
+        sauce: '참기름 + 배 + 노른자 (육회)',
+        drink: '소주 · 전통주 · 막걸리',
+        summary: '엉덩이 안쪽의 지방이 거의 없는 순수 살코기. 결이 곱고 담백해 육회·육사시미로 가장 많이 쓰이며, 홍두깨살은 결대로 찢어 먹는 장조림에 최적입니다.',
+        tips: '육회용은 당일 도축된 신선한 1~2등급 한우 우둔살이 지방이 적어 느끼하지 않고 가장 찰집니다.',
+        visual: { base: '#991b1b', grad2: '#7f1d1d', veinColor: '#fca5a5', veinCount: 3, veinWidth: 0.7, style: 'lean' },
+      },
+      {
+        id: 'satae',
+        group: 'raw',
+        groupLabel: '육회 · 찜 · 수육',
+        name: '사태 (아롱사태)',
+        enName: 'Beef Shank',
+        orderRank: 14,
+        marbling: 1,
+        tender: 2,
+        flavor: 5,
+        price: 3,
+        doneness: '저온 장시간 삶기 · 찜 · 육사시미',
+        sauce: '부추무침 + 간장겨자소스 (수육)',
+        drink: '소주 · 청주 · 전통주',
+        summary: '다리 정강이 근육 부위로 콜라겐과 근막이 풍부합니다. 특히 뒷다리 안쪽의 "아롱사태"는 오래 삶아 수육·전골로 먹으면 쫀득하고 젤라틴 식감이 환상적입니다.',
+        tips: '아롱사태를 중약불에서 1시간 30분 이상 푹 삶아 식힌 뒤 얇게 썰면 탱글한 수육이 완성됩니다.',
+        visual: { base: '#7f1d1d', grad2: '#991b1b', veinColor: '#fef2f2', veinCount: 7, veinWidth: 1.9, style: 'shank' },
+      },
+    ];
+
+    const state = {
+      mainTab: 'guide',
+      selectedSpotId: 'deungsim',
+      filter: 'all',
+      search: '',
+      courseSelected: new Set(['ansim', 'chaekkeut', 'deungsim', 'anchang', 'salchi', 'chadol']),
+      // timer
+      timerId: null,
+      timerSec: 100,
+      // quiz
+      quizList: [],
+      quizIdx: 0,
+      quizScore: 0,
+      quizAnswered: false,
+    };
+
+    // =========================================================
+    // 소고기 부위별 마블링 단면 Canvas 렌더러
+    // =========================================================
+    function drawBeefVisual(canvas, cut) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const v = cut.visual;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 고급 다크 슬레이트 도마 배경
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#1e293b');
+      bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 로즈마리 잎 장식 (우측 하단)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(34, 197, 94, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.78, H * 0.88);
+      ctx.quadraticCurveTo(W * 0.86, H * 0.80, W * 0.93, H * 0.72);
+      ctx.stroke();
+      ctx.restore();
+
+      // 고기 그림자
+      const x = W * 0.11;
+      const y = H * 0.17;
+      const w = W * 0.78;
+      const h = H * 0.60;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(x + 4, y + 6, w, h, 18);
+      ctx.fill();
+      ctx.restore();
+
+      // 고기 실루엣 경로
+      ctx.save();
+      ctx.beginPath();
+      if (v.style === 'round' || v.style === 'shank') {
+        ctx.ellipse(W * 0.5, H * 0.47, w * 0.42, h * 0.48, 0, 0, Math.PI * 2);
+      } else if (v.style === 'crescent') {
+        // 새우살 특유의 초승달·새우 등 곡선
+        ctx.moveTo(x + 14, y + h * 0.65);
+        ctx.bezierCurveTo(x + w * 0.25, y - 14, x + w * 0.82, y - 8, x + w - 8, y + h * 0.42);
+        ctx.bezierCurveTo(x + w * 0.82, y + h * 1.05, x + w * 0.32, y + h * 0.82, x + 14, y + h * 0.65);
+      } else if (v.style === 'strip') {
+        ctx.roundRect(x, y + 4, w, h - 8, 12);
+      } else {
+        ctx.roundRect(x, y, w, h, 18);
+      }
+      ctx.closePath();
+
+      const meatGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      meatGrad.addColorStop(0, v.base);
+      meatGrad.addColorStop(1, v.grad2);
+      ctx.fillStyle = meatGrad;
+      ctx.fill();
+      ctx.clip();
+
+      // 마블링 패턴 드로잉
+      ctx.strokeStyle = v.veinColor;
+      ctx.lineCap = 'round';
+
+      if (v.style === 'snowflake' || v.style === 'crescent' || v.style === 'ribeye') {
+        // 눈꽃 마블링 (살치살·새우살·꽃등심)
+        for (let i = -1; i < v.veinCount; i++) {
+          const sx = x + (w / v.veinCount) * i * 1.05;
+          ctx.lineWidth = v.veinWidth * (0.65 + (i % 3) * 0.25);
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath();
+          ctx.moveTo(sx, y - 8);
+          ctx.bezierCurveTo(sx + 22, y + h * 0.35, sx - 10, y + h * 0.68, sx + 30, y + h + 10);
+          ctx.stroke();
+        }
+        // 교차 세밀 마블링
+        ctx.lineWidth = 1.4;
+        ctx.globalAlpha = 0.55;
+        for (let j = 1; j <= 4; j++) {
+          const sy = y + (h / 5) * j;
+          ctx.beginPath();
+          ctx.moveTo(x - 10, sy);
+          ctx.quadraticCurveTo(x + w * 0.5, sy + (j % 2 ? 14 : -14), x + w + 10, sy + 4);
+          ctx.stroke();
+        }
+        if (v.style === 'ribeye') {
+          // 등심 특유의 떡심(중앙 지방 포켓)
+          ctx.globalAlpha = 0.88;
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath();
+          ctx.ellipse(x + w * 0.58, y + h * 0.48, 18, 10, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (v.style === 'blade') {
+        // 부채살 특유의 가운데 흰 힘줄(낙엽 잎맥)
+        ctx.globalAlpha = 0.92;
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(x - 4, y + h * 0.52);
+        ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.44, x + w + 4, y + h * 0.54);
+        ctx.stroke();
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.6;
+        for (let i = 1; i <= 6; i++) {
+          const px = x + (w / 7) * i;
+          ctx.beginPath(); ctx.moveTo(px, y + h * 0.48); ctx.lineTo(px + 14, y + 6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(px, y + h * 0.48); ctx.lineTo(px + 14, y + h - 6); ctx.stroke();
+        }
+      } else if (v.style === 'chadol' || v.style === 'layered') {
+        // 차돌박이·업진살·양지: 선명한 지방층 레이어
+        for (let i = 0; i < v.veinCount; i++) {
+          const sy = y + (h / (v.veinCount + 1)) * (i + 0.9);
+          ctx.lineWidth = v.veinWidth;
+          ctx.globalAlpha = v.style === 'chadol' ? 0.92 : 0.78;
+          ctx.beginPath();
+          ctx.moveTo(x - 10, sy);
+          ctx.bezierCurveTo(x + w * 0.35, sy - 8, x + w * 0.7, sy + 10, x + w + 10, sy - 2);
+          ctx.stroke();
+        }
+      } else if (v.style === 'strip') {
+        // 채끝: 상단 두꺼운 Fat Cap + 고른 마블링
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = '#fffbeb';
+        ctx.fillRect(x, y + 4, w, 12);
+        ctx.globalAlpha = 0.65;
+        for (let i = 0; i < v.veinCount; i++) {
+          const sx = x + (w / (v.veinCount + 1)) * (i + 0.8);
+          ctx.lineWidth = v.veinWidth;
+          ctx.beginPath();
+          ctx.moveTo(sx, y + 14);
+          ctx.quadraticCurveTo(sx + 10, y + h * 0.55, sx - 6, y + h);
+          ctx.stroke();
+        }
+      } else if (v.style === 'shank') {
+        // 아롱사태: 동그란 단면 속 젤라틴 근막 그물
+        ctx.globalAlpha = 0.68;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(W * 0.5, H * 0.47, w * 0.25, h * 0.28, 0.2, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let a = 0; a < 6; a++) {
+          const rad = (a * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.5, H * 0.47);
+          ctx.lineTo(W * 0.5 + Math.cos(rad) * w * 0.42, H * 0.47 + Math.sin(rad) * h * 0.46);
+          ctx.stroke();
+        }
+      } else if (v.style === 'fibrous' || v.style === 'marbled') {
+        // 안창·토시·갈비·목심: 굵은 육결 + 지방
+        for (let i = 0; i < v.veinCount; i++) {
+          const sy = y + (h / (v.veinCount + 1)) * (i + 0.8);
+          ctx.lineWidth = v.veinWidth;
+          ctx.globalAlpha = 0.64;
+          ctx.beginPath();
+          ctx.moveTo(x - 8, sy + 5);
+          ctx.bezierCurveTo(x + w * 0.35, sy - 9, x + w * 0.68, sy + 10, x + w + 8, sy - 4);
+          ctx.stroke();
+        }
+      } else {
+        // 안심·우둔: 고운 결 + 최소 지방
+        ctx.globalAlpha = 0.28;
+        for (let i = 0; i < v.veinCount; i++) {
+          const sx = x + (w / (v.veinCount + 1)) * (i + 1);
+          ctx.lineWidth = v.veinWidth;
+          ctx.beginPath();
+          ctx.moveTo(sx - 10, y);
+          ctx.lineTo(sx + 14, y + h);
+          ctx.stroke();
+        }
+      }
+
+      // 신선육 촉촉한 하이라이트
+      ctx.globalAlpha = 0.2;
+      const gloss = ctx.createLinearGradient(x, y, x, y + h * 0.45);
+      gloss.addColorStop(0, '#ffffff');
+      gloss.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gloss;
+      ctx.fillRect(x, y, w, h * 0.45);
+      ctx.restore();
+
+      // 굵은 소금 결정 3알 (좌측 하단 포인트)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillRect(W * 0.12, H * 0.83, 4, 4);
+      ctx.fillRect(W * 0.15, H * 0.86, 3.5, 3.5);
+      ctx.fillRect(W * 0.17, H * 0.82, 3, 3);
+
+      // 우측 하단 영문 라벨
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.font = '700 10px "Inter", "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(cut.groupLabel, W - 12, H - 10);
+    }
+
+    function renderMeter(val, max = 5, colorCls = 'bg-red-500') {
+      return Array.from({ length: max }, (_, i) =>
+        `<span class="inline-block w-3 h-1.5 rounded-full ${i < val ? colorCls : 'bg-slate-200'}"></span>`
+      ).join(' ');
+    }
+
+    // =========================================================
+    // [탭 1] 해부도 상세 카드 & 16종 그리드
+    // =========================================================
+    function renderSpotDetail(cutId) {
+      const cut = CUTS.find(c => c.id === cutId) || CUTS[0];
+      state.selectedSpotId = cut.id;
+
+      // SVG 핫스팟 하이라이트 (안창·토시·제비추리는 갈비 구역에 매핑)
+      const mapAlias = { anchang: 'galbisal', tosi: 'galbisal', jebi: 'galbisal' };
+      const targetAttr = mapAlias[cut.id] || cut.id;
+      document.querySelectorAll('.hotspot').forEach(el => {
+        el.classList.toggle('is-selected', el.getAttribute('data-cut') === targetAttr);
+      });
+
+      const box = document.getElementById('spotDetailCard');
+      const grpBadge = cut.group === 'special'
+        ? 'bg-amber-50 text-amber-800 border-amber-200'
+        : cut.group === 'grill'
+          ? 'bg-red-50 text-red-700 border-red-200'
+          : 'bg-slate-100 text-slate-700 border-slate-200';
+
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${grpBadge}">${cut.groupLabel}</span>
+            <h3 class="text-lg font-black text-slate-900 mt-1">${cut.name}</h3>
+            <div class="text-xs font-semibold text-slate-400">${cut.enName}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold shrink-0">구이순서 #${cut.orderRank}</span>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-slate-200">
+          <canvas id="spotCanvas" width="380" height="175" class="w-full h-36 object-cover block"></canvas>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 mb-1">마블링·지방</div>
+            <div class="flex items-center justify-center gap-0.5">${renderMeter(cut.marbling, 5, 'bg-red-500')}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 mb-1">부드러움</div>
+            <div class="flex items-center justify-center gap-0.5">${renderMeter(cut.tender, 5, 'bg-emerald-500')}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 mb-1">육향·가격대</div>
+            <div class="flex items-center justify-center gap-0.5">${renderMeter(cut.price, 5, 'bg-amber-500')}</div>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">${cut.summary}</p>
+
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3 text-xs space-y-1">
+          <div><strong class="text-amber-900">🔥 추천 조리·굽기:</strong> <span class="text-slate-700">${cut.doneness}</span></div>
+          <div><strong class="text-amber-900">🧂 추천 소스:</strong> <span class="text-slate-700">${cut.sauce}</span></div>
+          <div><strong class="text-amber-900">🍷 어울리는 술:</strong> <span class="text-slate-700">${cut.drink}</span></div>
+        </div>
+      `;
+
+      const c = document.getElementById('spotCanvas');
+      if (c) drawBeefVisual(c, cut);
+    }
+
+    const FILTERS = [
+      { id: 'all', label: '전체 (16)' },
+      { id: 'grill', label: '구이 · 스테이크 (6)' },
+      { id: 'special', label: '특수부위 (6)' },
+      { id: 'soup', label: '국 · 찌개 · 불고기 (2)' },
+      { id: 'raw', label: '육회 · 찜 · 수육 (2)' },
+    ];
+
+    function renderFilterButtons() {
+      const wrap = document.getElementById('filterButtons');
+      wrap.innerHTML = FILTERS.map(f => {
+        const active = f.id === state.filter;
+        return `
+          <button type="button" data-filter="${f.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">${f.label}</button>
+        `;
+      }).join('');
+      wrap.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.getAttribute('data-filter');
+          renderFilterButtons();
+          renderCutGrid();
+        });
+      });
+    }
+
+    function renderCutGrid() {
+      const grid = document.getElementById('cutGrid');
+      const q = state.search.trim().toLowerCase();
+      const filtered = CUTS.filter(c => {
+        if (state.filter !== 'all' && c.group !== state.filter) return false;
+        if (!q) return true;
+        return `${c.name} ${c.enName} ${c.groupLabel} ${c.summary} ${c.doneness} ${c.sauce}`.toLowerCase().includes(q);
+      });
+
+      grid.innerHTML = '';
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm font-bold text-slate-500">조건에 맞는 부위가 없습니다.</div>';
+        return;
+      }
+
+      filtered.forEach(cut => {
+        const card = document.createElement('article');
+        card.className = 'cut-card bg-white/95 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 cursor-pointer';
+
+        const grpCls = cut.group === 'special'
+          ? 'bg-amber-50 text-amber-800'
+          : cut.group === 'grill'
+            ? 'bg-red-50 text-red-700'
+            : 'bg-slate-100 text-slate-700';
+        const cid = `card-canvas-${cut.id}`;
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="rounded-xl overflow-hidden border border-slate-200">
+              <canvas id="${cid}" width="340" height="155" class="w-full h-32 object-cover block"></canvas>
+            </div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-black text-slate-900 leading-tight">${cut.name}</h3>
+                <div class="text-[11px] font-semibold text-slate-400 mt-0.5">${cut.enName}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${grpCls}">${cut.groupLabel}</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${cut.summary}</p>
+          </div>
+
+          <div class="space-y-2.5 pt-2.5 border-t border-slate-100">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-500">마블링 ${'★'.repeat(cut.marbling)}${'☆'.repeat(5 - cut.marbling)}</span>
+              <span class="font-bold text-slate-500">연도 ${'★'.repeat(cut.tender)}${'☆'.repeat(5 - cut.tender)}</span>
+              <span class="font-bold text-amber-600">가격 ${'₩'.repeat(cut.price)}</span>
+            </div>
+            <div class="rounded-xl bg-slate-50 px-2.5 py-2 text-[11px] text-slate-600 leading-snug">
+              <strong>팁:</strong> ${cut.tips}
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          renderSpotDetail(cut.id);
+          document.getElementById('panel-guide').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        grid.appendChild(card);
+        drawBeefVisual(document.getElementById(cid), cut);
+      });
+    }
+
+    // =========================================================
+    // [탭 2] 구이 순서 & 곁들임 플래너
+    // =========================================================
+    function renderCoursePlanner() {
+      const grillable = CUTS.filter(c => c.group === 'grill' || c.group === 'special');
+      const grid = document.getElementById('courseCheckboxGrid');
+      grid.innerHTML = grillable.map(c => {
+        const checked = state.courseSelected.has(c.id);
+        return `
+          <button type="button" data-course-id="${c.id}"
+            class="px-3 py-2 rounded-xl border text-left text-xs font-bold transition flex items-center justify-between gap-1.5 ${
+              checked ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }">
+            <span class="truncate">${c.name}</span>
+            <span class="text-[10px] ${checked ? 'text-amber-300' : 'text-slate-400'}">${checked ? '✓' : '+'}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-course-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-course-id');
+          if (state.courseSelected.has(id)) state.courseSelected.delete(id);
+          else state.courseSelected.add(id);
+          renderCoursePlanner();
+        });
+      });
+
+      const chosen = grillable.filter(c => state.courseSelected.has(c.id)).sort((a, b) => a.orderRank - b.orderRank);
+      document.getElementById('courseCountBadge').textContent = `${chosen.length}개 선택`;
+
+      const timeline = document.getElementById('courseTimeline');
+      if (!chosen.length) {
+        timeline.innerHTML = '<div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 text-center text-xs font-bold text-slate-400">위에서 구워 드실 부위를 1개 이상 선택하면 최적 구이 순서가 표시됩니다.</div>';
+        return;
+      }
+
+      timeline.innerHTML = chosen.map((c, idx) => {
+        const phase = c.orderRank <= 3 ? '담백 스타트' : c.orderRank <= 6 ? '육향 · 밸런스 메인' : c.orderRank <= 8 ? '고지방 하이라이트' : '기름진 마무리';
+        const phaseCls = c.orderRank <= 3 ? 'bg-emerald-100 text-emerald-800' : c.orderRank <= 6 ? 'bg-red-100 text-red-800' : c.orderRank <= 8 ? 'bg-amber-100 text-amber-800' : 'bg-violet-100 text-violet-800';
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</div>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm font-black text-slate-900">${c.name}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${phaseCls}">${phase}</span>
+                </div>
+                <div class="text-xs text-slate-600">
+                  <strong>굽기:</strong> ${c.doneness} · <strong>소스:</strong> ${c.sauce}
+                </div>
+              </div>
+            </div>
+            <div class="sm:text-right text-[11px] font-bold text-slate-500 pl-11 sm:pl-0 shrink-0">
+              🍷 ${c.drink}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // [탭 3] 스테이크 · 구이 굽기 & 레스팅 타이머
+    // =========================================================
+    function formatSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m}분 ${String(s).padStart(2, '0')}초` : `${s}초`;
+    }
+
+    function calcGrill() {
+      const cutType = document.getElementById('grillCutType').value;
+      const thick = parseFloat(document.getElementById('grillThick').value);
+      const done = document.getElementById('grillDone').value;
+
+      const tempMap = {
+        rare: { target: '51℃', pull: '47℃' },
+        mr: { target: '55℃', pull: '51℃' },
+        medium: { target: '60℃', pull: '56℃' },
+        mw: { target: '65℃', pull: '61℃' },
+      };
+      const doneFactor = { rare: 0.78, mr: 1.0, medium: 1.22, mw: 1.45 }[done] || 1.0;
+      const cutFactor = { ribeye: 1.0, tenderloin: 1.08, marbled: 0.95, thin: 0.3 }[cutType] || 1.0;
+
+      let side1, side2, rest;
+      if (cutType === 'thin' || thick <= 0.5) {
+        side1 = 15;
+        side2 = 10;
+        rest = 30;
+      } else {
+        // 2.5cm 미디엄 레어 등심 기준: 앞면 100초, 뒷면 90초, 레스팅 240초
+        const thickScale = Math.pow(thick / 2.5, 1.15);
+        side1 = Math.max(30, Math.round((100 * thickScale * doneFactor * cutFactor) / 5) * 5);
+        side2 = Math.max(25, Math.round((90 * thickScale * doneFactor * cutFactor) / 5) * 5);
+        rest = Math.max(90, Math.round((240 * (thick / 2.5)) / 30) * 30);
+      }
+
+      document.getElementById('resSide1').textContent = formatSec(side1);
+      document.getElementById('resSide2').textContent = formatSec(side2);
+      document.getElementById('resRest').textContent = formatSec(rest);
+      document.getElementById('resTemp').textContent = tempMap[done].target;
+      document.getElementById('resTempNote').textContent = `팬에서 내릴 때 ${tempMap[done].pull} 기준`;
+
+      if (!state.timerId) {
+        state.timerSec = side1;
+        updateTimerText();
+        document.getElementById('timerPhaseLabel').textContent = `1단계 · 앞면 시어링 (${formatSec(side1)}) 대기 중`;
+      }
+      return { side1, side2, rest };
+    }
+
+    function updateTimerText() {
+      const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
+      const s = String(state.timerSec % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function playDoneBeep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        [660, 880, 1100].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          const t = ctx.currentTime + idx * 0.16;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.25);
+        });
+      } catch (e) {}
+    }
+
+    function startCountdown(seconds, label) {
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerSec = seconds;
+      document.getElementById('timerPhaseLabel').textContent = `⏳ ${label} 진행 중...`;
+      updateTimerText();
+
+      state.timerId = setInterval(() => {
+        state.timerSec--;
+        updateTimerText();
+        if (state.timerSec <= 0) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+          document.getElementById('timerPhaseLabel').textContent = `✅ ${label} 완료! 다음 단계로 넘어가세요.`;
+          playDoneBeep();
+        }
+      }, 1000);
+    }
+
+    // =========================================================
+    // [탭 4] 소고기 부위 감별 퀴즈
+    // =========================================================
+    function initQuiz() {
+      state.quizList = [...CUTS].sort(() => Math.random() - 0.5).slice(0, 8);
+      state.quizIdx = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      document.getElementById('quizBody').classList.remove('hidden');
+      document.getElementById('quizResult').classList.add('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quizList[state.quizIdx];
+      state.quizAnswered = false;
+      document.getElementById('quizProgress').textContent = `${state.quizIdx + 1} / ${state.quizList.length}`;
+      document.getElementById('quizGroupBadge').textContent = q.groupLabel;
+      document.getElementById('quizHint').textContent = q.summary;
+      document.getElementById('quizStatsHint').textContent = `마블링 ${'★'.repeat(q.marbling)}${'☆'.repeat(5 - q.marbling)} · 부드러움 ${'★'.repeat(q.tender)}${'☆'.repeat(5 - q.tender)}`;
+
+      drawBeefVisual(document.getElementById('quizCanvas'), q);
+
+      const distractors = CUTS.filter(c => c.id !== q.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [q, ...distractors].sort(() => Math.random() - 0.5);
+
+      const optWrap = document.getElementById('quizOptions');
+      optWrap.innerHTML = options.map(o => `
+        <button type="button" data-ans="${o.id}"
+          class="px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left text-xs sm:text-sm font-extrabold text-slate-800 transition">
+          ${o.name} <span class="text-[11px] font-medium text-slate-400 block">${o.enName}</span>
+        </button>
+      `).join('');
+
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.add('hidden');
+
+      optWrap.querySelectorAll('[data-ans]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.quizAnswered) return;
+          state.quizAnswered = true;
+          const picked = btn.getAttribute('data-ans');
+          const correct = picked === q.id;
+          if (correct) state.quizScore++;
+
+          optWrap.querySelectorAll('[data-ans]').forEach(b => {
+            const id = b.getAttribute('data-ans');
+            b.disabled = true;
+            if (id === q.id) {
+              b.className = 'px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-left text-xs sm:text-sm font-extrabold text-emerald-900';
+            } else if (id === picked) {
+              b.className = 'px-4 py-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-left text-xs sm:text-sm font-extrabold text-rose-900';
+            }
+          });
+
+          fb.className = `rounded-2xl p-4 text-xs sm:text-sm space-y-2 border ${
+            correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'
+          }`;
+          fb.innerHTML = `
+            <div class="font-black">${correct ? '⭕ 정답입니다!' : `❌ 아쉽습니다. 정답은 [${q.name}]입니다.`}</div>
+            <p class="text-slate-700">${q.tips}</p>
+            <button type="button" id="btnNextQuiz" class="mt-1 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+              ${state.quizIdx + 1 < state.quizList.length ? '다음 문제 →' : '최종 등급 확인하기'}
+            </button>
+          `;
+          fb.classList.remove('hidden');
+
+          document.getElementById('btnNextQuiz').addEventListener('click', () => {
+            state.quizIdx++;
+            if (state.quizIdx < state.quizList.length) renderQuizQuestion();
+            else showQuizResult();
+          });
+        });
+      });
+    }
+
+    function showQuizResult() {
+      document.getElementById('quizBody').classList.add('hidden');
+      const res = document.getElementById('quizResult');
+      res.classList.remove('hidden');
+
+      const s = state.quizScore;
+      let icon = '🥩', title = '소고기 입문자', desc = '도감에서 부위별 마블링과 추천 용도를 한 번 더 훑어보시면 정육점과 고깃집에서 실패 없이 고르실 수 있습니다.';
+      if (s >= 7) {
+        icon = '👑'; title = '한우 마장동 마스터'; desc = '특수부위의 미세한 육결과 최적 조리법까지 완벽하게 꿰뚫고 계십니다.';
+      } else if (s >= 5) {
+        icon = '🔥'; title = '소고기 미식 고수'; desc = '구이용 핵심 부위와 특수부위를 정확히 구분하시는 실력자입니다.';
+      }
+      document.getElementById('quizGradeIcon').textContent = icon;
+      document.getElementById('quizScoreText').textContent = `${s} / ${state.quizList.length}점`;
+      document.getElementById('quizGradeTitle').textContent = title;
+      document.getElementById('quizGradeDesc').textContent = desc;
+    }
+
+    // =========================================================
+    // 탭 전환 & 이벤트 바인딩
+    // =========================================================
+    function switchMainTab(tab) {
+      state.mainTab = tab;
+      ['guide', 'course', 'grill', 'quiz'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-main-tab') === tab);
+      });
+      if (tab === 'course') renderCoursePlanner();
+      if (tab === 'grill') calcGrill();
+      if (tab === 'quiz' && !state.quizList.length) initQuiz();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-main-tab')));
+      });
+
+      // 해부도 핫스팟 & 특수부위 빠른 점프
+      document.querySelectorAll('.hotspot').forEach(el => {
+        el.addEventListener('click', () => renderSpotDetail(el.getAttribute('data-cut')));
+      });
+      document.querySelectorAll('[data-jump-cut]').forEach(btn => {
+        btn.addEventListener('click', () => renderSpotDetail(btn.getAttribute('data-jump-cut')));
+      });
+
+      renderFilterButtons();
+      renderSpotDetail('deungsim');
+      renderCutGrid();
+
+      document.getElementById('cutSearch').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderCutGrid();
+      });
+
+      // 구이 순서 프리셋
+      document.querySelectorAll('[data-preset-course]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-preset-course');
+          if (p === 'omakase') state.courseSelected = new Set(['ansim', 'chaekkeut', 'saeu', 'anchang', 'salchi', 'chadol']);
+          else if (p === 'camp') state.courseSelected = new Set(['buchae', 'deungsim', 'galbisal', 'eopjin', 'chadol']);
+          else if (p === 'special') state.courseSelected = new Set(['jebi', 'tosi', 'anchang', 'saeu', 'salchi', 'eopjin']);
+          else state.courseSelected = new Set();
+          renderCoursePlanner();
+        });
+      });
+
+      // 스테이크 굽기 타이머
+      ['grillCutType', 'grillThick', 'grillDone'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+          calcGrill();
+        });
+      });
+      document.getElementById('btnTimerSide1').addEventListener('click', () => {
+        const { side1 } = calcGrill();
+        startCountdown(side1, `1단계 앞면 시어링 (${formatSec(side1)})`);
+      });
+      document.getElementById('btnTimerSide2').addEventListener('click', () => {
+        const { side2 } = calcGrill();
+        startCountdown(side2, `2단계 뒷면+베이스팅 (${formatSec(side2)})`);
+      });
+      document.getElementById('btnTimerRest').addEventListener('click', () => {
+        const { rest } = calcGrill();
+        startCountdown(rest, `3단계 레스팅 (${formatSec(rest)})`);
+      });
+      document.getElementById('btnTimerStop').addEventListener('click', () => {
+        if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+        calcGrill();
+      });
+
+      document.getElementById('btnRestartQuiz').addEventListener('click', initQuiz);
+    });
+  </script>
+</body>
+</html>
