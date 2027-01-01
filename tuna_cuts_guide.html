@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="참다랑어(혼마구로)와 황새치(메카지키) 부위별 마블링 단면 비주얼, 식감·지방도·가격대 정리, 인터랙티브 해부도, 참치집 시식 순서·페어링 플래너, 가정용 냉동 참치 염수 해동 타이머, 부위 감별 퀴즈를 한곳에 담은 참치 백과사전입니다." />
+  <title>참치 부위 백과사전 · 해동 타이머 & 페어링 가이드 | WorkSmart Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(254, 226, 226, 0.52) 0px, transparent 44%),
+        radial-gradient(at 92% 10%, rgba(224, 242, 254, 0.58) 0px, transparent 44%),
+        radial-gradient(at 50% 96%, rgba(254, 243, 199, 0.42) 0px, transparent 48%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .cut-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .cut-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.14);
+      border-color: #fda4af;
+    }
+    .hotspot {
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .hotspot:hover {
+      filter: brightness(1.08);
+      opacity: 0.96;
+    }
+    .hotspot.is-selected {
+      stroke: #0f172a;
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.45));
+    }
+    .tab-btn.is-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+  <!-- 상단 헤더 (로고 + 도구 모음 복귀 버튼 / 블로그 버튼 제외 규칙 적용) -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-sm shrink-0">
+          W
+        </div>
+        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+          WorkSmart Lab
+        </span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="./" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+          도구 모음
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- 타이틀 영역 -->
+    <section class="text-center space-y-2">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-rose-200 text-xs font-bold text-rose-700 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+        <span>참다랑어(혼마구로) · 황새치(메카지키) 13대 부위 완전 정복</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        🍣 참치 부위 백과사전 &amp; 실전 마스터
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto leading-relaxed">
+        부위별 마블링 단면과 식감·지방도·가격대를 한눈에 비교하고, <strong>먹는 순서·페어링 플래너</strong>, <strong>가정용 염수 해동 타이머</strong>, <strong>부위 감별 퀴즈</strong>까지 바로 활용해 보세요.
+      </p>
+    </section>
+
+    <!-- 메인 기능 탭 -->
+    <section class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-2.5 sm:p-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist">
+        <button type="button" data-main-tab="guide" class="tab-btn is-active px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+          🗺️ 해부도 · 부위 도감
+        </button>
+        <button type="button" data-main-tab="course" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+          🍽️ 시식 순서 · 페어링
+        </button>
+        <button type="button" data-main-tab="thaw" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+          ❄️ 염수 해동 · 숙성 타이머
+        </button>
+        <button type="button" data-main-tab="quiz" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+          🧠 부위 감별 퀴즈
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [탭 1] 인터랙티브 해부도 & 부위별 도감 -->
+    <!-- ========================================================= -->
+    <section id="panel-guide" class="space-y-6">
+
+      <!-- 1-1. 인터랙티브 참치 해부도 -->
+      <div class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-slate-900">🗺️ 인터랙티브 참치 부위 해부도 (클릭해 상세 보기)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">부위를 클릭하면 우측(모바일은 하단)에 마블링 단면과 상세 설명이 즉시 표시됩니다.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start text-xs">
+            <button type="button" id="btnMapBluefin" class="px-3 py-1.5 rounded-lg font-extrabold bg-slate-900 text-white transition">참다랑어 (혼마구로)</button>
+            <button type="button" id="btnMapSword" class="px-3 py-1.5 rounded-lg font-extrabold text-slate-600 hover:text-slate-900 transition">황새치 (메카지키)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- 좌측 SVG 해부도 -->
+          <div class="lg:col-span-7 bg-slate-50/90 rounded-2xl border border-slate-200/80 p-3 sm:p-4">
+            <!-- 참다랑어 SVG -->
+            <svg id="svgBluefin" viewBox="0 0 680 300" class="w-full h-auto select-none">
+              <!-- 물결 배경 -->
+              <defs>
+                <linearGradient id="bgSea" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f0f9ff" />
+                  <stop offset="100%" stop-color="#fff1f2" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="680" height="300" rx="18" fill="url(#bgSea)" />
+
+              <!-- 등지느러미 & 꼬리지느러미 (배경 장식) -->
+              <path d="M270 72 Q315 26 362 66 Z" fill="#334155" opacity="0.82" />
+              <path d="M402 68 Q430 34 452 74 Z" fill="#475569" opacity="0.8" />
+              <path d="M565 148 L644 74 Q620 148 644 222 Z" fill="#334155" opacity="0.85" />
+              <path d="M412 222 Q435 256 456 218 Z" fill="#475569" opacity="0.75" />
+
+              <!-- 기본 몸통 윤곽 -->
+              <path d="M58 156 C92 94, 210 60, 368 66 C468 70, 538 118, 578 148 C538 182, 468 228, 355 232 C200 238, 92 204, 58 156 Z"
+                fill="#cbd5e1" stroke="#1e293b" stroke-width="3" />
+
+              <!-- 1) 머리살 (정수리/두육) -->
+              <path data-cut="noten" class="hotspot" d="M74 134 C104 98, 152 82, 200 76 L200 120 L114 128 Z"
+                fill="#f43f5e" opacity="0.82" stroke="#ffffff" stroke-width="2" />
+              <!-- 2) 눈밑살 -->
+              <circle data-cut="menoura" class="hotspot" cx="122" cy="144" r="18"
+                fill="#fb7185" opacity="0.88" stroke="#ffffff" stroke-width="2" />
+              <circle cx="122" cy="144" r="7" fill="#0f172a" pointer-events="none" />
+              <circle cx="120" cy="142" r="2.2" fill="#ffffff" pointer-events="none" />
+              <!-- 3) 볼살 -->
+              <path data-cut="hohoniku" class="hotspot" d="M126 164 C150 154, 178 152, 198 162 L192 204 C162 198, 134 186, 126 164 Z"
+                fill="#e11d48" opacity="0.84" stroke="#ffffff" stroke-width="2" />
+              <!-- 4) 턱살 / 입천장 -->
+              <path data-cut="ago" class="hotspot" d="M64 160 C84 184, 114 202, 148 212 L134 176 L92 162 Z"
+                fill="#be123c" opacity="0.82" stroke="#ffffff" stroke-width="2" />
+              <!-- 5) 가마살 (아가미 뒤) -->
+              <path data-cut="kama" class="hotspot" d="M200 76 L246 72 L246 154 L198 162 Z"
+                fill="#fb923c" opacity="0.82" stroke="#ffffff" stroke-width="2" />
+              <!-- 6) 가마도로 (아가미 아래 최상급 뱃살) -->
+              <path data-cut="kamatoro" class="hotspot" d="M198 162 L248 154 L248 228 C222 226, 200 220, 190 206 Z"
+                fill="#f59e0b" opacity="0.92" stroke="#ffffff" stroke-width="2" />
+              <!-- 7) 아카미 (등살/속살) -->
+              <path data-cut="akami" class="hotspot" d="M246 72 C336 64, 434 78, 520 124 L506 154 L246 154 Z"
+                fill="#dc2626" opacity="0.86" stroke="#ffffff" stroke-width="2" />
+              <!-- 8) 오도로 (대뱃살) -->
+              <path data-cut="otoro" class="hotspot" d="M248 154 L366 154 L366 218 C320 226, 282 228, 248 228 Z"
+                fill="#fda4af" opacity="0.92" stroke="#ffffff" stroke-width="2" />
+              <!-- 9) 배꼽살 (대뱃살 하단 끝자락) -->
+              <path data-cut="haramo" class="hotspot" d="M254 212 L364 210 L356 232 C316 236, 282 234, 254 228 Z"
+                fill="#f472b6" opacity="0.95" stroke="#ffffff" stroke-width="2" />
+              <!-- 10) 주도로 (중뱃살) -->
+              <path data-cut="chutoro" class="hotspot" d="M366 154 L506 154 L478 196 C444 212, 408 222, 366 226 Z"
+                fill="#fb7185" opacity="0.86" stroke="#ffffff" stroke-width="2" />
+
+              <!-- 부위 라벨 -->
+              <g font-family="Noto Sans KR, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle" pointer-events="none">
+                <text x="158" y="106">머리살</text>
+                <text x="164" y="182">볼살</text>
+                <text x="223" y="122">가마살</text>
+                <text x="223" y="196" fill="#0f172a">가마도로</text>
+                <text x="368" y="118">아카미 (등살)</text>
+                <text x="307" y="188" fill="#881337">오도로 (대뱃살)</text>
+                <text x="310" y="226" font-size="10">배꼽살</text>
+                <text x="424" y="186">주도로 (중뱃살)</text>
+              </g>
+              <g font-family="Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#334155" pointer-events="none">
+                <text x="72" y="246">↖ 턱살 · 눈밑살(눈 주위)</text>
+                <text x="530" y="276" text-anchor="end" fill="#64748b">※ 부위를 클릭해 상세 정보를 확인하세요</text>
+              </g>
+            </svg>
+
+            <!-- 황새치 SVG -->
+            <svg id="svgSword" viewBox="0 0 680 300" class="hidden w-full h-auto select-none">
+              <rect x="0" y="0" width="680" height="300" rx="18" fill="#f0f9ff" />
+              <!-- 뾰족한 주둥이(검) & 지느러미 -->
+              <path d="M22 146 L142 134 L142 154 Z" fill="#475569" stroke="#1e293b" stroke-width="2" />
+              <path d="M210 88 Q232 20 278 86 Z" fill="#334155" opacity="0.86" />
+              <path d="M562 148 L646 66 Q616 148 646 230 Z" fill="#334155" opacity="0.86" />
+
+              <!-- 황새치 몸통 -->
+              <path d="M138 144 C172 96, 270 76, 405 88 C490 96, 540 124, 574 148 C540 174, 488 206, 396 214 C272 224, 174 202, 138 144 Z"
+                fill="#e2e8f0" stroke="#1e293b" stroke-width="3" />
+              <circle cx="174" cy="138" r="7" fill="#0f172a" />
+              <circle cx="172" cy="136" r="2" fill="#ffffff" />
+
+              <!-- 1) 황새치 등살 -->
+              <path data-cut="meka_back" class="hotspot" d="M212 92 C310 78, 434 86, 526 128 L516 152 L212 152 Z"
+                fill="#94a3b8" opacity="0.85" stroke="#ffffff" stroke-width="2" />
+              <!-- 2) 황새치 뱃살 (메카도로) -->
+              <path data-cut="mekatoro" class="hotspot" d="M212 152 L494 152 L462 198 C374 214, 286 216, 212 198 Z"
+                fill="#fef3c7" opacity="0.96" stroke="#f59e0b" stroke-width="2.2" />
+              <!-- 3) 황새치 배꼽살 -->
+              <path data-cut="meka_haramo" class="hotspot" d="M236 196 L392 200 L380 218 C326 222, 276 218, 236 208 Z"
+                fill="#fde68a" opacity="0.96" stroke="#d97706" stroke-width="2" />
+
+              <g font-family="Noto Sans KR, sans-serif" font-size="12" font-weight="800" text-anchor="middle" pointer-events="none">
+                <text x="366" y="128" fill="#ffffff">황새치 등살 · 가마살</text>
+                <text x="348" y="180" fill="#92400e">황새치 뱃살 (메카도로)</text>
+                <text x="314" y="213" font-size="10.5" fill="#78350f">황새치 배꼽살</text>
+              </g>
+              <text x="650" y="276" text-anchor="end" font-family="Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#64748b">※ 부위를 클릭해 상세 정보를 확인하세요</text>
+            </svg>
+          </div>
+
+          <!-- 우측 선택 부위 실시간 상세 프리뷰 -->
+          <div id="spotDetailCard" class="lg:col-span-5 rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 space-y-3.5 shadow-2xs">
+            <!-- JS 자동 렌더링 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-2. 필터 & 검색 + 13종 전체 부위 도감 카드 -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="filterButtons" class="flex flex-wrap items-center gap-1.5"></div>
+        <input id="cutSearch" type="search" placeholder="부위명, 일본어명(오도로·메카도로 등), 식감 검색..."
+          class="w-full md:w-72 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 transition" />
+      </div>
+
+      <div id="cutGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- 1-3. 어종 비교표 (참치집 실전 지식) -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-3">
+        <h2 class="text-sm sm:text-base font-black text-slate-900">🐟 참치집에서 꼭 알아둘 4대 어종 비교</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-2.5 text-left rounded-tl-xl">어종 (일어명)</th>
+                <th class="p-2.5 text-center">등급 · 가격대</th>
+                <th class="p-2.5 text-left">육색 · 식감 특징</th>
+                <th class="p-2.5 text-left rounded-tr-xl">국내 참치집 활용</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr class="bg-rose-50/40">
+                <td class="p-2.5 font-extrabold text-rose-800">참다랑어 (혼마구로)</td>
+                <td class="p-2.5 text-center font-bold">최상급 (★★★★★)</td>
+                <td class="p-2.5">선홍빛~연분홍, 마블링이 촘촘하고 녹진한 고소함과 은은한 산미</td>
+                <td class="p-2.5">오마카세·고급 코스 메인 (가마도로·오도로·배꼽살)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-extrabold text-slate-900">눈다랑어 (메바치)</td>
+                <td class="p-2.5 text-center font-bold">중상급 (★★★★)</td>
+                <td class="p-2.5">선명한 붉은색, 참다랑어보다 담백하고 쫀득한 가성비 어종</td>
+                <td class="p-2.5">일반 참치집·무한리필의 핵심 주력 어종 (등살·복육)</td>
+              </tr>
+              <tr class="bg-amber-50/40">
+                <td class="p-2.5 font-extrabold text-amber-800">황새치 (메카지키)</td>
+                <td class="p-2.5 text-center font-bold">인기 중급 (★★★★)</td>
+                <td class="p-2.5">아이보리·하얀 육색, 지방이 아삭·사각하게 씹히는 독특한 식감</td>
+                <td class="p-2.5">국내 참치집 '하얀 뱃살(메카도로)'로 빠지지 않는 인기 부위</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-extrabold text-slate-700">황다랑어 (키하다)</td>
+                <td class="p-2.5 text-center font-bold">보급형 (★★★)</td>
+                <td class="p-2.5">지방이 적고 매우 담백, 회보다는 타다끼·포케·초밥용</td>
+                <td class="p-2.5">저가 무한리필 기본 붉은살, 샐러드·포케</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [탭 2] 참치집 실전 시식 순서 & 페어링 플래너 -->
+    <!-- ========================================================= -->
+    <section id="panel-course" class="hidden space-y-5">
+      <div class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <div class="space-y-1.5">
+          <h2 class="text-base sm:text-lg font-black text-slate-900">🍽️ 참치집 실전 시식 순서 &amp; 페어링 플래너</h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            테이블에 나온 부위들을 체크하면 미각이 느끼해지지 않는 <strong>최적의 먹는 순서(담백 → 중지방 → 고지방 → 특수부위)</strong>와 부위별 <strong>김·와사비·소스·술 궁합</strong>을 자동으로 정렬해 드립니다.
+          </p>
+        </div>
+
+        <!-- 빠른 코스 프리셋 -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-extrabold text-slate-500">빠른 세팅:</span>
+          <button type="button" data-preset-course="omakase" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold transition">✨ 혼마구로 고급 코스</button>
+          <button type="button" data-preset-course="standard" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold transition">🍣 일반 참치집 스페셜</button>
+          <button type="button" data-preset-course="home" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold transition">🏠 홈파티 블럭 세트</button>
+          <button type="button" data-preset-course="clear" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">초기화</button>
+        </div>
+
+        <!-- 부위 선택 체크박스 그리드 -->
+        <div id="courseCheckboxGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
+
+        <!-- 자동 정렬된 시식 순서 타임라인 -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-slate-900">📋 추천 시식 순서 &amp; 곁들임 가이드</h3>
+            <span id="courseCountBadge" class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">0개 선택</span>
+          </div>
+          <div id="courseTimeline" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 실전 상식 박스 -->
+        <div class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 space-y-2">
+          <div class="text-xs font-extrabold text-amber-300">💡 참치집 고수의 실전 팁 (김 &amp; 기름장 오해 바로잡기)</div>
+          <ul class="text-xs text-slate-200 space-y-1 leading-relaxed list-disc pl-4">
+            <li><strong>고급 참다랑어 뱃살(오도로·가마도로)에 김은 비추천:</strong> 김의 강한 향과 눅눅함이 고급 지방의 고소함을 덮어버립니다. 생와사비를 넉넉히 올리고 간장만 살짝 찍어 드시는 편이 본연의 맛을 가장 잘 살립니다.</li>
+            <li><strong>기름장(참기름+소금)은 특수부위·담백한 살에:</strong> 볼살·머리살·황새치 뱃살·눈다랑어 속살은 기름장에 찍으면 소고기 육사시미 같은 풍미가 살아납니다.</li>
+            <li><strong>해동 상태 체크:</strong> 서걱거리는 얼음(샤베트) 상태에서 먹으면 기름 맛을 못 느낍니다. 겉면에 윤기가 돌고 젓가락으로 집었을 때 살짝 휘어지는 상태가 최적입니다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [탭 3] 가정용 냉동 참치 염수 해동 & 숙성 타이머 -->
+    <!-- ========================================================= -->
+    <section id="panel-thaw" class="hidden space-y-5">
+      <div class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-3xl mx-auto space-y-6">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-black text-slate-900">❄️ 가정용 냉동 참치 염수 해동 계산기 &amp; 타이머</h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            온라인·마트에서 구매한 냉동 참치 블럭(사쿠)의 어종과 두께를 선택하면 <strong>소금물(염수) 비율, 해동 시간, 냉장 숙성 시간</strong>을 자동 계산하고 타이머를 제공합니다.
+          </p>
+        </div>
+
+        <!-- 입력 폼 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="space-y-1.5">
+            <label for="thawCutType" class="block text-xs font-extrabold text-slate-700">1. 부위 성격</label>
+            <select id="thawCutType" class="w-full px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="otoro">참다랑어 대뱃살 · 가마도로 (고지방)</option>
+              <option value="chutoro" selected>참다랑어 중뱃살 · 배꼽살</option>
+              <option value="akami">참다랑어 · 눈다랑어 속살 (아카미)</option>
+              <option value="meka">황새치 뱃살 (메카도로)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="thawThick" class="block text-xs font-extrabold text-slate-700">2. 블럭 두께 (cm)</label>
+            <select id="thawThick" class="w-full px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="2">얇음 (~2cm · 약 200g)</option>
+              <option value="3" selected>보통 (2.5~3.5cm · 약 300~400g)</option>
+              <option value="4.5">두꺼움 (4~5cm · 약 500g 이상)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="thawWater" class="block text-xs font-extrabold text-slate-700">3. 준비할 미지근한 물 양</label>
+            <select id="thawWater" class="w-full px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="500">물 500ml (소량 1블럭)</option>
+              <option value="1000" selected>물 1,000ml (1~2블럭 권장)</option>
+              <option value="1500">물 1,500ml (대용량 3블럭+)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 계산 결과 요약 3카드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-sky-50/80 border border-sky-200 p-4 text-center space-y-1">
+            <div class="text-[11px] font-extrabold text-sky-700">🧂 염수 소금량 (3.5% · 35~40℃)</div>
+            <div id="resSalt" class="text-2xl font-black text-slate-900 tabular-nums">35g</div>
+            <div id="resSaltSpoon" class="text-[11px] font-semibold text-slate-500">밥숟가락 약 2.5큰술</div>
+          </div>
+          <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-4 text-center space-y-1">
+            <div class="text-[11px] font-extrabold text-indigo-700">⏱️ 1단계 · 염수 해동 시간</div>
+            <div id="resBrineMin" class="text-2xl font-black text-slate-900 tabular-nums">4분</div>
+            <div class="text-[11px] font-semibold text-slate-500">겉면만 살짝 말랑해질 때까지</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 text-center space-y-1">
+            <div class="text-[11px] font-extrabold text-emerald-700">🧊 2단계 · 냉장 숙성 (해동지)</div>
+            <div id="resAgeMin" class="text-2xl font-black text-slate-900 tabular-nums">45분</div>
+            <div class="text-[11px] font-semibold text-slate-500">물기 제거 후 해동지 감싸 냉장</div>
+          </div>
+        </div>
+
+        <!-- 실시간 카운트다운 타이머 -->
+        <div class="rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-center sm:text-left space-y-1">
+            <div id="timerPhaseLabel" class="text-xs font-extrabold text-sky-300">1단계 · 염수 해동 타이머 대기 중</div>
+            <div id="timerDisplay" class="text-4xl font-black tracking-tight tabular-nums">04:00</div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" id="btnTimerBrine" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold transition">▶ 염수 해동 시작</button>
+            <button type="button" id="btnTimerAge" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold transition">▶ 냉장 숙성 시작</button>
+            <button type="button" id="btnTimerStop" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-extrabold transition">정지 · 리셋</button>
+          </div>
+        </div>
+
+        <!-- 단계별 해동 체크리스트 -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <div class="text-xs font-extrabold text-slate-800">✅ 실패 없는 참치 해동 4단계 순서</div>
+          <ol class="text-xs text-slate-600 space-y-1.5 list-decimal pl-4 leading-relaxed">
+            <li><strong>흐르는 찬물 세척 (15초):</strong> 냉동 블럭 표면의 톱밥(절단 가루)과 성에를 흐르는 찬물에 가볍게 씻어냅니다.</li>
+            <li><strong>염수 해동 (35~40℃ 미지근한 물):</strong> 체온 정도의 따뜻한 물에 소금을 완전히 녹인 뒤 블럭을 담가 위 계산된 시간만큼 해동합니다. (너무 뜨거우면 겉이 익으므로 주의)</li>
+            <li><strong>물기 완전 제거 &amp; 해동지 숙성:</strong> 키친타월이나 해동지로 표면 물기를 꾹꾹 눌러 닦은 뒤, 새 해동지로 감싸 밀폐용기에 넣고 냉장실(0~2℃)에서 숙성합니다.</li>
+            <li><strong>썰기 직전 손질:</strong> 껍질·혈합육(검붉은 부위)이 남아 있다면 얇게 도려내고, 결의 직각 방향으로 0.8~1cm 두께로 썰어 드세요.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [탭 4] 참치 부위 감별 퀴즈 -->
+    <!-- ========================================================= -->
+    <section id="panel-quiz" class="hidden space-y-5">
+      <div class="bg-white/95 rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-2xl mx-auto space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">🧠 참치 부위 블라인드 감별 퀴즈 (8문항)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">마블링 단면과 식감 힌트를 보고 어떤 부위인지 맞혀 보세요.</p>
+          </div>
+          <span id="quizProgress" class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-extrabold tabular-nums">1 / 8</span>
+        </div>
+
+        <div id="quizBody" class="space-y-4">
+          <!-- 단면 캔버스 + 힌트 -->
+          <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+            <canvas id="quizCanvas" width="240" height="170" class="w-48 h-34 rounded-xl border border-slate-200 bg-white shadow-2xs shrink-0"></canvas>
+            <div class="space-y-2 text-center sm:text-left">
+              <span id="quizSpeciesBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800"></span>
+              <p id="quizHint" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed"></p>
+              <div id="quizStatsHint" class="text-[11px] font-semibold text-slate-500"></div>
+            </div>
+          </div>
+
+          <!-- 4지선다 보기 -->
+          <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+          <!-- 정답 해설 & 다음 버튼 -->
+          <div id="quizFeedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm space-y-2"></div>
+        </div>
+
+        <!-- 퀴즈 최종 결과 -->
+        <div id="quizResult" class="hidden text-center space-y-4 py-4">
+          <div id="quizGradeIcon" class="text-5xl">🏆</div>
+          <div class="space-y-1">
+            <div id="quizScoreText" class="text-2xl sm:text-3xl font-black text-slate-900"></div>
+            <div id="quizGradeTitle" class="text-sm sm:text-base font-extrabold text-rose-600"></div>
+            <p id="quizGradeDesc" class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto"></p>
+          </div>
+          <button type="button" id="btnRestartQuiz" class="px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition">
+            🔄 새 문제로 다시 도전하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 워크스마트 랩 블로그 안내 박스 -->
+    <section class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <p class="text-xs sm:text-sm text-slate-700 font-medium">
+        각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline underline-offset-2">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+      </p>
+      <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0">
+        <span>🏠</span>
+        <span>워크스마트 랩 블로그 가기</span>
+      </a>
+    </section>
+
+    <!-- 공통 쿠팡 파트너스 다이내믹 배너 -->
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script src="./coupang_banner.js" data-category="default"></script>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    모든 단면 이미지와 타이머·퀴즈 기능은 외부 이미지 서버 없이 100% 브라우저 로컬에서 안전하게 동작합니다.
+  </footer>
+
+  <script>
+    // =========================================================
+    // 참치 13대 핵심 부위 데이터 (참다랑어 10종 + 황새치 3종)
+    // =========================================================
+    const CUTS = [
+      {
+        id: 'kamatoro',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'belly',
+        name: '가마도로',
+        jpName: 'カマトロ (아가미 뱃살)',
+        orderRank: 10,
+        fat: 5,
+        chew: 2,
+        price: 5,
+        kim: '비추천 (본연의 풍미 권장)',
+        sauce: '생와사비 듬뿍 + 간장 살짝',
+        drink: '준마이 다이긴조 사케 · 드라이 샴페인',
+        summary: '참치 1마리에서 1% 미만만 나오는 최상급 희소 부위. 아가미 바로 아래 뱃살로, 눈꽃 같은 최고급 마블링이 입안에서 버터처럼 녹아내립니다.',
+        tips: '지방 함량이 가장 높아 코스 후반부(오도로 다음)에 드셔야 앞선 부위의 맛을 해치지 않습니다.',
+        visual: { base: '#f4a2a8', grad2: '#fbcfe8', veinColor: '#fff7ed', veinCount: 14, veinWidth: 3.6, skin: '#334155', style: 'marbled' },
+      },
+      {
+        id: 'otoro',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'belly',
+        name: '오도로 (대뱃살)',
+        jpName: '大トロ (오오토로)',
+        orderRank: 9,
+        fat: 5,
+        chew: 1,
+        price: 5,
+        kim: '비추천 (와사비+간장 단독)',
+        sauce: '생와사비 넉넉히 + 간장',
+        drink: '깔끔한 사케 · 화이트와인',
+        summary: '참치 배 앞쪽의 가장 기름진 핵심 부위. 선명한 핑크빛 살결 사이로 하얀 지방층이 촘촘히 박혀 있어 씹을 새 없이 부드럽게 녹는 극강의 고소함을 자랑합니다.',
+        tips: '느끼함이 부담스럽다면 겉면만 토치로 살짝 구운 아부리(타다끼)로 즐기면 불향과 고소함이 배가됩니다.',
+        visual: { base: '#f47286', grad2: '#fda4af', veinColor: '#ffffff', veinCount: 11, veinWidth: 3.2, skin: '#475569', style: 'layered' },
+      },
+      {
+        id: 'haramo',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'belly',
+        name: '배꼽살 (하라모)',
+        jpName: '腹モ / へそ (대뱃살 끝)',
+        orderRank: 8,
+        fat: 5,
+        chew: 4,
+        price: 5,
+        kim: '선택 (무순 + 와사비 추천)',
+        sauce: '생와사비 + 간장 또는 소금 살짝',
+        drink: '도수 높은 소주 · 청주',
+        summary: '대뱃살 가장 아래쪽 끝자락 부위. 풍부한 지방과 탄력 있는 근막이 어우러져 "고소하면서도 오독오독 씹히는" 독보적 식감으로 국내 참치집 최고 인기 부위입니다.',
+        tips: '특유의 꼬들한 근막 식감을 살리려면 너무 두껍지 않게 적당한 한 점으로 썰어 와사비를 올려 드세요.',
+        visual: { base: '#fb7185', grad2: '#fecdd3', veinColor: '#ffffff', veinCount: 9, veinWidth: 3.4, skin: '#1e293b', style: 'bellytip' },
+      },
+      {
+        id: 'chutoro',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'belly',
+        name: '주도로 (중뱃살)',
+        jpName: '中トロ (츄토로)',
+        orderRank: 5,
+        fat: 4,
+        chew: 2,
+        price: 4,
+        kim: '선택 (김 없이 먹는 편 권장)',
+        sauce: '생와사비 + 간장',
+        drink: '사케 · 맥주 · 하이볼 모두 무난',
+        summary: '등살과 대뱃살 사이에 위치한 황금 밸런스 부위. 아카미의 은은한 산미와 오도로의 고소한 지방이 조화를 이뤄 질리지 않고 가장 많이 먹을 수 있는 부위입니다.',
+        tips: '초밥(니기리)으로 먹었을 때 샤리(밥)와의 조화가 가장 뛰어나 미식가들이 가장 선호하는 부위 중 하나입니다.',
+        visual: { base: '#e11d48', grad2: '#fb7185', veinColor: '#ffe4e6', veinCount: 7, veinWidth: 2.0, skin: '#334155', style: 'layered' },
+      },
+      {
+        id: 'akami',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'lean',
+        name: '아카미 (적신 · 등살)',
+        jpName: '赤身 (아카미)',
+        orderRank: 2,
+        fat: 1,
+        chew: 3,
+        price: 3,
+        kim: '추천 (김 + 백김치/무순 궁합 좋음)',
+        sauce: '간장 또는 기름장 + 와사비',
+        drink: '시원한 생맥주 · 깔끔한 소주',
+        summary: '지방이 거의 없는 선명한 루비빛 붉은 살코기. 참치 본연의 진한 감칠맛과 기분 좋은 철분·산미가 살아 있어 참치 코스의 첫 스타트로 가장 이상적입니다.',
+        tips: '간장에 10~15분 살짝 재워 먹는 "아카미 즈케"로 즐기면 쫀득한 감칠맛이 극대화됩니다.',
+        visual: { base: '#b91c1c', grad2: '#dc2626', veinColor: '#fca5a5', veinCount: 3, veinWidth: 0.9, skin: '#1e293b', style: 'lean' },
+      },
+      {
+        id: 'kama',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'special',
+        name: '가마살 (아가미살)',
+        jpName: 'カマ (카마)',
+        orderRank: 7,
+        fat: 4,
+        chew: 4,
+        price: 4,
+        kim: '선택 (와사비 + 간장 / 기름장)',
+        sauce: '소금 살짝 또는 간장 + 와사비',
+        drink: '증류식 소주 · 사케',
+        summary: '아가미 바로 뒤쪽의 운동량이 많은 부위. 결이 굵고 근육질이 탄탄하면서도 사이사이 지방이 고루 퍼져 있어 쫄깃함과 고소함을 동시에 느낄 수 있습니다.',
+        tips: '회로도 훌륭하지만 소금을 뿌려 오븐·그릴에 구운 "가마구이"는 참치 요리 중 손꼽히는 별미입니다.',
+        visual: { base: '#dc2626', grad2: '#f87171', veinColor: '#fff1f2', veinCount: 8, veinWidth: 2.3, skin: '#334155', style: 'fibrous' },
+      },
+      {
+        id: 'hohoniku',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'special',
+        name: '볼살 (호호니쿠)',
+        jpName: 'ほほ肉 (볼살)',
+        orderRank: 6,
+        fat: 2,
+        chew: 5,
+        price: 4,
+        kim: '추천 (기름장 + 마늘/무순)',
+        sauce: '참기름 소금장 (기름장) 강력 추천',
+        drink: '소주 · 고량주 · 레드와인',
+        summary: '참치의 뺨 부위로 1마리당 두 점만 나오는 특수부위. 생선이라기보다 소고기 육사시미나 차돌박이에 가까운 탱글하고 쫄깃한 식감이 매력입니다.',
+        tips: '소고기처럼 기름장에 콕 찍어 먹거나 겉만 살짝 익힌 타다끼·스테이크로 즐기면 일품입니다.',
+        visual: { base: '#991b1b', grad2: '#b91c1c', veinColor: '#fecdd3', veinCount: 6, veinWidth: 1.4, skin: '#334155', style: 'fibrous' },
+      },
+      {
+        id: 'noten',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'special',
+        name: '머리살 (두육 · 정수리살)',
+        jpName: '脳天 (노텐 / 츠노토로)',
+        orderRank: 11,
+        fat: 4,
+        chew: 2,
+        price: 5,
+        kim: '비추천 (소금·기름장 또는 와사비)',
+        sauce: '기름장 또는 와사비 + 간장',
+        drink: '준마이 사케 · 증류식 소주',
+        summary: '참치 이마와 정수리 사이의 극소량 특수부위. 오도로 못지않은 고운 마블링에 특유의 부드럽고 찰진 탄력이 더해져 "머리의 대뱃살"로 불립니다.',
+        tips: '신선도가 떨어지기 쉬운 부위이므로 해동 직후 차갑고 쫀득할 때 바로 드시는 것이 좋습니다.',
+        visual: { base: '#be123c', grad2: '#f43f5e', veinColor: '#fff1f2', veinCount: 10, veinWidth: 2.2, skin: '#1e293b', style: 'marbled' },
+      },
+      {
+        id: 'menoura',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'special',
+        name: '눈밑살 · 안구주변살',
+        jpName: '目の裏 (메노우라)',
+        orderRank: 12,
+        fat: 3,
+        chew: 4,
+        price: 4,
+        kim: '비추천 (기름장 단독 추천)',
+        sauce: '참기름 소금장 + 무순',
+        drink: '소주 · 사케',
+        summary: '눈 주위와 안구 뒤쪽 근육 부위로 콜라겐과 젤라틴이 매우 풍부합니다. 쫀득·탱글하게 씹히면서 고소한 육즙이 퍼지는 마니아층의 인기 특수부위입니다.',
+        tips: '특유의 점성과 쫀득함을 즐기기 위해 간장보다는 소금 기름장이 훨씬 잘 어울립니다.',
+        visual: { base: '#9f1239', grad2: '#e11d48', veinColor: '#ffe4e6', veinCount: 7, veinWidth: 1.8, skin: '#475569', style: 'fibrous' },
+      },
+      {
+        id: 'ago',
+        species: 'bluefin',
+        speciesLabel: '참다랑어 (혼마구로)',
+        group: 'special',
+        name: '턱살 · 입천장살',
+        jpName: 'アゴ肉 (아고니쿠)',
+        orderRank: 13,
+        fat: 3,
+        chew: 5,
+        price: 4,
+        kim: '추천 (기름장 + 와사비)',
+        sauce: '기름장 또는 초장·간장',
+        drink: '소주 · 청주',
+        summary: '참치가 먹이를 씹을 때 가장 많이 움직이는 턱과 입천장 부위. 꼬들꼬들하고 탱글한 씹는 맛이 강해 술안주로 인기가 높습니다.',
+        tips: '씹을수록 단맛과 고소함이 우러나므로 천천히 오래 씹어 드시면 풍미가 좋습니다.',
+        visual: { base: '#881337', grad2: '#be123c', veinColor: '#fda4af', veinCount: 8, veinWidth: 1.6, skin: '#1e293b', style: 'fibrous' },
+      },
+      // 황새치 3종
+      {
+        id: 'mekatoro',
+        species: 'swordfish',
+        speciesLabel: '황새치 (메카지키)',
+        group: 'belly',
+        name: '황새치 뱃살 (메카도로)',
+        jpName: 'メカトロ (메카도로)',
+        orderRank: 4,
+        fat: 4,
+        chew: 4,
+        price: 4,
+        kim: '추천 (김 + 무순 + 백김치 찰떡궁합)',
+        sauce: '기름장 또는 와사비 + 간장',
+        drink: '소주 · 맥주 · 화이트와인',
+        summary: '국내 참치집에서 가장 사랑받는 "하얀 참치 뱃살". 아이보리빛 순백의 살결에 지방이 단단하게 박혀 있어 아삭·사각하게 씹히는 깔끔한 고소함이 일품입니다.',
+        tips: '완전히 녹으면 물러질 수 있으므로 참다랑어보다 살짝 더 차가운 상태에서 드셔야 아삭한 식감이 삽니다.',
+        visual: { base: '#fef3c7', grad2: '#fffbeb', veinColor: '#f59e0b', veinCount: 6, veinWidth: 1.4, skin: '#64748b', style: 'sword' },
+      },
+      {
+        id: 'meka_back',
+        species: 'swordfish',
+        speciesLabel: '황새치 (메카지키)',
+        group: 'lean',
+        name: '황새치 등살 · 가마살',
+        jpName: 'メカジキ 背身',
+        orderRank: 1,
+        fat: 2,
+        chew: 3,
+        price: 3,
+        kim: '추천 (김 + 무순 + 간장)',
+        sauce: '와사비 + 간장 또는 초장',
+        drink: '생맥주 · 화이트와인 · 하이볼',
+        summary: '담백하고 부드러운 흰살 부위. 비린내가 거의 없고 깔끔해 참치 입문자나 기름진 회를 부담스러워하는 분께 가장 먼저 추천하는 스타터 부위입니다.',
+        tips: '가정에서는 버터·마늘을 곁들여 스테이크나 데리야끼 구이로 조리해도 아주 훌륭합니다.',
+        visual: { base: '#f8fafc', grad2: '#fef9c3', veinColor: '#cbd5e1', veinCount: 4, veinWidth: 1.1, skin: '#475569', style: 'sword' },
+      },
+      {
+        id: 'meka_haramo',
+        species: 'swordfish',
+        speciesLabel: '황새치 (메카지키)',
+        group: 'belly',
+        name: '황새치 배꼽살 (메카 하라모)',
+        jpName: 'メカ腹モ',
+        orderRank: 3,
+        fat: 4,
+        chew: 5,
+        price: 4,
+        kim: '추천 (김 + 와사비 + 기름장)',
+        sauce: '기름장 또는 와사비 + 간장',
+        drink: '소주 · 사케',
+        summary: '황새치 뱃살의 가장 끝자락 부위. 메카도로의 담백한 고소함에 꼬들꼬들하고 탱탱한 근막 식감이 더해져 씹는 재미가 뛰어납니다.',
+        tips: '참다랑어 배꼽살보다 덜 느끼하면서 쫄깃해 코스 초중반 입맛을 돋우기에 딱 좋습니다.',
+        visual: { base: '#fde68a', grad2: '#fef3c7', veinColor: '#ffffff', veinCount: 8, veinWidth: 2.6, skin: '#334155', style: 'swordtip' },
+      },
+    ];
+
+    const state = {
+      mainTab: 'guide',
+      mapSpecies: 'bluefin',
+      selectedSpotId: 'otoro',
+      filter: 'all',
+      search: '',
+      courseSelected: new Set(['meka_back', 'akami', 'mekatoro', 'chutoro', 'otoro', 'kamatoro', 'hohoniku']),
+      // timer
+      timerId: null,
+      timerSec: 240,
+      // quiz
+      quizList: [],
+      quizIdx: 0,
+      quizScore: 0,
+      quizAnswered: false,
+    };
+
+    // =========================================================
+    // 부위별 마블링 단면 일러스트 Canvas 렌더러
+    // =========================================================
+    function drawCutVisual(canvas, cut) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const v = cut.visual;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 고급 스시 접시(오크/슬레이트) 배경
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#1e293b');
+      bgGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 은은한 대나무 잎 장식 (우측 하단)
+      ctx.save();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(W * 0.82, H * 0.82, W * 0.24, H * 0.12, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 사시미 블럭(회 한 점) 3D 그림자
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(W * 0.13, H * 0.23, W * 0.76, H * 0.58, 16);
+      ctx.fill();
+      ctx.restore();
+
+      // 회 본체 클리핑 영역
+      const x = W * 0.11;
+      const y = H * 0.18;
+      const w = W * 0.78;
+      const h = H * 0.58;
+
+      ctx.save();
+      ctx.beginPath();
+      if (v.style === 'bellytip' || v.style === 'swordtip') {
+        // 배꼽살 특유의 한쪽이 뾰족·굴곡진 형태
+        ctx.moveTo(x + 12, y + 6);
+        ctx.quadraticCurveTo(x + w * 0.55, y - 6, x + w - 8, y + 18);
+        ctx.quadraticCurveTo(x + w + 2, y + h * 0.6, x + w - 18, y + h - 4);
+        ctx.quadraticCurveTo(x + w * 0.45, y + h + 8, x + 8, y + h - 10);
+        ctx.quadraticCurveTo(x - 4, y + h * 0.45, x + 12, y + 6);
+      } else {
+        ctx.roundRect(x, y, w, h, 14);
+      }
+      ctx.closePath();
+
+      const meatGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      meatGrad.addColorStop(0, v.base);
+      meatGrad.addColorStop(1, v.grad2);
+      ctx.fillStyle = meatGrad;
+      ctx.fill();
+      ctx.clip();
+
+      // 마블링(지방 결) 그리기
+      ctx.strokeStyle = v.veinColor;
+      ctx.lineCap = 'round';
+
+      if (v.style === 'marbled') {
+        // 가마도로·머리살: 촘촘한 사선 + 교차 눈꽃 마블링
+        for (let i = -2; i < v.veinCount; i++) {
+          const sx = x + (w / v.veinCount) * i * 1.15;
+          ctx.lineWidth = v.veinWidth * (0.7 + (i % 3) * 0.25);
+          ctx.globalAlpha = 0.72;
+          ctx.beginPath();
+          ctx.moveTo(sx, y - 10);
+          ctx.bezierCurveTo(sx + 24, y + h * 0.35, sx + 12, y + h * 0.7, sx + 42, y + h + 12);
+          ctx.stroke();
+        }
+        ctx.lineWidth = 1.4;
+        ctx.globalAlpha = 0.45;
+        for (let j = 1; j <= 4; j++) {
+          const sy = y + (h / 5) * j;
+          ctx.beginPath();
+          ctx.moveTo(x - 10, sy);
+          ctx.quadraticCurveTo(x + w * 0.5, sy + (j % 2 ? 12 : -12), x + w + 10, sy - 6);
+          ctx.stroke();
+        }
+      } else if (v.style === 'layered' || v.style === 'bellytip' || v.style === 'swordtip') {
+        // 오도로·주도로·배꼽살: 평행 곡선 결
+        for (let i = 0; i < v.veinCount; i++) {
+          const sx = x + (w / (v.veinCount + 1)) * (i + 0.6);
+          ctx.lineWidth = v.veinWidth * (0.8 + (i % 2) * 0.35);
+          ctx.globalAlpha = v.style === 'swordtip' ? 0.85 : 0.78;
+          ctx.beginPath();
+          ctx.moveTo(sx - 18, y - 8);
+          ctx.quadraticCurveTo(sx + 10, y + h * 0.5, sx + 22, y + h + 8);
+          ctx.stroke();
+        }
+        if (v.style === 'bellytip' || v.style === 'swordtip') {
+          // 배꼽살 하단 꼬들한 은빛 근막 띠
+          ctx.globalAlpha = 0.9;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y + h - 10, w, 10);
+        }
+      } else if (v.style === 'fibrous') {
+        // 볼살·가마살·턱살: 굵고 탄력 있는 근육 섬유질
+        for (let i = 0; i < v.veinCount; i++) {
+          const sy = y + (h / (v.veinCount + 1)) * (i + 0.8);
+          ctx.lineWidth = v.veinWidth;
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.moveTo(x - 8, sy + 6);
+          ctx.bezierCurveTo(x + w * 0.35, sy - 10, x + w * 0.68, sy + 12, x + w + 8, sy - 4);
+          ctx.stroke();
+        }
+      } else if (v.style === 'sword') {
+        // 황새치: 은은한 아이보리 결 + 한쪽 가장자리 붉은 혈합 흔적 살짝
+        ctx.globalAlpha = 0.32;
+        for (let i = 0; i < v.veinCount; i++) {
+          const sx = x + (w / v.veinCount) * i + 14;
+          ctx.lineWidth = v.veinWidth;
+          ctx.beginPath();
+          ctx.moveTo(sx, y - 6);
+          ctx.quadraticCurveTo(sx + 16, y + h * 0.5, sx + 6, y + h + 6);
+          ctx.stroke();
+        }
+        // 상단 얇은 분홍빛 테두리(황새치 특유의 은은한 핑크 라인)
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = '#fda4af';
+        ctx.fillRect(x, y, w, 7);
+      } else {
+        // 아카미: 맑고 매끈한 적신 + 미세 결
+        ctx.globalAlpha = 0.25;
+        for (let i = 0; i < v.veinCount; i++) {
+          const sx = x + (w / (v.veinCount + 1)) * (i + 1);
+          ctx.lineWidth = v.veinWidth;
+          ctx.beginPath();
+          ctx.moveTo(sx - 12, y);
+          ctx.lineTo(sx + 16, y + h);
+          ctx.stroke();
+        }
+      }
+
+      // 신선한 회 특유의 촉촉한 광택 하이라이트
+      ctx.globalAlpha = 0.24;
+      const gloss = ctx.createLinearGradient(x, y, x, y + h * 0.45);
+      gloss.addColorStop(0, '#ffffff');
+      gloss.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gloss;
+      ctx.fillRect(x, y, w, h * 0.45);
+      ctx.restore();
+
+      // 와사비 포인트 (좌측 하단 작은 초록 포인트)
+      ctx.save();
+      ctx.fillStyle = '#84cc16';
+      ctx.beginPath();
+      ctx.arc(W * 0.16, H * 0.84, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#bef264';
+      ctx.beginPath();
+      ctx.arc(W * 0.15, H * 0.82, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 우측 하단 어종 뱃지 텍스트
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = '700 10px "Inter", "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(cut.species === 'bluefin' ? 'BLUEFIN TUNA' : 'SWORDFISH', W - 12, H - 10);
+    }
+
+    function renderMeter(val, max = 5, colorCls = 'bg-rose-500') {
+      return Array.from({ length: max }, (_, i) =>
+        `<span class="inline-block w-3 h-1.5 rounded-full ${i < val ? colorCls : 'bg-slate-200'}"></span>`
+      ).join(' ');
+    }
+
+    // =========================================================
+    // [탭 1] 해부도 프리뷰 & 전체 카드 렌더링
+    // =========================================================
+    function renderSpotDetail(cutId) {
+      const cut = CUTS.find(c => c.id === cutId) || CUTS[0];
+      state.selectedSpotId = cut.id;
+
+      // SVG 하이라이트 업데이트
+      document.querySelectorAll('.hotspot').forEach(el => {
+        el.classList.toggle('is-selected', el.getAttribute('data-cut') === cut.id);
+      });
+
+      const box = document.getElementById('spotDetailCard');
+      const spBadge = cut.species === 'bluefin'
+        ? 'bg-rose-50 text-rose-700 border-rose-200'
+        : 'bg-amber-50 text-amber-800 border-amber-200';
+
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${spBadge}">${cut.speciesLabel}</span>
+            <h3 class="text-lg font-black text-slate-900 mt-1">${cut.name}</h3>
+            <div class="text-xs font-semibold text-slate-400">${cut.jpName}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold shrink-0">추천순서 #${cut.orderRank}</span>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-slate-200">
+          <canvas id="spotCanvas" width="380" height="175" class="w-full h-36 object-cover block"></canvas>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 mb-1">지방·고소함</div>
+            <div class="flex items-center justify-center gap-0.5">${renderMeter(cut.fat, 5, 'bg-rose-500')}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 mb-1">쫄깃함</div>
+            <div class="flex items-center justify-center gap-0.5">${renderMeter(cut.chew, 5, 'bg-indigo-500')}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 mb-1">희소·가격대</div>
+            <div class="flex items-center justify-center gap-0.5">${renderMeter(cut.price, 5, 'bg-amber-500')}</div>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">${cut.summary}</p>
+
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3 text-xs space-y-1">
+          <div><strong class="text-amber-900">🥢 추천 조합:</strong> <span class="text-slate-700">${cut.sauce} · 김: ${cut.kim}</span></div>
+          <div><strong class="text-amber-900">🍶 어울리는 술:</strong> <span class="text-slate-700">${cut.drink}</span></div>
+        </div>
+      `;
+
+      const c = document.getElementById('spotCanvas');
+      if (c) drawCutVisual(c, cut);
+    }
+
+    const FILTERS = [
+      { id: 'all', label: '전체 (13)' },
+      { id: 'bluefin', label: '참다랑어 (10)' },
+      { id: 'swordfish', label: '황새치 (3)' },
+      { id: 'belly', label: '뱃살 · 고지방' },
+      { id: 'lean', label: '등살 · 담백' },
+      { id: 'special', label: '머리 · 특수부위' },
+    ];
+
+    function renderFilterButtons() {
+      const wrap = document.getElementById('filterButtons');
+      wrap.innerHTML = FILTERS.map(f => {
+        const active = f.id === state.filter;
+        return `
+          <button type="button" data-filter="${f.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">${f.label}</button>
+        `;
+      }).join('');
+      wrap.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.getAttribute('data-filter');
+          renderFilterButtons();
+          renderCutGrid();
+        });
+      });
+    }
+
+    function renderCutGrid() {
+      const grid = document.getElementById('cutGrid');
+      const q = state.search.trim().toLowerCase();
+      const filtered = CUTS.filter(c => {
+        if (state.filter === 'bluefin' && c.species !== 'bluefin') return false;
+        if (state.filter === 'swordfish' && c.species !== 'swordfish') return false;
+        if (['belly', 'lean', 'special'].includes(state.filter) && c.group !== state.filter) return false;
+        if (!q) return true;
+        return `${c.name} ${c.jpName} ${c.speciesLabel} ${c.summary} ${c.sauce}`.toLowerCase().includes(q);
+      });
+
+      grid.innerHTML = '';
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm font-bold text-slate-500">조건에 맞는 부위가 없습니다.</div>';
+        return;
+      }
+
+      filtered.forEach(cut => {
+        const card = document.createElement('article');
+        card.className = 'cut-card bg-white/95 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 cursor-pointer';
+
+        const spCls = cut.species === 'bluefin' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800';
+        const cid = `card-canvas-${cut.id}`;
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="rounded-xl overflow-hidden border border-slate-200">
+              <canvas id="${cid}" width="340" height="155" class="w-full h-32 object-cover block"></canvas>
+            </div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-black text-slate-900 leading-tight">${cut.name}</h3>
+                <div class="text-[11px] font-semibold text-slate-400 mt-0.5">${cut.jpName}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${spCls}">${cut.species === 'bluefin' ? '참다랑어' : '황새치'}</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${cut.summary}</p>
+          </div>
+
+          <div class="space-y-2.5 pt-2.5 border-t border-slate-100">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-500">지방 ${'★'.repeat(cut.fat)}${'☆'.repeat(5 - cut.fat)}</span>
+              <span class="font-bold text-slate-500">쫄깃 ${'★'.repeat(cut.chew)}${'☆'.repeat(5 - cut.chew)}</span>
+              <span class="font-bold text-amber-600">가격 ${'₩'.repeat(cut.price)}</span>
+            </div>
+            <div class="rounded-xl bg-slate-50 px-2.5 py-2 text-[11px] text-slate-600 leading-snug">
+              <strong>팁:</strong> ${cut.tips}
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          switchMapSpecies(cut.species);
+          renderSpotDetail(cut.id);
+          document.getElementById('panel-guide').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        grid.appendChild(card);
+        drawCutVisual(document.getElementById(cid), cut);
+      });
+    }
+
+    function switchMapSpecies(species) {
+      state.mapSpecies = species;
+      const isBlue = species === 'bluefin';
+      document.getElementById('svgBluefin').classList.toggle('hidden', !isBlue);
+      document.getElementById('svgSword').classList.toggle('hidden', isBlue);
+      document.getElementById('btnMapBluefin').className = isBlue
+        ? 'px-3 py-1.5 rounded-lg font-extrabold bg-slate-900 text-white transition'
+        : 'px-3 py-1.5 rounded-lg font-extrabold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('btnMapSword').className = !isBlue
+        ? 'px-3 py-1.5 rounded-lg font-extrabold bg-slate-900 text-white transition'
+        : 'px-3 py-1.5 rounded-lg font-extrabold text-slate-600 hover:text-slate-900 transition';
+    }
+
+    // =========================================================
+    // [탭 2] 시식 순서 & 페어링 플래너
+    // =========================================================
+    function renderCoursePlanner() {
+      const grid = document.getElementById('courseCheckboxGrid');
+      grid.innerHTML = CUTS.map(c => {
+        const checked = state.courseSelected.has(c.id);
+        return `
+          <button type="button" data-course-id="${c.id}"
+            class="px-3 py-2 rounded-xl border text-left text-xs font-bold transition flex items-center justify-between gap-1.5 ${
+              checked ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }">
+            <span class="truncate">${c.name}</span>
+            <span class="text-[10px] ${checked ? 'text-amber-300' : 'text-slate-400'}">${checked ? '✓' : '+'}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-course-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-course-id');
+          if (state.courseSelected.has(id)) state.courseSelected.delete(id);
+          else state.courseSelected.add(id);
+          renderCoursePlanner();
+        });
+      });
+
+      const chosen = CUTS.filter(c => state.courseSelected.has(c.id)).sort((a, b) => a.orderRank - b.orderRank);
+      document.getElementById('courseCountBadge').textContent = `${chosen.length}개 선택`;
+
+      const timeline = document.getElementById('courseTimeline');
+      if (!chosen.length) {
+        timeline.innerHTML = '<div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 text-center text-xs font-bold text-slate-400">위에서 드실 부위를 1개 이상 선택하면 최적 시식 순서가 표시됩니다.</div>';
+        return;
+      }
+
+      timeline.innerHTML = chosen.map((c, idx) => {
+        const phase = c.fat <= 2 ? '담백 스타트' : c.group === 'special' ? '특수부위 별미' : c.fat >= 5 ? '고지방 하이라이트' : '중지방 밸런스';
+        const phaseCls = c.fat <= 2 ? 'bg-sky-100 text-sky-800' : c.group === 'special' ? 'bg-violet-100 text-violet-800' : c.fat >= 5 ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800';
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</div>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm font-black text-slate-900">${c.name}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${phaseCls}">${phase}</span>
+                </div>
+                <div class="text-xs text-slate-600">
+                  <strong>소스:</strong> ${c.sauce} · <strong>김:</strong> ${c.kim}
+                </div>
+              </div>
+            </div>
+            <div class="sm:text-right text-[11px] font-bold text-slate-500 pl-11 sm:pl-0 shrink-0">
+              🍶 ${c.drink}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // [탭 3] 가정용 냉동 참치 염수 해동 & 숙성 타이머
+    // =========================================================
+    function calcThaw() {
+      const cutType = document.getElementById('thawCutType').value;
+      const thick = parseFloat(document.getElementById('thawThick').value);
+      const water = parseInt(document.getElementById('thawWater').value, 10);
+
+      // 3.5% 염도 기준 소금량
+      const saltG = Math.round(water * 0.035);
+      const spoons = (saltG / 14).toFixed(1);
+
+      // 부위별 기본 염수 해동(분) & 냉장 숙성(분)
+      const baseMap = {
+        otoro: { brine: 3.5, age: 40 },
+        chutoro: { brine: 4.0, age: 45 },
+        akami: { brine: 5.0, age: 55 },
+        meka: { brine: 3.0, age: 30 }, // 황새치는 덜 녹여야 아삭함
+      };
+      const base = baseMap[cutType] || baseMap.chutoro;
+      const thickFactor = thick / 3.0;
+      const brineMin = Math.max(2, Math.round(base.brine * thickFactor));
+      const ageMin = Math.max(20, Math.round((base.age * thickFactor) / 5) * 5);
+
+      document.getElementById('resSalt').textContent = `${saltG}g`;
+      document.getElementById('resSaltSpoon').textContent = `밥숟가락 약 ${spoons}큰술`;
+      document.getElementById('resBrineMin').textContent = `${brineMin}분`;
+      document.getElementById('resAgeMin').textContent = `${ageMin}분`;
+
+      if (!state.timerId) {
+        state.timerSec = brineMin * 60;
+        updateTimerText();
+        document.getElementById('timerPhaseLabel').textContent = `1단계 · 염수 해동 타이머 (${brineMin}분) 대기 중`;
+      }
+      return { brineMin, ageMin };
+    }
+
+    function updateTimerText() {
+      const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
+      const s = String(state.timerSec % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function playDoneBeep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        [660, 880, 1100].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          const t = ctx.currentTime + idx * 0.16;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.25);
+        });
+      } catch (e) {}
+    }
+
+    function startCountdown(minutes, label) {
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerSec = minutes * 60;
+      document.getElementById('timerPhaseLabel').textContent = `⏳ ${label} 진행 중...`;
+      updateTimerText();
+
+      state.timerId = setInterval(() => {
+        state.timerSec--;
+        updateTimerText();
+        if (state.timerSec <= 0) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+          document.getElementById('timerPhaseLabel').textContent = `✅ ${label} 완료! 다음 단계로 진행하세요.`;
+          playDoneBeep();
+        }
+      }, 1000);
+    }
+
+    // =========================================================
+    // [탭 4] 참치 부위 감별 퀴즈
+    // =========================================================
+    function initQuiz() {
+      const shuffled = [...CUTS].sort(() => Math.random() - 0.5).slice(0, 8);
+      state.quizList = shuffled;
+      state.quizIdx = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      document.getElementById('quizBody').classList.remove('hidden');
+      document.getElementById('quizResult').classList.add('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quizList[state.quizIdx];
+      state.quizAnswered = false;
+      document.getElementById('quizProgress').textContent = `${state.quizIdx + 1} / ${state.quizList.length}`;
+      document.getElementById('quizSpeciesBadge').textContent = q.speciesLabel;
+      document.getElementById('quizHint').textContent = q.summary;
+      document.getElementById('quizStatsHint').textContent = `지방 ${'★'.repeat(q.fat)}${'☆'.repeat(5 - q.fat)} · 쫄깃함 ${'★'.repeat(q.chew)}${'☆'.repeat(5 - q.chew)}`;
+
+      drawCutVisual(document.getElementById('quizCanvas'), q);
+
+      // 오답 3개 무작위 추출
+      const distractors = CUTS.filter(c => c.id !== q.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [q, ...distractors].sort(() => Math.random() - 0.5);
+
+      const optWrap = document.getElementById('quizOptions');
+      optWrap.innerHTML = options.map(o => `
+        <button type="button" data-ans="${o.id}"
+          class="px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left text-xs sm:text-sm font-extrabold text-slate-800 transition">
+          ${o.name} <span class="text-[11px] font-medium text-slate-400 block">${o.jpName}</span>
+        </button>
+      `).join('');
+
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.add('hidden');
+
+      optWrap.querySelectorAll('[data-ans]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.quizAnswered) return;
+          state.quizAnswered = true;
+          const picked = btn.getAttribute('data-ans');
+          const correct = picked === q.id;
+          if (correct) state.quizScore++;
+
+          optWrap.querySelectorAll('[data-ans]').forEach(b => {
+            const id = b.getAttribute('data-ans');
+            b.disabled = true;
+            if (id === q.id) {
+              b.className = 'px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-left text-xs sm:text-sm font-extrabold text-emerald-900';
+            } else if (id === picked) {
+              b.className = 'px-4 py-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-left text-xs sm:text-sm font-extrabold text-rose-900';
+            }
+          });
+
+          fb.className = `rounded-2xl p-4 text-xs sm:text-sm space-y-2 border ${
+            correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'
+          }`;
+          fb.innerHTML = `
+            <div class="font-black">${correct ? '⭕ 정답입니다!' : `❌ 아쉽습니다. 정답은 [${q.name}]입니다.`}</div>
+            <p class="text-slate-700">${q.tips}</p>
+            <button type="button" id="btnNextQuiz" class="mt-1 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+              ${state.quizIdx + 1 < state.quizList.length ? '다음 문제 →' : '최종 등급 확인하기'}
+            </button>
+          `;
+          fb.classList.remove('hidden');
+
+          document.getElementById('btnNextQuiz').addEventListener('click', () => {
+            state.quizIdx++;
+            if (state.quizIdx < state.quizList.length) renderQuizQuestion();
+            else showQuizResult();
+          });
+        });
+      });
+    }
+
+    function showQuizResult() {
+      document.getElementById('quizBody').classList.add('hidden');
+      const res = document.getElementById('quizResult');
+      res.classList.remove('hidden');
+
+      const s = state.quizScore;
+      let icon = '🐟', title = '참치 입문자', desc = '도감에서 마블링과 특징을 한 번 더 훑어보시면 참치집에서 훨씬 맛있게 즐기실 수 있습니다.';
+      if (s >= 7) {
+        icon = '👑'; title = '혼마구로 미식 마스터'; desc = '참다랑어와 황새치의 미세한 식감과 특수부위까지 완벽하게 꿰뚫고 계십니다.';
+      } else if (s >= 5) {
+        icon = '🍣'; title = '참치집 단골 고수'; desc = '주요 뱃살과 특수부위를 정확히 구분하시는 실력자입니다.';
+      }
+      document.getElementById('quizGradeIcon').textContent = icon;
+      document.getElementById('quizScoreText').textContent = `${s} / ${state.quizList.length}점`;
+      document.getElementById('quizGradeTitle').textContent = title;
+      document.getElementById('quizGradeDesc').textContent = desc;
+    }
+
+    // =========================================================
+    // 탭 전환 & 이벤트 바인딩
+    // =========================================================
+    function switchMainTab(tab) {
+      state.mainTab = tab;
+      ['guide', 'course', 'thaw', 'quiz'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-main-tab') === tab);
+      });
+      if (tab === 'course') renderCoursePlanner();
+      if (tab === 'thaw') calcThaw();
+      if (tab === 'quiz' && !state.quizList.length) initQuiz();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 메인 탭
+      document.querySelectorAll('[data-main-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-main-tab')));
+      });
+
+      // 해부도 어종 전환 & 핫스팟 클릭
+      document.getElementById('btnMapBluefin').addEventListener('click', () => {
+        switchMapSpecies('bluefin');
+        renderSpotDetail('otoro');
+      });
+      document.getElementById('btnMapSword').addEventListener('click', () => {
+        switchMapSpecies('swordfish');
+        renderSpotDetail('mekatoro');
+      });
+      document.querySelectorAll('.hotspot').forEach(el => {
+        el.addEventListener('click', () => renderSpotDetail(el.getAttribute('data-cut')));
+      });
+
+      // 도감 필터 & 검색
+      renderFilterButtons();
+      renderSpotDetail('otoro');
+      renderCutGrid();
+
+      document.getElementById('cutSearch').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderCutGrid();
+      });
+
+      // 시식 순서 프리셋
+      document.querySelectorAll('[data-preset-course]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-preset-course');
+          if (p === 'omakase') state.courseSelected = new Set(['akami', 'chutoro', 'hohoniku', 'haramo', 'otoro', 'kamatoro', 'noten']);
+          else if (p === 'standard') state.courseSelected = new Set(['meka_back', 'akami', 'meka_haramo', 'mekatoro', 'chutoro', 'kama', 'otoro']);
+          else if (p === 'home') state.courseSelected = new Set(['akami', 'mekatoro', 'chutoro', 'haramo', 'otoro']);
+          else state.courseSelected = new Set();
+          renderCoursePlanner();
+        });
+      });
+
+      // 해동 타이머
+      ['thawCutType', 'thawThick', 'thawWater'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+          calcThaw();
+        });
+      });
+      document.getElementById('btnTimerBrine').addEventListener('click', () => {
+        const { brineMin } = calcThaw();
+        startCountdown(brineMin, `1단계 염수 해동 (${brineMin}분)`);
+      });
+      document.getElementById('btnTimerAge').addEventListener('click', () => {
+        const { ageMin } = calcThaw();
+        startCountdown(ageMin, `2단계 냉장 숙성 (${ageMin}분)`);
+      });
+      document.getElementById('btnTimerStop').addEventListener('click', () => {
+        if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+        calcThaw();
+      });
+
+      // 퀴즈 재시작
+      document.getElementById('btnRestartQuiz').addEventListener('click', initQuiz);
+    });
+  </script>
+</body>
+</html>
