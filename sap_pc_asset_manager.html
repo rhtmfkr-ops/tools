@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="SAP FI-AA 자산코드(ANLN1-ANLN2, 자산클래스, 코스트센터, 플랜트, 내용연수)에 맞춰 PC·노트북·모니터 등 전산자산을 관리하고 부서별·유형별 최종 수량 리포트, SAP 장부 대조, 재물조사, 자산 라벨 인쇄, 엑셀(CSV) 내보내기를 지원하는 오프라인 웹 프로그램입니다." />
+  <title>SAP PC 자산 관리 · 최종 수량 리포트 | WorkSmart Lab</title>
+  <style>
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --primary: #1e40af;
+      --primary-hover: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --danger: #e11d48;
+      --danger-soft: #ffe4e6;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+
+      --st-use-bg: #dbeafe; --st-use-tx: #1d4ed8;
+      --st-stock-bg: #d1fae5; --st-stock-tx: #047857;
+      --st-repair-bg: #fef3c7; --st-repair-tx: #b45309;
+      --st-retire-bg: #ffedd5; --st-retire-tx: #c2410c;
+      --st-disposed-bg: #e2e8f0; --st-disposed-tx: #475569;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 30px rgba(15, 23, 42, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; }
+
+    /* 레이아웃 */
+    .app-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 헤더 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .brand-badge {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--text-main); line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 버튼 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-excel { background: #107c41; color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-excel:hover { background: #0c6233; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline { background: #fff; color: var(--text-sub); border: 1px solid var(--border-strong); }
+    .btn-outline:hover { background: var(--bg-hover); color: var(--text-main); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #be123c; }
+    .btn-ghost { padding: 5px 8px; border-radius: var(--radius-sm); color: var(--text-sub); }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text-main); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+
+    /* 드롭다운 */
+    .dropdown-wrap { position: relative; }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 225px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12px; font-weight: 600;
+      color: var(--text-main);
+      text-align: left; width: 100%;
+    }
+    .dropdown-item:hover { background: var(--bg-hover); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* 메인 컨테이너 */
+    .container {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 탭 네비게이션 */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-tab {
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab:hover { background: var(--bg-hover); color: var(--text-main); }
+    .nav-tab.active { background: #0f172a; color: #fff; box-shadow: var(--shadow-sm); }
+
+    /* KPI 카드 그리드 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text-sub); }
+    .kpi-value { font-size: 22px; font-weight: 900; color: var(--text-main); letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* 패널 카드 */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-subtle);
+    }
+    .card-title { font-size: 14px; font-weight: 800; color: var(--text-main); }
+    .card-body { padding: 16px; }
+
+    /* 입력 컨트롤 */
+    .input-ctrl, .select-ctrl {
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .input-ctrl:focus, .select-ctrl:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.14);
+    }
+    .filter-bar {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #fff;
+    }
+    .search-box { flex: 1; min-width: 210px; }
+
+    /* 테이블 */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-sub);
+      font-size: 11.5px;
+      position: sticky;
+      top: 0;
+    }
+    tbody tr { transition: background 0.12s; }
+    tbody tr:hover { background: var(--bg-subtle); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+
+    /* 배지 */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-use { background: var(--st-use-bg); color: var(--st-use-tx); }
+    .b-stock { background: var(--st-stock-bg); color: var(--st-stock-tx); }
+    .b-repair { background: var(--st-repair-bg); color: var(--st-repair-tx); }
+    .b-retire { background: var(--st-retire-bg); color: var(--st-retire-tx); }
+    .b-disposed { background: var(--st-disposed-bg); color: var(--st-disposed-tx); }
+    .b-old { background: #ffe4e6; color: #be123c; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-warn { background: #fef3c7; color: #92400e; }
+    .b-gray { background: #f1f5f9; color: #475569; }
+
+    /* 리포트 크로스탭 합계 행 */
+    .report-table th { background: #0f172a; color: #fff; }
+    .report-table tr.total-row td {
+      background: #eff6ff;
+      font-weight: 800;
+      color: var(--primary);
+      border-top: 2px solid #93c5fd;
+    }
+    .report-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* 진행바 */
+    .bar-track {
+      width: 100%; height: 8px;
+      background: #e2e8f0; border-radius: 99px; overflow: hidden;
+    }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.25s; }
+
+    /* 우측 슬라이드 드로어 */
+    .backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      z-index: 70;
+      display: none;
+    }
+    .backdrop.show { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 100%; max-width: 540px;
+      background: #fff;
+      box-shadow: var(--shadow-lg);
+      z-index: 80;
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-subtle);
+    }
+    .drawer-body {
+      flex: 1; overflow-y: auto; padding: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .drawer-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .field label {
+      display: block; font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea { width: 100%; }
+
+    .section-divider {
+      font-size: 11.5px; font-weight: 800; color: var(--primary);
+      padding-bottom: 4px; border-bottom: 1px solid var(--border); margin-top: 4px;
+    }
+    .log-item {
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    /* 모달 */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 90;
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 520px; overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 800; font-size: 14.5px;
+    }
+    .modal-body { padding: 18px; max-height: 72vh; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 18px; background: var(--bg-subtle); border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    /* 자산 라벨 미리보기 */
+    .asset-label-card {
+      width: 320px;
+      margin: 0 auto;
+      border: 2px solid #0f172a;
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #fff;
+      font-family: var(--font-sans);
+    }
+
+    /* 토스트 */
+    .toast-wrap {
+      position: fixed; top: 16px; right: 16px; z-index: 120;
+      display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none; max-width: 380px;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      color: #fff; font-size: 12.5px; font-weight: 700;
+      box-shadow: var(--shadow-md);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toast-undo {
+      background: rgba(255,255,255,0.22); color: #fff;
+      padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700;
+    }
+
+    /* 워크스마트 랩 하단 블로그 & 배너 */
+    .wsl-bottom {
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .wsl-blog-box {
+      background: #ecfdf5; border: 1px solid #a7f3d0;
+      border-radius: var(--radius-lg); padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .wsl-blog-box a.text-link { color: #047857; font-weight: 700; text-decoration: underline; }
+    .wsl-blog-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 16px; border-radius: var(--radius-md);
+      background: #059669; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+    .wsl-blog-btn:hover { background: #047857; }
+    .footer-note { text-align: center; font-size: 11.5px; color: var(--text-muted); padding-bottom: 12px; }
+
+    /* 숨김 유틸 */
+    .hidden { display: none !important; }
+
+    /* 반응형 */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .report-grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 12px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      .btn-label-pc { display: none; }
+      .wsl-blog-box { flex-direction: column; text-align: center; }
+      .wsl-blog-btn { width: 100%; }
+    }
+
+    /* 인쇄 전용 스타일 (최종 수량 리포트 A4 깔끔 출력) */
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      .topbar, .nav-tabs, .no-print, .wsl-bottom, .toast-wrap, .backdrop, .drawer, .modal-overlay {
+        display: none !important;
+      }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #94a3b8; break-inside: avoid; margin-bottom: 14px; }
+      .print-header { display: block !important; margin-bottom: 16px; border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+  <script id="embedded-asset-data" type="application/json">{}</script>
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <div class="app-wrap">
+    <!-- 상단 헤더 -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="./" class="brand" title="WorkSmart Lab 도구 모음으로 이동">
+          <div class="brand-badge">W</div>
+          <div>
+            <div class="brand-title">SAP PC 자산 관리 시스템</div>
+            <div class="brand-sub">FI-AA 자산코드 연동 · 최종 수량 리포트 · WorkSmart Lab</div>
+          </div>
+        </a>
+
+        <div class="top-actions">
+          <a href="./" class="btn btn-outline">🏠 <span class="btn-label-pc">도구 모음</span></a>
+          <button class="btn btn-primary" onclick="openAssetDrawer()">+ 자산 등록</button>
+          <button class="btn btn-dark" onclick="exportSelfContainedHtml()" title="현재 자산 원장을 포함한 단일 HTML 저장">💾 <span class="btn-label-pc">HTML 공유 저장</span></button>
+          <div class="dropdown-wrap">
+            <button class="btn btn-outline" onclick="toggleMenu(event)">📤 <span class="btn-label-pc">내보내기 · 백업</span> ▾</button>
+            <div id="export-menu" class="dropdown-menu">
+              <button class="dropdown-item" onclick="closeMenu(); exportAssetsCsv()">📊 전체 자산 원장 엑셀(CSV)</button>
+              <button class="dropdown-item" onclick="closeMenu(); exportReportCsv()">📑 최종 수량 리포트 엑셀(CSV)</button>
+              <button class="dropdown-item" onclick="closeMenu(); copyReportSummary()">📋 품의·보고용 수량 요약 복사</button>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item" onclick="closeMenu(); exportJsonBackup()">🗂️ JSON 백업 다운로드</button>
+              <label class="dropdown-item" style="cursor:pointer;">
+                📥 JSON 불러오기 (병합/복원)
+                <input type="file" accept=".json" style="display:none;" onchange="closeMenu(); handleJsonImport(event)" />
+              </label>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item" onclick="closeMenu(); confirmResetSample()">🔄 샘플 데이터 초기화</button>
+              <button class="dropdown-item" style="color:var(--danger);" onclick="closeMenu(); confirmClearAll()">🗑️ 전체 비우기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 인쇄용 리포트 헤더 -->
+      <div class="print-header">
+        <h1 style="font-size:18pt; font-weight:800;">SAP 기준 PC·전산자산 최종 수량 리포트</h1>
+        <div id="print-meta" style="font-size:10pt; color:#475569; margin-top:4px;"></div>
+      </div>
+
+      <!-- 상단 KPI 요약 -->
+      <section id="kpi-section" class="kpi-grid"></section>
+
+      <!-- 메인 기능 탭 -->
+      <nav class="nav-tabs" role="tablist">
+        <button id="tab-list" class="nav-tab active" onclick="switchTab('list')">💻 자산 원장 (SAP 코드)</button>
+        <button id="tab-report" class="nav-tab" onclick="switchTab('report')">📊 최종 수량 리포트</button>
+        <button id="tab-audit" class="nav-tab" onclick="switchTab('audit')">✅ 재물조사 (실사)</button>
+        <button id="tab-reconcile" class="nav-tab" onclick="switchTab('reconcile')">⚖️ SAP 장부 대조 · 일괄등록</button>
+        <button id="tab-master" class="nav-tab" onclick="switchTab('master')">⚙️ 기준정보 (코스트센터·클래스)</button>
+      </nav>
+
+      <!-- ========================================================= -->
+      <!-- [탭 1] SAP PC 자산 원장 -->
+      <!-- ========================================================= -->
+      <section id="panel-list" class="card">
+        <div class="filter-bar">
+          <input id="f-search" type="search" class="input-ctrl search-box" placeholder="SAP 자산번호(10000123), 사용자, 모델명, 시리얼번호 검색..." oninput="renderAssetTable()" />
+          <select id="f-type" class="select-ctrl" onchange="renderAssetTable()">
+            <option value="all">전체 장비유형</option>
+            <option value="노트북">노트북</option>
+            <option value="데스크탑">데스크탑</option>
+            <option value="모니터">모니터</option>
+            <option value="태블릿">태블릿</option>
+            <option value="워크스테이션">워크스테이션</option>
+            <option value="주변기기">주변기기</option>
+          </select>
+          <select id="f-cc" class="select-ctrl" onchange="renderAssetTable()">
+            <option value="all">전체 코스트센터</option>
+          </select>
+          <select id="f-loc" class="select-ctrl" onchange="renderAssetTable()">
+            <option value="all">전체 사업장</option>
+          </select>
+          <select id="f-status" class="select-ctrl" onchange="renderAssetTable()">
+            <option value="all">전체 상태</option>
+            <option value="사용중">사용중</option>
+            <option value="가용재고">가용재고</option>
+            <option value="수리중">수리중</option>
+            <option value="폐기예정">폐기예정</option>
+            <option value="폐기완료">폐기완료</option>
+          </select>
+          <select id="f-aging" class="select-ctrl" onchange="renderAssetTable()">
+            <option value="all">전체 경과연수</option>
+            <option value="overdue">노후 교체대상 (내용연수 경과)</option>
+            <option value="normal">정상 내용연수 이내</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetFilters()">초기화</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SAP 자산코드<br><span style="font-weight:500; color:var(--text-muted);">(ANLN1-ANLN2)</span></th>
+                <th>자산클래스</th>
+                <th>유형</th>
+                <th>제조사 / 모델명 / 스펙</th>
+                <th>코스트센터 (부서)</th>
+                <th>사업장/위치</th>
+                <th>사용자</th>
+                <th>상태</th>
+                <th>취득일 (경과)</th>
+                <th class="num">취득가액</th>
+                <th class="center">실사</th>
+                <th class="center">작업</th>
+              </tr>
+            </thead>
+            <tbody id="asset-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- [탭 2] 최종 수량 리포트 -->
+      <!-- ========================================================= -->
+      <section id="panel-report" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <!-- 리포트 옵션 및 액션 바 -->
+        <div class="card no-print">
+          <div class="card-head">
+            <div>
+              <div class="card-title">📊 최종 수량 집계 리포트</div>
+              <div style="font-size:11.5px; color:var(--text-sub); margin-top:2px;">폐기완료 자산 포함 여부를 선택해 부서(코스트센터)별·유형별·상태별 최종 보유 수량을 집계합니다.</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; cursor:pointer;">
+                <input id="rep-include-disposed" type="checkbox" onchange="renderReport()" />
+                폐기완료 자산 포함
+              </label>
+              <button class="btn btn-outline btn-sm" onclick="copyReportSummary()">📋 요약 텍스트 복사</button>
+              <button class="btn btn-excel btn-sm" onclick="exportReportCsv()">📊 리포트 CSV 다운로드</button>
+              <button class="btn btn-dark btn-sm" onclick="printReport()">🖨️ A4 리포트 인쇄/PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-1. 코스트센터(부서) × 장비유형 최종 수량 크로스탭 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">1. 코스트센터(부서) × 장비유형별 최종 수량 집계표</div>
+            <span id="rep-scope-badge" class="badge b-use">운용 자산 기준 (폐기 제외)</span>
+          </div>
+          <div class="table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>코스트센터 코드 / 부서명</th>
+                  <th class="num">노트북</th>
+                  <th class="num">데스크탑</th>
+                  <th class="num">모니터</th>
+                  <th class="num">태블릿</th>
+                  <th class="num">워크스테이션</th>
+                  <th class="num">주변기기</th>
+                  <th class="num">소계 (대)</th>
+                  <th class="num">노후 교체대상</th>
+                  <th class="num">취득가액 합계</th>
+                </tr>
+              </thead>
+              <tbody id="rep-crosstab-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2-2. 사업장별 / 상태별 / 자산클래스별 요약 2열 -->
+        <div class="report-grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">2. 사업장(플랜트) × 상태별 수량 현황</div>
+            </div>
+            <div class="table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>사업장 / 위치</th>
+                    <th class="num">사용중</th>
+                    <th class="num">가용재고</th>
+                    <th class="num">수리중</th>
+                    <th class="num">폐기예정</th>
+                    <th class="num">합계</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-loc-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">3. SAP 자산클래스별 수량 및 장부가 요약</div>
+            </div>
+            <div class="table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>SAP 자산클래스</th>
+                    <th class="num">수량(대)</th>
+                    <th class="num">취득가액 합계</th>
+                    <th class="num">추정 잔존가액</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-class-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-3. 노후 장비 교체 대상 리스트 (예산 산출용) -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">4. 내용연수 경과 노후 장비 교체 대상 목록</div>
+            <span id="rep-aging-summary" class="badge b-old">0대</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SAP 자산코드</th>
+                  <th>유형</th>
+                  <th>모델명</th>
+                  <th>코스트센터</th>
+                  <th>사용자</th>
+                  <th>취득일</th>
+                  <th class="num">사용연수 / 내용연수</th>
+                  <th class="num">취득가액</th>
+                </tr>
+              </thead>
+              <tbody id="rep-aging-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- [탭 3] 재물조사 (실사) 모드 -->
+      <!-- ========================================================= -->
+      <section id="panel-audit" class="hidden card">
+        <div class="card-head">
+          <div style="flex:1; min-width:240px;">
+            <div class="card-title">✅ 정기 재물조사 (실사) 모드</div>
+            <div style="font-size:11.5px; color:var(--text-sub); margin-top:2px;">바코드 스캐너 또는 자산번호 직접 입력 후 Enter를 누르면 즉시 [정상확인] 처리됩니다.</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="audit-rate-label" style="font-size:12.5px; font-weight:800; color:var(--primary);">실사율 0%</span>
+            <button class="btn btn-outline btn-sm" onclick="confirmResetAudit()">전체 미실사로 초기화</button>
+          </div>
+        </div>
+        <div class="card-body" style="border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:10px;">
+          <div class="bar-track"><div id="audit-bar" class="bar-fill" style="width:0%"></div></div>
+          <form onsubmit="handleQuickAuditScan(event)" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="audit-scan-input" type="text" class="input-ctrl" style="flex:1; min-width:220px;" placeholder="SAP 자산번호(예: 10000101) 또는 시리얼번호 입력 후 Enter..." />
+            <select id="audit-filter" class="select-ctrl" onchange="renderAuditTable()">
+              <option value="all">전체 보기</option>
+              <option value="미실사">미실사만 보기</option>
+              <option value="정상확인">정상확인</option>
+              <option value="불일치">불일치 / 확인필요</option>
+            </select>
+            <button type="submit" class="btn btn-primary">즉시 정상확인</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SAP 자산코드</th>
+                <th>유형 / 모델명</th>
+                <th>시리얼번호</th>
+                <th>코스트센터 / 사용자</th>
+                <th>위치</th>
+                <th>실사 상태</th>
+                <th>최근 실사일</th>
+                <th class="center">원클릭 실사 처리</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- [탭 4] SAP 장부 대조 및 엑셀 일괄 등록 -->
+      <!-- ========================================================= -->
+      <section id="panel-reconcile" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="report-grid-2">
+          <!-- 좌측: SAP 장부 vs PC 실물 대조 -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">⚖️ SAP FI-AA 장부 자동 대조기</div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:10px;">
+              <p style="font-size:12px; color:var(--text-sub); line-height:1.5;">
+                SAP(<code>AR01</code> / <code>S_ALR_87011963</code>)에서 복사한 목록을 아래에 붙여넣으면 현재 PC 원장과 <strong>자산번호·코스트센터 일치 여부</strong>를 즉시 대조합니다.<br/>
+                형식: <code>자산번호[탭/쉼표]하위번호[탭/쉼표]코스트센터코드[탭/쉼표]자산내역</code> (자산번호만 한 줄씩 넣어도 대조 가능)
+              </p>
+              <textarea id="reconcile-input" rows="7" class="input-ctrl mono" placeholder="예시:
+10000101	0	C1100	ThinkPad X1 Carbon
+10000102	0	C2100	LG Gram 16
+10000999	0	C3100	SAP에만 있는 미확인 PC"></textarea>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary" onclick="runSapReconcile()">🔍 장부 대조 실행</button>
+                <button class="btn btn-outline" onclick="fillSampleReconcile()">예시 데이터 채우기</button>
+              </div>
+              <div id="reconcile-result"></div>
+            </div>
+          </div>
+
+          <!-- 우측: 엑셀/TSV 대량 붙여넣기 일괄 등록 -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📥 엑셀 복사·붙여넣기 일괄 등록</div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:10px;">
+              <p style="font-size:12px; color:var(--text-sub); line-height:1.5;">
+                엑셀에서 행을 복사해 붙여넣으면 여러 대의 PC 자산을 한 번에 등록합니다. (동일 <code>자산번호-하위번호</code>는 자동 갱신)<br/>
+                컬럼 순서(탭 또는 쉼표 구분):<br/>
+                <code>자산번호, 하위번호, 자산클래스, 유형, 제조사, 모델명, 시리얼, 코스트센터코드, 사업장, 사용자, 상태, 취득일(YYYY-MM-DD), 취득가액</code>
+              </p>
+              <textarea id="bulk-input" rows="7" class="input-ctrl mono" placeholder="10000201,0,3100,노트북,Lenovo,ThinkPad T14 Gen5,PF4X8821,C1100,본사(서울),홍길동,사용중,2026-03-15,1850000"></textarea>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-excel" onclick="runBulkImport()">+ 일괄 등록/업데이트</button>
+                <button class="btn btn-outline" onclick="downloadBulkTemplate()">양식 CSV 받기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- [탭 5] 기준정보 (코스트센터 · 자산클래스 · 사업장) -->
+      <!-- ========================================================= -->
+      <section id="panel-master" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="report-grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🏢 SAP 코스트센터 (KOSTL) 관리</div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:10px;">
+              <form onsubmit="addCostCenter(event)" style="display:flex; gap:6px;">
+                <input id="new-cc-code" type="text" class="input-ctrl mono" style="width:110px;" placeholder="코드(C5100)" required />
+                <input id="new-cc-name" type="text" class="input-ctrl" style="flex:1;" placeholder="부서명 (예: 품질보증팀)" required />
+                <button type="submit" class="btn btn-primary btn-sm">추가</button>
+              </form>
+              <div id="master-cc-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🏷️ SAP 자산클래스 (ANLKL) &amp; 기본 내용연수</div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:10px;">
+              <form onsubmit="addAssetClass(event)" style="display:flex; gap:6px; flex-wrap:wrap;">
+                <input id="new-ac-code" type="text" class="input-ctrl mono" style="width:90px;" placeholder="코드(3400)" required />
+                <input id="new-ac-name" type="text" class="input-ctrl" style="flex:1; min-width:130px;" placeholder="클래스명" required />
+                <input id="new-ac-life" type="number" min="1" max="20" value="4" class="input-ctrl" style="width:70px;" title="내용연수(년)" required />
+                <button type="submit" class="btn btn-primary btn-sm">추가</button>
+              </form>
+              <div id="master-ac-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 하단 워크스마트 랩 블로그 안내 박스 & 공통 쿠팡 배너 -->
+      <section class="wsl-bottom">
+        <div class="wsl-blog-box">
+          <p style="font-size:13px; color:#334155; font-weight:500;">
+            각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="text-link">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+          </p>
+          <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="wsl-blog-btn">
+            <span>🏠</span>
+            <span>워크스마트 랩 블로그 가기</span>
+          </a>
+        </div>
+
+        <div id="wsl-banner-wrap">
+          <script src="https://ads-partners.coupang.com/g.js"></script>
+          <script src="./coupang_banner.js" data-category="default"></script>
+        </div>
+
+        <p class="footer-note">
+          모든 SAP 자산 데이터는 외부 서버로 전송되지 않으며 본인 브라우저 로컬에서만 안전하게 처리됩니다.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- 우측 자산 등록/수정 슬라이드 드로어 -->
+  <div id="drawer-backdrop" class="backdrop" onclick="closeAssetDrawer()"></div>
+  <aside id="asset-drawer" class="drawer">
+    <div class="drawer-head">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <strong id="drawer-title" style="font-size:15px;">자산 등록</strong>
+        <span id="drawer-code-badge" class="badge b-use mono hidden"></span>
+      </div>
+      <div style="display:flex; gap:4px;">
+        <button id="btn-drawer-label" class="btn btn-outline btn-sm hidden" onclick="openLabelModal(editingId)">🏷️ 라벨</button>
+        <button id="btn-drawer-dup" class="btn btn-outline btn-sm hidden" onclick="duplicateAsset(editingId)">⧉ 복제</button>
+        <button class="btn-ghost" onclick="closeAssetDrawer()">✕</button>
+      </div>
+    </div>
+
+    <form id="asset-form" class="drawer-body" onsubmit="saveAssetForm(event)">
+      <div class="section-divider">1. SAP 고정자산 마스터 정보 (FI-AA)</div>
+      <div class="form-grid-3">
+        <div class="field">
+          <label>SAP 자산번호 (ANLN1) *</label>
+          <input id="in-anln1" type="text" class="input-ctrl mono" placeholder="예: 10000125" required />
+        </div>
+        <div class="field">
+          <label>하위번호 (ANLN2)</label>
+          <input id="in-anln2" type="text" class="input-ctrl mono" value="0" placeholder="0" />
+        </div>
+        <div class="field">
+          <label>자산클래스 (ANLKL)</label>
+          <select id="in-anlkl" class="select-ctrl"></select>
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label>코스트센터 (KOSTL)</label>
+          <select id="in-kostl" class="select-ctrl"></select>
+        </div>
+        <div class="field">
+          <label>사업장 / 위치 (WERKS)</label>
+          <input id="in-location" type="text" class="input-ctrl" list="loc-datalist" placeholder="본사(서울)" />
+          <datalist id="loc-datalist"></datalist>
+        </div>
+        <div class="field">
+          <label>내용연수 (년)</label>
+          <input id="in-life" type="number" min="1" max="20" value="4" class="input-ctrl" />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>취득일 (AKTIV)</label>
+          <input id="in-acqDate" type="date" class="input-ctrl" />
+        </div>
+        <div class="field">
+          <label>취득가액 (원)</label>
+          <input id="in-acqCost" type="number" min="0" step="10000" class="input-ctrl num" placeholder="1800000" />
+        </div>
+      </div>
+
+      <div class="section-divider">2. PC 하드웨어 및 사용자 정보</div>
+      <div class="form-grid-3">
+        <div class="field">
+          <label>장비유형</label>
+          <select id="in-type" class="select-ctrl">
+            <option value="노트북">노트북</option>
+            <option value="데스크탑">데스크탑</option>
+            <option value="모니터">모니터</option>
+            <option value="태블릿">태블릿</option>
+            <option value="워크스테이션">워크스테이션</option>
+            <option value="주변기기">주변기기</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>제조사</label>
+          <input id="in-vendor" type="text" class="input-ctrl" placeholder="Lenovo / LG / Dell" />
+        </div>
+        <div class="field">
+          <label>모델명 *</label>
+          <input id="in-model" type="text" class="input-ctrl" placeholder="ThinkPad X1 Carbon" required />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>시리얼번호 (S/N)</label>
+          <input id="in-serial" type="text" class="input-ctrl mono" placeholder="PF4X1234" />
+        </div>
+        <div class="field">
+          <label>주요 스펙 (CPU / RAM / SSD / OS)</label>
+          <input id="in-spec" type="text" class="input-ctrl" placeholder="i7 / 16GB / 512GB / Win11 Pro" />
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label>사용자 (사번/성명)</label>
+          <input id="in-user" type="text" class="input-ctrl" placeholder="홍길동 (미지정 시 공용/재고)" />
+        </div>
+        <div class="field">
+          <label>운용 상태</label>
+          <select id="in-status" class="select-ctrl">
+            <option value="사용중">사용중</option>
+            <option value="가용재고">가용재고</option>
+            <option value="수리중">수리중</option>
+            <option value="폐기예정">폐기예정</option>
+            <option value="폐기완료">폐기완료</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>실사 상태</label>
+          <select id="in-auditStatus" class="select-ctrl">
+            <option value="미실사">미실사</option>
+            <option value="정상확인">정상확인</option>
+            <option value="불일치">불일치</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>비고 / 특이사항 (보증만료일, 수리내역 등)</label>
+        <textarea id="in-note" rows="2" class="input-ctrl" placeholder="예: 2027-06 보증만료, 배터리 1회 교체"></textarea>
+      </div>
+
+      <!-- 변경 이력 타임라인 -->
+      <div id="drawer-history-wrap" class="hidden">
+        <div class="section-divider">3. 자산 변동 이력 (자동 기록)</div>
+        <div id="drawer-history-list" style="margin-top:8px;"></div>
+      </div>
+    </form>
+
+    <div class="drawer-foot">
+      <button id="btn-drawer-del" type="button" class="btn btn-danger btn-sm hidden" onclick="confirmDeleteAsset(editingId)">삭제</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button type="button" class="btn btn-outline" onclick="closeAssetDrawer()">취소</button>
+        <button type="submit" form="asset-form" class="btn btn-primary">저장하기</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 공통 모달 (라벨 인쇄 / 확인창 등) -->
+  <div id="modal-overlay" class="modal-overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modal-title">알림</span>
+        <button class="btn-ghost" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+     * 1. 상수 및 전역 상태
+     * ========================================================= */
+    const STORAGE_KEY = 'worksmart_sap_pc_assets_v1';
+    const TYPES = ['노트북', '데스크탑', '모니터', '태블릿', '워크스테이션', '주변기기'];
+    const STATUSES = ['사용중', '가용재고', '수리중', '폐기예정', '폐기완료'];
+
+    let state = null;
+    let activeTab = 'list';
+    let editingId = null;
+    let undoSnapshot = null;
+
+    function uid(p = 'a') {
+      return `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+    function esc(s) {
+      if (s === null || s === undefined) return '';
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function nowStamp() {
+      const d = new Date();
+      return `${todayStr()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+    function fmtWon(n) {
+      const v = Number(n) || 0;
+      return v.toLocaleString('ko-KR') + '원';
+    }
+    function fullSapCode(a) {
+      return `${a.anln1}-${a.anln2 ?? '0'}`;
+    }
+
+    // 경과연수 및 정액법 추정 잔존가액 계산
+    function getAssetAgeInfo(a) {
+      const life = Math.max(1, Number(a.life) || 4);
+      const cost = Number(a.acqCost) || 0;
+      if (!a.acqDate) return { years: 0, isOverdue: false, bookVal: cost };
+      const acq = new Date(a.acqDate + 'T00:00:00');
+      const now = new Date();
+      const years = Math.max(0, (now - acq) / (1000 * 60 * 60 * 24 * 365.25));
+      const isOverdue = years >= life && a.status !== '폐기완료';
+      const depRatio = Math.min(1, years / life);
+      // SAP 한국 비망가액 1,000원 기준 반영
+      const bookVal = cost <= 0 ? 0 : (depRatio >= 1 ? Math.min(1000, cost) : Math.round(cost * (1 - depRatio)));
+      return { years: Number(years.toFixed(1)), isOverdue, bookVal };
+    }
+
+    function statusBadge(st) {
+      const map = { '사용중':'b-use', '가용재고':'b-stock', '수리중':'b-repair', '폐기예정':'b-retire', '폐기완료':'b-disposed' };
+      return `<span class="badge ${map[st] || 'b-gray'}">${esc(st)}</span>`;
+    }
+    function auditBadge(st) {
+      const map = { '정상확인':'b-ok', '불일치':'b-old', '미실사':'b-gray' };
+      return `<span class="badge ${map[st] || 'b-gray'}">${esc(st || '미실사')}</span>`;
+    }
+
+    function pushUndo() { undoSnapshot = JSON.stringify(state); }
+    function doUndo() {
+      if (!undoSnapshot) return;
+      state = JSON.parse(undoSnapshot);
+      undoSnapshot = null;
+      saveLocal();
+      renderAll();
+      toast('이전 상태로 되돌렸습니다.', 'info');
+    }
+
+    function toast(msg, type = 'info', allowUndo = false) {
+      const bg = { info:'#0f172a', success:'#059669', warning:'#d97706', error:'#e11d48' }[type] || '#0f172a';
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.style.background = bg;
+      el.innerHTML = `<span>${esc(msg)}</span>`;
+      if (allowUndo && undoSnapshot) {
+        const b = document.createElement('button');
+        b.className = 'toast-undo';
+        b.textContent = '실행 취소';
+        b.onclick = () => { el.remove(); doUndo(); };
+        el.appendChild(b);
+      }
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, allowUndo ? 5000 : 3000);
+    }
+
+    /* =========================================================
+     * 2. 샘플 데이터 (SAP FI-AA 실무 기준)
+     * ========================================================= */
+    function createSampleState() {
+      const now = nowStamp();
+      return {
+        lastModified: new Date().toISOString(),
+        costCenters: [
+          { code: 'C1100', name: '정보기술팀' },
+          { code: 'C2100', name: '영업1팀' },
+          { code: 'C2200', name: '마케팅팀' },
+          { code: 'C3100', name: '생산관리팀' },
+          { code: 'C4100', name: '경영지원팀' }
+        ],
+        assetClasses: [
+          { code: '3100', name: '전산장비(PC/노트북)', life: 4 },
+          { code: '3200', name: '모니터/주변기기', life: 5 },
+          { code: '3300', name: '태블릿/모바일', life: 4 },
+          { code: '3400', name: '고성능 워크스테이션', life: 5 }
+        ],
+        assets: [
+          {
+            id: 'as_1', anln1: '10000101', anln2: '0', anlkl: '3100', type: '노트북',
+            vendor: 'Lenovo', model: 'ThinkPad X1 Carbon Gen12', serial: 'PF4X9011',
+            spec: 'Ultra7 / 32GB / 1TB / Win11 Pro', kostl: 'C1100', location: '본사(서울)',
+            user: '홍길동', status: '사용중', acqDate: '2025-03-10', acqCost: 2450000, life: 4,
+            auditStatus: '정상확인', auditDate: '2026-12-20', note: 'ERP 프로젝트 메인 개발용',
+            logs: [{ date: '2025-03-10 09:30', text: '신규 취득 및 지급 (홍길동 / C1100)' }]
+          },
+          {
+            id: 'as_2', anln1: '10000101', anln2: '1', anlkl: '3200', type: '모니터',
+            vendor: 'Dell', model: 'UltraSharp U2723QE 27"', serial: 'CN0K9281',
+            spec: '27인치 4K USB-C 허브', kostl: 'C1100', location: '본사(서울)',
+            user: '홍길동', status: '사용중', acqDate: '2025-03-10', acqCost: 720000, life: 5,
+            auditStatus: '정상확인', auditDate: '2026-12-20', note: '본체(10000101-0) 하위번호 자산',
+            logs: [{ date: '2025-03-10 09:35', text: '하위번호(1) 등록 및 지급' }]
+          },
+          {
+            id: 'as_3', anln1: '10000102', anln2: '0', anlkl: '3100', type: '노트북',
+            vendor: 'LG', model: 'Gram 16 16Z90S', serial: '405KXYZ102',
+            spec: 'Ultra5 / 16GB / 512GB / Win11', kostl: 'C2100', location: '본사(서울)',
+            user: '김민수', status: '사용중', acqDate: '2024-06-15', acqCost: 1780000, life: 4,
+            auditStatus: '정상확인', auditDate: '2026-12-22', note: '외근 영업용',
+            logs: [{ date: '2024-06-15 14:00', text: '신규 취득 및 지급 (김민수)' }]
+          },
+          {
+            id: 'as_4', anln1: '10000045', anln2: '0', anlkl: '3100', type: '데스크탑',
+            vendor: 'Samsung', model: 'DM500TDA-A78A', serial: '0A9X98Q201',
+            spec: 'i7-10700 / 16GB / 512GB / Win10', kostl: 'C3100', location: '제1사업장(공장)',
+            user: '박서준', status: '사용중', acqDate: '2021-11-20', acqCost: 1350000, life: 4,
+            auditStatus: '미실사', auditDate: '', note: '내용연수 경과 - 2027 상반기 교체 검토',
+            logs: [{ date: '2021-11-20 10:00', text: '공장 생산관리팀 배치' }]
+          },
+          {
+            id: 'as_5', anln1: '10000052', anln2: '0', anlkl: '3100', type: '노트북',
+            vendor: 'HP', model: 'EliteBook 840 G8', serial: '5CG12908AA',
+            spec: 'i5-1135G7 / 16GB / 256GB', kostl: 'C4100', location: '본사(서울)',
+            user: '이지은', status: '수리중', acqDate: '2022-02-14', acqCost: 1520000, life: 4,
+            auditStatus: '불일치', auditDate: '2026-12-28', note: '배터리 스웰링으로 AS센터 입고',
+            logs: [{ date: '2026-12-28 11:20', text: '상태 변경: 사용중 → 수리중' }]
+          },
+          {
+            id: 'as_6', anln1: '10000118', anln2: '0', anlkl: '3100', type: '노트북',
+            vendor: 'Lenovo', model: 'ThinkPad T14 Gen5', serial: 'PF4X9880',
+            spec: 'Ultra5 / 16GB / 512GB / Win11 Pro', kostl: 'C1100', location: '본사(서울)',
+            user: '', status: '가용재고', acqDate: '2026-08-01', acqCost: 1690000, life: 4,
+            auditStatus: '정상확인', auditDate: '2026-12-29', note: '신규 입사자 지급용 예비 재고',
+            logs: [{ date: '2026-08-01 15:00', text: '전산실 예비 재고 입고' }]
+          },
+          {
+            id: 'as_7', anln1: '10000120', anln2: '0', anlkl: '3300', type: '태블릿',
+            vendor: 'Samsung', model: 'Galaxy Tab S9+', serial: 'R52W801122',
+            spec: '256GB Wi-Fi', kostl: 'C2200', location: '본사(서울)',
+            user: '최유진', status: '사용중', acqDate: '2025-05-12', acqCost: 1180000, life: 4,
+            auditStatus: '정상확인', auditDate: '2026-12-22', note: '거래처 브리핑용',
+            logs: [{ date: '2025-05-12 10:15', text: '마케팅팀 지급' }]
+          },
+          {
+            id: 'as_8', anln1: '10000019', anln2: '0', anlkl: '3100', type: '데스크탑',
+            vendor: 'Dell', model: 'OptiPlex 7070', serial: '8H2K912',
+            spec: 'i5-9500 / 8GB / 256GB', kostl: 'C3100', location: '제1사업장(공장)',
+            user: '', status: '폐기예정', acqDate: '2020-04-05', acqCost: 1100000, life: 4,
+            auditStatus: '정상확인', auditDate: '2026-12-18', note: 'HDD 파쇄 대기 / SAP 폐기전표(ABAVN) 예정',
+            logs: [{ date: '2026-12-18 16:40', text: '노후화로 폐기예정 전환' }]
+          },
+          {
+            id: 'as_9', anln1: '10000121', anln2: '0', anlkl: '3400', type: '워크스테이션',
+            vendor: 'Dell', model: 'Precision 3680 Tower', serial: '9J3L1104',
+            spec: 'i9 / 64GB / 2TB / RTX4000', kostl: 'C2200', location: '본사(서울)',
+            user: '디자인 공용', status: '사용중', acqDate: '2026-01-20', acqCost: 3850000, life: 5,
+            auditStatus: '미실사', auditDate: '', note: '패키지 디자인 렌더링용',
+            logs: [{ date: '2026-01-20 13:00', text: '마케팅팀 신규 도입' }]
+          }
+        ]
+      };
+    }
+
+    /* =========================================================
+     * 3. 로드 & 로컬 저장
+     * ========================================================= */
+    function loadState() {
+      try {
+        const emb = document.getElementById('embedded-asset-data')?.textContent?.trim();
+        if (emb && emb !== '{}') {
+          const parsed = JSON.parse(emb);
+          if (parsed && Array.isArray(parsed.assets)) {
+            state = parsed;
+            saveLocal(false);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.assets)) {
+            state = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+
+      state = createSampleState();
+      saveLocal(false);
+    }
+
+    function saveLocal(updateTime = true) {
+      if (updateTime) state.lastModified = new Date().toISOString();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {
+        toast('로컬 저장 공간이 부족합니다. JSON 백업을 권장합니다.', 'warning');
+      }
+    }
+
+    /* =========================================================
+     * 4. 탭 전환 및 전체 렌더링
+     * ========================================================= */
+    function switchTab(tab) {
+      activeTab = tab;
+      ['list', 'report', 'audit', 'reconcile', 'master'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'list') renderAssetTable();
+      if (tab === 'report') renderReport();
+      if (tab === 'audit') renderAuditTable();
+      if (tab === 'master') renderMasterPanel();
+    }
+
+    function renderAll() {
+      renderKpi();
+      populateFilterSelects();
+      renderAssetTable();
+      renderReport();
+      renderAuditTable();
+      renderMasterPanel();
+    }
+
+    function ccLabel(code) {
+      const f = state.costCenters.find(c => c.code === code);
+      return f ? `${f.code} ${f.name}` : (code || '미지정');
+    }
+    function acLabel(code) {
+      const f = state.assetClasses.find(c => c.code === code);
+      return f ? `${f.code} ${f.name}` : (code || '-');
+    }
+
+    function renderKpi() {
+      const activeAssets = state.assets.filter(a => a.status !== '폐기완료');
+      const inUse = activeAssets.filter(a => a.status === '사용중').length;
+      const inStock = activeAssets.filter(a => a.status === '가용재고').length;
+      const aging = activeAssets.filter(a => getAssetAgeInfo(a).isOverdue).length;
+      const totalCost = activeAssets.reduce((s, a) => s + (Number(a.acqCost) || 0), 0);
+      const audited = activeAssets.filter(a => a.auditStatus === '정상확인').length;
+      const auditPct = activeAssets.length ? Math.round((audited / activeAssets.length) * 100) : 0;
+
+      document.getElementById('kpi-section').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">총 운용 PC·전산자산</div>
+          <div class="kpi-value">${activeAssets.length}<span style="font-size:13px; font-weight:600; color:var(--text-muted);"> 대</span></div>
+          <div class="kpi-sub">폐기완료 ${state.assets.length - activeAssets.length}대 제외</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">사용중 / 가용재고</div>
+          <div class="kpi-value" style="color:var(--primary);">${inUse} <span style="font-size:15px; color:var(--text-muted);">/</span> <span style="color:var(--success);">${inStock}</span></div>
+          <div class="kpi-sub">수리·폐기예정 ${activeAssets.length - inUse - inStock}대</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">노후 교체 대상 (내용연수 경과)</div>
+          <div class="kpi-value" style="color:${aging > 0 ? 'var(--danger)' : 'var(--success)'};">${aging}<span style="font-size:13px; font-weight:600;"> 대</span></div>
+          <div class="kpi-sub">SAP 내용연수 기준 자동 판정</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">운용 자산 취득가액 합계</div>
+          <div class="kpi-value" style="font-size:18px; padding-top:3px;">${fmtWon(totalCost)}</div>
+          <div class="kpi-sub">코스트센터 ${state.costCenters.length}개 부서</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">재물조사 (실사) 완료율</div>
+          <div class="kpi-value" style="color:var(--accent);">${auditPct}%</div>
+          <div class="kpi-sub">${audited} / ${activeAssets.length}대 정상확인</div>
+        </div>
+      `;
+    }
+
+    function populateFilterSelects() {
+      const fcc = document.getElementById('f-cc');
+      const curCc = fcc.value;
+      fcc.innerHTML = '<option value="all">전체 코스트센터</option>' +
+        state.costCenters.map(c => `<option value="${esc(c.code)}">${esc(c.code)} ${esc(c.name)}</option>`).join('');
+      if (state.costCenters.some(c => c.code === curCc)) fcc.value = curCc;
+
+      const floc = document.getElementById('f-loc');
+      const curLoc = floc.value;
+      const locs = Array.from(new Set(state.assets.map(a => a.location).filter(Boolean))).sort();
+      floc.innerHTML = '<option value="all">전체 사업장</option>' +
+        locs.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+      if (locs.includes(curLoc)) floc.value = curLoc;
+
+      document.getElementById('loc-datalist').innerHTML = locs.map(l => `<option value="${esc(l)}">`).join('');
+    }
+
+    function resetFilters() {
+      document.getElementById('f-search').value = '';
+      document.getElementById('f-type').value = 'all';
+      document.getElementById('f-cc').value = 'all';
+      document.getElementById('f-loc').value = 'all';
+      document.getElementById('f-status').value = 'all';
+      document.getElementById('f-aging').value = 'all';
+      renderAssetTable();
+    }
+
+    function getFilteredAssets() {
+      const q = (document.getElementById('f-search').value || '').trim().toLowerCase();
+      const ty = document.getElementById('f-type').value;
+      const cc = document.getElementById('f-cc').value;
+      const loc = document.getElementById('f-loc').value;
+      const st = document.getElementById('f-status').value;
+      const ag = document.getElementById('f-aging').value;
+
+      return state.assets.filter(a => {
+        if (ty !== 'all' && a.type !== ty) return false;
+        if (cc !== 'all' && a.kostl !== cc) return false;
+        if (loc !== 'all' && a.location !== loc) return false;
+        if (st !== 'all' && a.status !== st) return false;
+        const age = getAssetAgeInfo(a);
+        if (ag === 'overdue' && !age.isOverdue) return false;
+        if (ag === 'normal' && age.isOverdue) return false;
+        if (q) {
+          const hay = `${fullSapCode(a)} ${a.anlkl} ${a.type} ${a.vendor} ${a.model} ${a.serial} ${a.spec} ${ccLabel(a.kostl)} ${a.location} ${a.user} ${a.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => fullSapCode(a).localeCompare(fullSapCode(b)));
+    }
+
+    function renderAssetTable() {
+      const list = getFilteredAssets();
+      const tbody = document.getElementById('asset-tbody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="12" class="center" style="padding:36px; color:var(--text-muted);">조건에 맞는 PC 자산이 없습니다.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(a => {
+        const age = getAssetAgeInfo(a);
+        return `
+          <tr style="cursor:pointer;" onclick="openAssetDrawer('${a.id}')">
+            <td class="mono" style="font-weight:800; color:var(--primary);">${esc(fullSapCode(a))}</td>
+            <td style="font-size:11.5px; color:var(--text-sub);">${esc(a.anlkl)}</td>
+            <td><strong>${esc(a.type)}</strong></td>
+            <td>
+              <div style="font-weight:700;">${esc(a.vendor)} ${esc(a.model)}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${esc(a.spec || '-')} ${a.serial ? `· S/N:${esc(a.serial)}` : ''}</div>
+            </td>
+            <td>${esc(ccLabel(a.kostl))}</td>
+            <td>${esc(a.location || '-')}</td>
+            <td>${a.user ? `<strong>${esc(a.user)}</strong>` : '<span style="color:var(--text-muted);">미지정</span>'}</td>
+            <td>${statusBadge(a.status)}</td>
+            <td>
+              <div>${esc(a.acqDate || '-')}</div>
+              <div style="font-size:11px;">${age.isOverdue ? `<span class="badge b-old">노후 ${age.years}년</span>` : `<span style="color:var(--text-muted);">${age.years}년 / ${a.life}년</span>`}</div>
+            </td>
+            <td class="num">${fmtWon(a.acqCost)}</td>
+            <td class="center">${auditBadge(a.auditStatus)}</td>
+            <td class="center" onclick="event.stopPropagation()">
+              <button class="btn-ghost" title="자산 라벨 인쇄" onclick="openLabelModal('${a.id}')">🏷️</button>
+              <button class="btn-ghost" title="수정" onclick="openAssetDrawer('${a.id}')">✎</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================
+     * 5. 최종 수량 리포트 엔진
+     * ========================================================= */
+    function getReportAssets() {
+      const incDisp = document.getElementById('rep-include-disposed')?.checked;
+      return incDisp ? state.assets : state.assets.filter(a => a.status !== '폐기완료');
+    }
+
+    function renderReport() {
+      const incDisp = document.getElementById('rep-include-disposed')?.checked;
+      const list = getReportAssets();
+      document.getElementById('rep-scope-badge').textContent = incDisp ? `전체 자산 기준 (폐기 포함 · ${list.length}대)` : `운용 자산 기준 (폐기 제외 · ${list.length}대)`;
+      document.getElementById('print-meta').textContent = `출력일시: ${nowStamp()} | 집계기준: ${incDisp ? '폐기완료 포함 전체' : '운용 자산(폐기 제외)'} | 총 ${list.length}대`;
+
+      // 1) 코스트센터 × 장비유형 크로스탭
+      const ccCodes = Array.from(new Set([
+        ...state.costCenters.map(c => c.code),
+        ...list.map(a => a.kostl || '미지정')
+      ]));
+      const totTypes = Object.fromEntries(TYPES.map(t => [t, 0]));
+      let totAll = 0, totAging = 0, totCost = 0;
+
+      const ccRows = ccCodes.map(code => {
+        const sub = list.filter(a => (a.kostl || '미지정') === code);
+        if (!sub.length && !state.costCenters.some(c => c.code === code)) return '';
+        const counts = TYPES.map(t => {
+          const c = sub.filter(a => a.type === t).length;
+          totTypes[t] += c;
+          return c;
+        });
+        const rowSum = sub.length;
+        const rowAging = sub.filter(a => getAssetAgeInfo(a).isOverdue).length;
+        const rowCost = sub.reduce((s, a) => s + (Number(a.acqCost) || 0), 0);
+        totAll += rowSum; totAging += rowAging; totCost += rowCost;
+
+        return `
+          <tr>
+            <td><strong>${esc(ccLabel(code))}</strong></td>
+            ${counts.map(c => `<td class="num">${c || '-'}</td>`).join('')}
+            <td class="num" style="font-weight:800;">${rowSum}</td>
+            <td class="num" style="color:${rowAging > 0 ? 'var(--danger)' : 'var(--text-muted)'}; font-weight:700;">${rowAging || '-'}</td>
+            <td class="num">${fmtWon(rowCost)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('rep-crosstab-tbody').innerHTML = ccRows + `
+        <tr class="total-row">
+          <td>최종 합계</td>
+          ${TYPES.map(t => `<td class="num">${totTypes[t]}</td>`).join('')}
+          <td class="num">${totAll}</td>
+          <td class="num" style="color:var(--danger);">${totAging}</td>
+          <td class="num">${fmtWon(totCost)}</td>
+        </tr>
+      `;
+
+      // 2) 사업장 × 상태별 집계
+      const locs = Array.from(new Set(list.map(a => a.location || '미지정'))).sort();
+      const stCols = ['사용중', '가용재고', '수리중', '폐기예정'];
+      const stTot = [0, 0, 0, 0];
+      let locSumAll = 0;
+
+      document.getElementById('rep-loc-tbody').innerHTML = locs.map(loc => {
+        const sub = list.filter(a => (a.location || '미지정') === loc);
+        const vals = stCols.map((st, idx) => {
+          const c = sub.filter(a => a.status === st).length;
+          stTot[idx] += c;
+          return c;
+        });
+        locSumAll += sub.length;
+        return `
+          <tr>
+            <td><strong>${esc(loc)}</strong></td>
+            ${vals.map(v => `<td class="num">${v || '-'}</td>`).join('')}
+            <td class="num" style="font-weight:800;">${sub.length}</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="total-row">
+          <td>합계</td>
+          ${stTot.map(v => `<td class="num">${v}</td>`).join('')}
+          <td class="num">${locSumAll}</td>
+        </tr>
+      `;
+
+      // 3) SAP 자산클래스별 수량 및 장부가
+      const acCodes = Array.from(new Set([
+        ...state.assetClasses.map(c => c.code),
+        ...list.map(a => a.anlkl || '미지정')
+      ]));
+      let acTotCnt = 0, acTotCost = 0, acTotBook = 0;
+
+      document.getElementById('rep-class-tbody').innerHTML = acCodes.map(code => {
+        const sub = list.filter(a => (a.anlkl || '미지정') === code);
+        if (!sub.length) return '';
+        const cost = sub.reduce((s, a) => s + (Number(a.acqCost) || 0), 0);
+        const book = sub.reduce((s, a) => s + getAssetAgeInfo(a).bookVal, 0);
+        acTotCnt += sub.length; acTotCost += cost; acTotBook += book;
+        return `
+          <tr>
+            <td><strong>${esc(acLabel(code))}</strong></td>
+            <td class="num" style="font-weight:700;">${sub.length}</td>
+            <td class="num">${fmtWon(cost)}</td>
+            <td class="num" style="color:var(--accent); font-weight:700;">${fmtWon(book)}</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="total-row">
+          <td>합계</td>
+          <td class="num">${acTotCnt}</td>
+          <td class="num">${fmtWon(acTotCost)}</td>
+          <td class="num">${fmtWon(acTotBook)}</td>
+        </tr>
+      `;
+
+      // 4) 노후 교체 대상 목록
+      const agingList = list.filter(a => getAssetAgeInfo(a).isOverdue);
+      const agingCost = agingList.reduce((s, a) => s + (Number(a.acqCost) || 0), 0);
+      document.getElementById('rep-aging-summary').textContent = `총 ${agingList.length}대 (취득원가 ${fmtWon(agingCost)})`;
+      document.getElementById('rep-aging-tbody').innerHTML = agingList.length === 0
+        ? `<tr><td colspan="8" class="center" style="padding:24px; color:var(--text-muted);">내용연수가 경과한 노후 장비가 없습니다.</td></tr>`
+        : agingList.map(a => {
+            const age = getAssetAgeInfo(a);
+            return `
+              <tr style="cursor:pointer;" onclick="openAssetDrawer('${a.id}')">
+                <td class="mono" style="font-weight:700; color:var(--danger);">${esc(fullSapCode(a))}</td>
+                <td>${esc(a.type)}</td>
+                <td><strong>${esc(a.vendor)} ${esc(a.model)}</strong></td>
+                <td>${esc(ccLabel(a.kostl))}</td>
+                <td>${esc(a.user || '미지정')}</td>
+                <td>${esc(a.acqDate || '-')}</td>
+                <td class="num" style="color:var(--danger); font-weight:700;">${age.years}년 / ${a.life}년</td>
+                <td class="num">${fmtWon(a.acqCost)}</td>
+              </tr>
+            `;
+          }).join('');
+    }
+
+    function printReport() {
+      switchTab('report');
+      setTimeout(() => window.print(), 120);
+    }
+
+    /* =========================================================
+     * 6. 재물조사 (실사) 모드
+     * ========================================================= */
+    function renderAuditTable() {
+      const filter = document.getElementById('audit-filter')?.value || 'all';
+      const active = state.assets.filter(a => a.status !== '폐기완료');
+      const okCnt = active.filter(a => a.auditStatus === '정상확인').length;
+      const pct = active.length ? Math.round((okCnt / active.length) * 100) : 0;
+
+      document.getElementById('audit-rate-label').textContent = `실사율 ${pct}% (${okCnt}/${active.length}대)`;
+      document.getElementById('audit-bar').style.width = `${pct}%`;
+
+      const rows = active.filter(a => filter === 'all' || (a.auditStatus || '미실사') === filter);
+      const tbody = document.getElementById('audit-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="center" style="padding:32px; color:var(--text-muted);">해당 상태의 실사 대상 자산이 없습니다.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(a => `
+        <tr>
+          <td class="mono" style="font-weight:800; color:var(--primary);">${esc(fullSapCode(a))}</td>
+          <td><strong>${esc(a.type)}</strong> · ${esc(a.model)}</td>
+          <td class="mono">${esc(a.serial || '-')}</td>
+          <td>${esc(ccLabel(a.kostl))} / <strong>${esc(a.user || '미지정')}</strong></td>
+          <td>${esc(a.location || '-')}</td>
+          <td>${auditBadge(a.auditStatus)}</td>
+          <td style="font-size:11.5px; color:var(--text-muted);">${esc(a.auditDate || '-')}</td>
+          <td class="center">
+            <button class="btn btn-sm" style="background:#dcfce7; color:#166534;" onclick="setAuditStatus('${a.id}','정상확인')">✓ 정상</button>
+            <button class="btn btn-sm" style="background:#ffe4e6; color:#be123c;" onclick="setAuditStatus('${a.id}','불일치')">! 불일치</button>
+            <button class="btn btn-sm btn-outline" onclick="setAuditStatus('${a.id}','미실사')">초기화</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function setAuditStatus(id, st) {
+      const a = state.assets.find(x => x.id === id);
+      if (!a) return;
+      a.auditStatus = st;
+      a.auditDate = st === '미실사' ? '' : todayStr();
+      a.logs = a.logs || [];
+      a.logs.unshift({ date: nowStamp(), text: `재물조사 상태 변경: ${st}` });
+      saveLocal();
+      renderKpi();
+      renderAuditTable();
+      renderAssetTable();
+    }
+
+    function handleQuickAuditScan(e) {
+      e.preventDefault();
+      const inp = document.getElementById('audit-scan-input');
+      const code = inp.value.trim().toLowerCase();
+      if (!code) return;
+      const found = state.assets.find(a =>
+        fullSapCode(a).toLowerCase() === code ||
+        (a.anln1 || '').toLowerCase() === code ||
+        (a.serial || '').toLowerCase() === code
+      );
+      if (!found) {
+        toast(`"${inp.value}"에 해당하는 자산을 찾을 수 없습니다.`, 'error');
+        return;
+      }
+      setAuditStatus(found.id, '정상확인');
+      toast(`[${fullSapCode(found)}] ${found.model} 정상확인 완료!`, 'success');
+      inp.value = '';
+      inp.focus();
+    }
+
+    function confirmResetAudit() {
+      openModal('재물조사 초기화', '<p>모든 자산의 실사 상태를 [미실사]로 초기화하시겠습니까? (정기 재물조사 시작 시 사용)</p>',
+        `<button class="btn btn-outline" onclick="closeModal()">취소</button>
+         <button class="btn btn-danger" onclick="pushUndo(); state.assets.forEach(a=>{a.auditStatus='미실사'; a.auditDate='';}); saveLocal(); closeModal(); renderAll(); toast('전체 미실사로 초기화되었습니다.','info',true);">초기화</button>`);
+    }
+
+    /* =========================================================
+     * 7. SAP 장부 대조 & 엑셀 대량 등록
+     * ========================================================= */
+    function parseDelimitedLines(raw) {
+      return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const delim = line.includes('\t') ? '\t' : ',';
+        return line.split(delim).map(s => s.trim().replace(/^"|"$/g, ''));
+      });
+    }
+
+    function fillSampleReconcile() {
+      document.getElementById('reconcile-input').value = [
+        '10000101\t0\tC1100\tThinkPad X1 Carbon Gen12',
+        '10000102\t0\tC2200\tLG Gram 16 (코스트센터 변경됨)',
+        '10000999\t0\tC3100\tSAP 장부에만 존재하는 미확인 PC'
+      ].join('\n');
+    }
+
+    function runSapReconcile() {
+      const rows = parseDelimitedLines(document.getElementById('reconcile-input').value);
+      if (!rows.length) { toast('대조할 SAP 목록을 입력해 주세요.', 'warning'); return; }
+
+      const sapMap = new Map();
+      rows.forEach(cols => {
+        if (!cols[0]) return;
+        const anln1 = cols[0];
+        const anln2 = cols[1] !== undefined && cols[1] !== '' && /^\d+$/.test(cols[1]) ? cols[1] : '0';
+        const key = `${anln1}-${anln2}`;
+        const cc = cols[2] || '';
+        const desc = cols[3] || '';
+        sapMap.set(key, { key, anln1, anln2, cc, desc });
+      });
+
+      const localActive = state.assets.filter(a => a.status !== '폐기완료');
+      const localMap = new Map(localActive.map(a => [fullSapCode(a), a]));
+
+      const matched = [], ccMismatch = [], onlySap = [], onlyLocal = [];
+      sapMap.forEach((sv, key) => {
+        const lv = localMap.get(key);
+        if (!lv) {
+          onlySap.push(sv);
+        } else if (sv.cc && lv.kostl && sv.cc !== lv.kostl) {
+          ccMismatch.push({ key, sapCc: sv.cc, localCc: lv.kostl, model: lv.model });
+        } else {
+          matched.push(key);
+        }
+      });
+      localMap.forEach((lv, key) => {
+        if (!sapMap.has(key)) onlyLocal.push(lv);
+      });
+
+      document.getElementById('reconcile-result').innerHTML = `
+        <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px; font-size:12px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge b-ok">완전 일치 ${matched.length}건</span>
+            <span class="badge b-warn">코스트센터 불일치 ${ccMismatch.length}건</span>
+            <span class="badge b-old">SAP에만 존재(실물 누락) ${onlySap.length}건</span>
+            <span class="badge b-use">PC원장에만 존재(부외/미포함) ${onlyLocal.length}건</span>
+          </div>
+          ${ccMismatch.length ? `<div><strong>⚠️ 코스트센터 불일치:</strong><br/>${ccMismatch.map(x => `<span class="mono">${esc(x.key)}</span> (${esc(x.model)}): SAP <b>${esc(x.sapCc)}</b> vs PC원장 <b>${esc(x.localCc)}</b>`).join('<br/>')}</div>` : ''}
+          ${onlySap.length ? `<div><strong>❗ SAP에만 존재 (PC 원장 미등록):</strong><br/>${onlySap.map(x => `<span class="mono">${esc(x.key)}</span> (${esc(x.cc)} ${esc(x.desc)})`).join('<br/>')}</div>` : ''}
+          ${onlyLocal.length ? `<div><strong>ℹ️ 현재 PC 원장에만 존재 (${onlyLocal.length}건):</strong><br/>${onlyLocal.slice(0, 8).map(x => `<span class="mono">${esc(fullSapCode(x))}</span> ${esc(x.model)}`).join(', ')}${onlyLocal.length > 8 ? ` 외 ${onlyLocal.length - 8}건` : ''}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function runBulkImport() {
+      const rows = parseDelimitedLines(document.getElementById('bulk-input').value);
+      if (!rows.length) { toast('붙여넣기 할 데이터가 없습니다.', 'warning'); return; }
+      pushUndo();
+      let added = 0, updated = 0;
+
+      rows.forEach(c => {
+        if (!c[0] || c[0].includes('자산번호')) return; // 헤더 행 자동 스킵
+        const anln1 = c[0];
+        const anln2 = c[1] || '0';
+        const key = `${anln1}-${anln2}`;
+        const existing = state.assets.find(a => fullSapCode(a) === key);
+        const obj = {
+          id: existing ? existing.id : uid('as'),
+          anln1, anln2,
+          anlkl: c[2] || '3100',
+          type: TYPES.includes(c[3]) ? c[3] : '노트북',
+          vendor: c[4] || '',
+          model: c[5] || '모델명 미입력',
+          serial: c[6] || '',
+          spec: existing?.spec || '',
+          kostl: c[7] || (state.costCenters[0]?.code || ''),
+          location: c[8] || '본사(서울)',
+          user: c[9] || '',
+          status: STATUSES.includes(c[10]) ? c[10] : '사용중',
+          acqDate: c[11] || todayStr(),
+          acqCost: Number(String(c[12] || '0').replace(/[^0-9]/g, '')) || 0,
+          life: existing?.life || 4,
+          auditStatus: existing?.auditStatus || '미실사',
+          auditDate: existing?.auditDate || '',
+          note: existing?.note || '',
+          logs: existing?.logs || [{ date: nowStamp(), text: '일괄 업로드로 등록' }]
+        };
+        if (existing) {
+          Object.assign(existing, obj);
+          existing.logs.unshift({ date: nowStamp(), text: '일괄 업로드로 정보 갱신' });
+          updated++;
+        } else {
+          state.assets.push(obj);
+          added++;
+        }
+      });
+
+      saveLocal();
+      renderAll();
+      document.getElementById('bulk-input').value = '';
+      toast(`일괄 처리 완료: 신규 ${added}건, 업데이트 ${updated}건`, 'success', true);
+    }
+
+    function downloadBulkTemplate() {
+      const csv = '\uFEFF자산번호,하위번호,자산클래스,유형,제조사,모델명,시리얼,코스트센터코드,사업장,사용자,상태,취득일,취득가액\r\n10000201,0,3100,노트북,Lenovo,ThinkPad T14 Gen5,PF4X8821,C1100,본사(서울),홍길동,사용중,2026-03-15,1850000';
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'SAP_PC자산_일괄등록양식.csv');
+    }
+
+    /* =========================================================
+     * 8. 자산 등록 / 수정 드로어 & 라벨 모달
+     * ========================================================= */
+    function openAssetDrawer(id = null) {
+      editingId = id;
+      const a = id ? state.assets.find(x => x.id === id) : null;
+
+      // 기준정보 셀렉트 채우기
+      document.getElementById('in-anlkl').innerHTML = state.assetClasses.map(c =>
+        `<option value="${esc(c.code)}">${esc(c.code)} ${esc(c.name)} (${c.life}년)</option>`).join('');
+      document.getElementById('in-kostl').innerHTML = state.costCenters.map(c =>
+        `<option value="${esc(c.code)}">${esc(c.code)} ${esc(c.name)}</option>`).join('');
+
+      document.getElementById('drawer-title').textContent = a ? 'PC 자산 상세 · 수정' : '신규 SAP PC 자산 등록';
+      const codeBadge = document.getElementById('drawer-code-badge');
+      if (a) { codeBadge.textContent = fullSapCode(a); codeBadge.classList.remove('hidden'); }
+      else { codeBadge.classList.add('hidden'); }
+
+      document.getElementById('btn-drawer-label').classList.toggle('hidden', !a);
+      document.getElementById('btn-drawer-dup').classList.toggle('hidden', !a);
+      document.getElementById('btn-drawer-del').classList.toggle('hidden', !a);
+
+      document.getElementById('in-anln1').value = a ? a.anln1 : '';
+      document.getElementById('in-anln2').value = a ? (a.anln2 ?? '0') : '0';
+      document.getElementById('in-anlkl').value = a ? a.anlkl : (state.assetClasses[0]?.code || '3100');
+      document.getElementById('in-kostl').value = a ? a.kostl : (state.costCenters[0]?.code || '');
+      document.getElementById('in-location').value = a ? (a.location || '') : '본사(서울)';
+      document.getElementById('in-life').value = a ? (a.life || 4) : 4;
+      document.getElementById('in-acqDate').value = a ? (a.acqDate || '') : todayStr();
+      document.getElementById('in-acqCost').value = a ? (a.acqCost || 0) : '';
+      document.getElementById('in-type').value = a ? a.type : '노트북';
+      document.getElementById('in-vendor').value = a ? (a.vendor || '') : '';
+      document.getElementById('in-model').value = a ? (a.model || '') : '';
+      document.getElementById('in-serial').value = a ? (a.serial || '') : '';
+      document.getElementById('in-spec').value = a ? (a.spec || '') : '';
+      document.getElementById('in-user').value = a ? (a.user || '') : '';
+      document.getElementById('in-status').value = a ? a.status : '사용중';
+      document.getElementById('in-auditStatus').value = a ? (a.auditStatus || '미실사') : '미실사';
+      document.getElementById('in-note').value = a ? (a.note || '') : '';
+
+      // 변경 이력 표시
+      const hWrap = document.getElementById('drawer-history-wrap');
+      const hList = document.getElementById('drawer-history-list');
+      if (a && (a.logs || []).length) {
+        hWrap.classList.remove('hidden');
+        hList.innerHTML = a.logs.map(l => `
+          <div class="log-item">
+            <div style="font-size:10.5px; color:var(--text-muted);">${esc(l.date)}</div>
+            <div style="font-weight:600; margin-top:2px;">${esc(l.text)}</div>
+          </div>
+        `).join('');
+      } else {
+        hWrap.classList.add('hidden');
+      }
+
+      document.getElementById('drawer-backdrop').classList.add('show');
+      document.getElementById('asset-drawer').classList.add('open');
+    }
+
+    function closeAssetDrawer() {
+      editingId = null;
+      document.getElementById('drawer-backdrop').classList.remove('show');
+      document.getElementById('asset-drawer').classList.remove('open');
+    }
+
+    function saveAssetForm(e) {
+      e.preventDefault();
+      const anln1 = document.getElementById('in-anln1').value.trim();
+      const anln2 = document.getElementById('in-anln2').value.trim() || '0';
+      const key = `${anln1}-${anln2}`;
+
+      // 중복 SAP 자산코드 체크
+      const dup = state.assets.find(x => fullSapCode(x) === key && x.id !== editingId);
+      if (dup) {
+        toast(`이미 등록된 SAP 자산코드(${key})입니다. 하위번호(ANLN2)를 구분해 주세요.`, 'error');
+        return;
+      }
+
+      const payload = {
+        anln1, anln2,
+        anlkl: document.getElementById('in-anlkl').value,
+        kostl: document.getElementById('in-kostl').value,
+        location: document.getElementById('in-location').value.trim(),
+        life: Number(document.getElementById('in-life').value) || 4,
+        acqDate: document.getElementById('in-acqDate').value,
+        acqCost: Number(document.getElementById('in-acqCost').value) || 0,
+        type: document.getElementById('in-type').value,
+        vendor: document.getElementById('in-vendor').value.trim(),
+        model: document.getElementById('in-model').value.trim(),
+        serial: document.getElementById('in-serial').value.trim(),
+        spec: document.getElementById('in-spec').value.trim(),
+        user: document.getElementById('in-user').value.trim(),
+        status: document.getElementById('in-status').value,
+        auditStatus: document.getElementById('in-auditStatus').value,
+        note: document.getElementById('in-note').value.trim()
+      };
+
+      if (editingId) {
+        const a = state.assets.find(x => x.id === editingId);
+        if (!a) return;
+        const changes = [];
+        if (a.user !== payload.user) changes.push(`사용자: ${a.user || '미지정'} → ${payload.user || '미지정'}`);
+        if (a.kostl !== payload.kostl) changes.push(`코스트센터: ${a.kostl} → ${payload.kostl}`);
+        if (a.status !== payload.status) changes.push(`상태: ${a.status} → ${payload.status}`);
+        if (a.location !== payload.location) changes.push(`위치: ${a.location} → ${payload.location}`);
+        if (a.auditStatus !== payload.auditStatus) payload.auditDate = payload.auditStatus === '미실사' ? '' : todayStr();
+
+        Object.assign(a, payload);
+        a.logs = a.logs || [];
+        if (changes.length) a.logs.unshift({ date: nowStamp(), text: changes.join(' / ') });
+        toast(`[${key}] 자산 정보가 수정되었습니다.`, 'success');
+      } else {
+        state.assets.unshift({
+          id: uid('as'),
+          ...payload,
+          auditDate: payload.auditStatus === '미실사' ? '' : todayStr(),
+          logs: [{ date: nowStamp(), text: `신규 등록 (${ccLabel(payload.kostl)} / ${payload.user || '미지정'})` }]
+        });
+        toast(`[${key}] 신규 자산이 등록되었습니다.`, 'success');
+      }
+
+      saveLocal();
+      closeAssetDrawer();
+      renderAll();
+    }
+
+    function duplicateAsset(id) {
+      const a = state.assets.find(x => x.id === id);
+      if (!a) return;
+      const nextSub = String((Number(a.anln2) || 0) + 1);
+      const copy = {
+        ...JSON.parse(JSON.stringify(a)),
+        id: uid('as'),
+        anln2: nextSub,
+        serial: '',
+        auditStatus: '미실사',
+        auditDate: '',
+        logs: [{ date: nowStamp(), text: `${fullSapCode(a)}에서 복제 생성` }]
+      };
+      state.assets.unshift(copy);
+      saveLocal();
+      renderAll();
+      openAssetDrawer(copy.id);
+      toast(`하위번호(${nextSub})로 복제되었습니다. 자산번호/시리얼을 확인하세요.`, 'info');
+    }
+
+    function confirmDeleteAsset(id) {
+      const a = state.assets.find(x => x.id === id);
+      if (!a) return;
+      openModal('자산 삭제 확인', `<p><strong>[${esc(fullSapCode(a))}] ${esc(a.model)}</strong> 자산을 원장에서 삭제하시겠습니까?</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">취소</button>
+         <button class="btn btn-danger" onclick="pushUndo(); state.assets=state.assets.filter(x=>x.id!=='${a.id}'); saveLocal(); closeModal(); closeAssetDrawer(); renderAll(); toast('자산이 삭제되었습니다.','info',true);">삭제</button>`);
+    }
+
+    // 자산 라벨 스티커 미리보기 & 인쇄
+    function openLabelModal(id) {
+      const a = state.assets.find(x => x.id === id);
+      if (!a) return;
+      const code = fullSapCode(a);
+      // 간단한 코드 기반 바코드 SVG 패턴 생성 (오프라인)
+      let bars = '', x = 6;
+      for (let i = 0; i < code.length; i++) {
+        const v = code.charCodeAt(i);
+        for (let b = 0; b < 4; b++) {
+          const w = ((v >> b) & 1) ? 3 : 1.5;
+          bars += `<rect x="${x}" y="0" width="${w}" height="34" fill="#0f172a"/>`;
+          x += w + 2;
+        }
+      }
+      const labelHtml = `
+        <div id="print-label-area" class="asset-label-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #0f172a; padding-bottom:5px; margin-bottom:7px;">
+            <strong style="font-size:12px;">전산 고정자산 관리 라벨</strong>
+            <span class="mono" style="font-size:11px; font-weight:800;">SAP FI-AA</span>
+          </div>
+          <div style="font-size:18px; font-weight:900; letter-spacing:0.04em; text-align:center; margin-bottom:6px;" class="mono">${esc(code)}</div>
+          <div style="text-align:center; margin-bottom:8px;">
+            <svg width="240" height="36" viewBox="0 0 ${Math.max(200, x + 6)} 36">${bars}</svg>
+          </div>
+          <div style="font-size:11px; line-height:1.5; display:grid; grid-template-columns:1fr 1fr; gap:2px 8px;">
+            <div><strong>유형:</strong> ${esc(a.type)}</div>
+            <div><strong>취득일:</strong> ${esc(a.acqDate || '-')}</div>
+            <div style="grid-column:span 2;"><strong>모델:</strong> ${esc(a.vendor)} ${esc(a.model)}</div>
+            <div><strong>부서:</strong> ${esc(ccLabel(a.kostl))}</div>
+            <div><strong>위치:</strong> ${esc(a.location || '-')}</div>
+          </div>
+        </div>
+      `;
+      openModal('자산 관리 라벨 미리보기', labelHtml,
+        `<button class="btn btn-outline" onclick="closeModal()">닫기</button>
+         <button class="btn btn-dark" onclick="printSingleLabel()">🖨️ 라벨 인쇄</button>`);
+    }
+
+    function printSingleLabel() {
+      const area = document.getElementById('print-label-area');
+      if (!area) return;
+      const w = window.open('', '_blank', 'width=420,height=320');
+      w.document.write(`<!DOCTYPE html><html><head><title>자산 라벨</title><style>body{font-family:sans-serif;padding:12px;margin:0;}.mono{font-family:monospace;}</style></head><body>${area.outerHTML}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+      w.document.close();
+    }
+
+    /* =========================================================
+     * 9. 기준정보 관리 (코스트센터 / 자산클래스)
+     * ========================================================= */
+    function renderMasterPanel() {
+      document.getElementById('master-cc-list').innerHTML = state.costCenters.map(c => {
+        const cnt = state.assets.filter(a => a.kostl === c.code && a.status !== '폐기완료').length;
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:7px; margin-bottom:5px;">
+            <div><strong class="mono">${esc(c.code)}</strong> · ${esc(c.name)} <span class="badge b-gray">${cnt}대</span></div>
+            <button class="btn-ghost" style="color:var(--danger);" onclick="deleteCostCenter('${esc(c.code)}')">삭제</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('master-ac-list').innerHTML = state.assetClasses.map(c => {
+        const cnt = state.assets.filter(a => a.anlkl === c.code && a.status !== '폐기완료').length;
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:7px; margin-bottom:5px;">
+            <div><strong class="mono">${esc(c.code)}</strong> · ${esc(c.name)} <span class="badge b-use">내용연수 ${c.life}년</span> <span class="badge b-gray">${cnt}대</span></div>
+            <button class="btn-ghost" style="color:var(--danger);" onclick="deleteAssetClass('${esc(c.code)}')">삭제</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCostCenter(e) {
+      e.preventDefault();
+      const code = document.getElementById('new-cc-code').value.trim().toUpperCase();
+      const name = document.getElementById('new-cc-name').value.trim();
+      if (!code || !name) return;
+      if (state.costCenters.some(c => c.code === code)) { toast('이미 존재하는 코스트센터 코드입니다.', 'warning'); return; }
+      state.costCenters.push({ code, name });
+      document.getElementById('new-cc-code').value = '';
+      document.getElementById('new-cc-name').value = '';
+      saveLocal();
+      renderAll();
+      toast(`코스트센터 [${code} ${name}] 추가 완료`, 'success');
+    }
+
+    function deleteCostCenter(code) {
+      if (state.costCenters.length <= 1) { toast('최소 1개의 코스트센터는 유지해야 합니다.', 'warning'); return; }
+      pushUndo();
+      state.costCenters = state.costCenters.filter(c => c.code !== code);
+      saveLocal();
+      renderAll();
+      toast(`코스트센터 ${code} 삭제 완료`, 'info', true);
+    }
+
+    function addAssetClass(e) {
+      e.preventDefault();
+      const code = document.getElementById('new-ac-code').value.trim();
+      const name = document.getElementById('new-ac-name').value.trim();
+      const life = Number(document.getElementById('new-ac-life').value) || 4;
+      if (!code || !name) return;
+      if (state.assetClasses.some(c => c.code === code)) { toast('이미 존재하는 자산클래스 코드입니다.', 'warning'); return; }
+      state.assetClasses.push({ code, name, life });
+      document.getElementById('new-ac-code').value = '';
+      document.getElementById('new-ac-name').value = '';
+      saveLocal();
+      renderAll();
+      toast(`자산클래스 [${code} ${name}] 추가 완료`, 'success');
+    }
+
+    function deleteAssetClass(code) {
+      if (state.assetClasses.length <= 1) { toast('최소 1개의 자산클래스는 유지해야 합니다.', 'warning'); return; }
+      pushUndo();
+      state.assetClasses = state.assetClasses.filter(c => c.code !== code);
+      saveLocal();
+      renderAll();
+      toast(`자산클래스 ${code} 삭제 완료`, 'info', true);
+    }
+
+    /* =========================================================
+     * 10. 내보내기 / 백업 / 공유 (CSV, JSON, 단일 HTML)
+     * ========================================================= */
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function csvEsc(val) {
+      let s = val === null || val === undefined ? '' : String(val);
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportAssetsCsv() {
+      const headers = ['SAP자산번호(ANLN1)','하위번호(ANLN2)','자산클래스','장비유형','제조사','모델명','시리얼번호','스펙','코스트센터코드','부서명','사업장/위치','사용자','운용상태','취득일','내용연수','취득가액','추정잔존가액','실사상태','최근실사일','비고'];
+      const rows = state.assets.map(a => {
+        const ccObj = state.costCenters.find(c => c.code === a.kostl);
+        const age = getAssetAgeInfo(a);
+        return [
+          a.anln1, a.anln2 ?? '0', a.anlkl, a.type, a.vendor, a.model, a.serial, a.spec,
+          a.kostl, ccObj?.name || '', a.location, a.user, a.status, a.acqDate, a.life,
+          a.acqCost, age.bookVal, a.auditStatus, a.auditDate, a.note
+        ].map(csvEsc).join(',');
+      });
+      const csv = '\uFEFF' + [headers.map(csvEsc).join(','), ...rows].join('\r\n');
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `SAP_PC자산원장_${todayStr().replace(/-/g,'')}.csv`);
+      toast('전체 PC 자산 원장 CSV를 다운로드했습니다.', 'success');
+    }
+
+    function exportReportCsv() {
+      const list = getReportAssets();
+      const ccCodes = Array.from(new Set([...state.costCenters.map(c => c.code), ...list.map(a => a.kostl || '미지정')]));
+      const headers = ['코스트센터', ...TYPES, '소계(대)', '노후교체대상(대)', '취득가액합계(원)'];
+      const rows = ccCodes.map(code => {
+        const sub = list.filter(a => (a.kostl || '미지정') === code);
+        const cnts = TYPES.map(t => sub.filter(a => a.type === t).length);
+        const aging = sub.filter(a => getAssetAgeInfo(a).isOverdue).length;
+        const cost = sub.reduce((s, a) => s + (Number(a.acqCost) || 0), 0);
+        return [ccLabel(code), ...cnts, sub.length, aging, cost].map(csvEsc).join(',');
+      });
+      const totCnts = TYPES.map(t => list.filter(a => a.type === t).length);
+      const totAging = list.filter(a => getAssetAgeInfo(a).isOverdue).length;
+      const totCost = list.reduce((s, a) => s + (Number(a.acqCost) || 0), 0);
+      rows.push(['최종 합계', ...totCnts, list.length, totAging, totCost].map(csvEsc).join(','));
+
+      const csv = '\uFEFF' + [headers.map(csvEsc).join(','), ...rows].join('\r\n');
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `SAP_PC자산_최종수량리포트_${todayStr().replace(/-/g,'')}.csv`);
+      toast('최종 수량 리포트 CSV를 다운로드했습니다.', 'success');
+    }
+
+    async function copyReportSummary() {
+      const list = getReportAssets();
+      const totAging = list.filter(a => getAssetAgeInfo(a).isOverdue).length;
+      const totCost = list.reduce((s, a) => s + (Number(a.acqCost) || 0), 0);
+      const lines = [
+        `[SAP 기준 PC·전산자산 최종 수량 리포트] (${todayStr()})`,
+        `총 운용 수량: ${list.length}대 (노후 교체대상 ${totAging}대 / 취득원가 ${fmtWon(totCost)})`,
+        '----------------------------------------',
+        '■ 장비유형별 합계: ' + TYPES.map(t => `${t} ${list.filter(a => a.type === t).length}대`).join(', '),
+        '■ 부서(코스트센터)별 보유 현황:'
+      ];
+      state.costCenters.forEach(c => {
+        const sub = list.filter(a => a.kostl === c.code);
+        if (!sub.length) return;
+        const detail = TYPES.map(t => {
+          const cnt = sub.filter(a => a.type === t).length;
+          return cnt ? `${t} ${cnt}` : '';
+        }).filter(Boolean).join('/');
+        lines.push(`- ${c.code} ${c.name}: 총 ${sub.length}대 (${detail})`);
+      });
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('품의·보고용 최종 수량 요약이 클립보드에 복사되었습니다.', 'success');
+      } catch (e) {
+        window.prompt('아래 내용을 복사하세요.', text);
+      }
+    }
+
+    function exportJsonBackup() {
+      saveLocal(true);
+      downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' }), `sap_pc_assets_backup_${todayStr().replace(/-/g,'')}.json`);
+      toast('JSON 백업 파일을 다운로드했습니다.', 'success');
+    }
+
+    function handleJsonImport(e) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.assets)) { toast('올바른 자산 백업 JSON 파일이 아닙니다.', 'error'); return; }
+          pushUndo();
+          state = parsed;
+          saveLocal(true);
+          renderAll();
+          toast(`JSON 복원 완료 (자산 ${state.assets.length}건)`, 'success', true);
+        } catch (err) {
+          toast('JSON 파싱 중 오류가 발생했습니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportSelfContainedHtml() {
+      try {
+        saveLocal(true);
+        const clone = document.documentElement.cloneNode(true);
+        ['#toast-wrap', '#asset-tbody', '#rep-crosstab-tbody', '#rep-loc-tbody', '#rep-class-tbody', '#rep-aging-tbody', '#audit-tbody', '#reconcile-result'].forEach(sel => {
+          const el = clone.querySelector(sel);
+          if (el) el.innerHTML = '';
+        });
+        const bWrap = clone.querySelector('#wsl-banner-wrap');
+        if (bWrap) Array.from(bWrap.children).forEach(ch => { if (ch.tagName !== 'SCRIPT') ch.remove(); });
+        clone.querySelector('#asset-drawer')?.classList.remove('open');
+        clone.querySelector('#drawer-backdrop')?.classList.remove('show');
+        clone.querySelector('#modal-overlay')?.classList.remove('show');
+        clone.querySelector('#export-menu')?.classList.remove('open');
+
+        const safeJson = JSON.stringify(state).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--');
+        clone.querySelector('#embedded-asset-data').textContent = safeJson;
+
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), `sap_pc_assets_${todayStr().replace(/-/g,'')}.html`);
+        toast('현재 자산 데이터가 포함된 단일 HTML 파일을 저장했습니다.', 'success');
+      } catch (err) {
+        toast('HTML 저장 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    function confirmResetSample() {
+      openModal('샘플 데이터 초기화', '<p>현재 데이터를 지우고 SAP PC 자산 샘플(9대)로 초기화하시겠습니까?</p>',
+        `<button class="btn btn-outline" onclick="closeModal()">취소</button>
+         <button class="btn btn-primary" onclick="pushUndo(); state=createSampleState(); saveLocal(); closeModal(); renderAll(); toast('샘플 데이터로 초기화되었습니다.','success',true);">초기화</button>`);
+    }
+
+    function confirmClearAll() {
+      openModal('전체 자산 비우기', '<p>등록된 모든 PC 자산을 비우고 빈 대장으로 시작하시겠습니까? (기준정보는 유지됩니다)</p>',
+        `<button class="btn btn-outline" onclick="closeModal()">취소</button>
+         <button class="btn btn-danger" onclick="pushUndo(); state.assets=[]; saveLocal(); closeModal(); renderAll(); toast('자산 목록을 모두 비웠습니다.','info',true);">비우기</button>`);
+    }
+
+    /* =========================================================
+     * 11. 모달, 드롭다운, ESC 단축키, 초기화
+     * ========================================================= */
+    function openModal(title, bodyHtml, footHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-foot').innerHTML = footHtml;
+      document.getElementById('modal-overlay').classList.add('show');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+    function toggleMenu(e) { e.stopPropagation(); document.getElementById('export-menu').classList.toggle('open'); }
+    function closeMenu() { document.getElementById('export-menu')?.classList.remove('open'); }
+
+    document.addEventListener('click', (e) => { if (!e.target.closest('.dropdown-wrap')) closeMenu(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('modal-overlay').classList.contains('show')) closeModal();
+        else if (document.getElementById('asset-drawer').classList.contains('open')) closeAssetDrawer();
+        else closeMenu();
+      }
+    });
+
+    // 자산클래스 변경 시 기본 내용연수 자동 세팅
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      document.getElementById('in-anlkl').addEventListener('change', (e) => {
+        const ac = state.assetClasses.find(c => c.code === e.target.value);
+        if (ac) document.getElementById('in-life').value = ac.life;
+      });
+    });
+  </script>
+</body>
+</html>
