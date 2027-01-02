@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="설치나 로그인 없이 브라우저에서 바로 쓰는 사내 IP 관리대장. 서브넷별 254 IP 비주얼 맵, 다음 가용 IP 자동 추천, IP·MAC 중복 감지, ARP 스캔 비인가 IP 대조기, CIDR 서브넷 계산기, 대역별 최종 수량 리포트 및 엑셀(CSV)·단일 HTML 공유를 지원합니다." />
+  <title>사내 IP 관리대장 · 254 비주얼 맵 & 서브넷 리포트 | WorkSmart Lab</title>
+  <style>
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
+      --danger: #e11d48;
+      --danger-soft: #ffe4e6;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 30px rgba(15, 23, 42, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+
+    .app-wrap { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* 상단 헤더 */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px; margin: 0 auto;
+      padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #0f172a, #0f766e);
+      color: #fff; font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--text-main); line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* 버튼 */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 12px; border-radius: var(--radius-md);
+      font-size: 12px; font-weight: 700; transition: all 0.15s;
+      white-space: nowrap; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-indigo { background: var(--indigo); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-indigo:hover { background: #3730a3; }
+    .btn-excel { background: #107c41; color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-excel:hover { background: #0c6233; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline { background: #fff; color: var(--text-sub); border: 1px solid var(--border-strong); }
+    .btn-outline:hover { background: var(--bg-hover); color: var(--text-main); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #be123c; }
+    .btn-ghost { padding: 5px 8px; border-radius: var(--radius-sm); color: var(--text-sub); }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text-main); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+
+    /* 드롭다운 */
+    .dropdown-wrap { position: relative; }
+    .dropdown-menu {
+      position: absolute; top: calc(100% + 6px); right: 0; min-width: 225px;
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg); padding: 6px; z-index: 60;
+      display: none; flex-direction: column; gap: 2px;
+    }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 7px;
+      font-size: 12px; font-weight: 600; color: var(--text-main); text-align: left; width: 100%;
+    }
+    .dropdown-item:hover { background: var(--bg-hover); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* 메인 컨테이너 */
+    .container {
+      max-width: 1320px; width: 100%; margin: 0 auto;
+      padding: 18px; flex: 1;
+      display: flex; flex-direction: column; gap: 15px;
+    }
+
+    /* 대역 선택 바 */
+    .subnet-bar {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 10px 14px; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .subnet-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
+    .subnet-pill {
+      padding: 6px 12px; border-radius: 99px;
+      border: 1px solid var(--border-strong); background: var(--bg-subtle);
+      font-size: 12px; font-weight: 700; color: var(--text-sub);
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+    }
+    .subnet-pill:hover { background: var(--bg-hover); color: var(--text-main); }
+    .subnet-pill.active {
+      background: #0f172a; border-color: #0f172a; color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* KPI 그리드 */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .kpi-card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 13px 16px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text-sub); }
+    .kpi-value { font-size: 21px; font-weight: 900; color: var(--text-main); letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* 탭 네비게이션 */
+    .nav-tabs {
+      display: flex; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 6px; overflow-x: auto; box-shadow: var(--shadow-sm);
+    }
+    .nav-tab {
+      padding: 8px 14px; border-radius: var(--radius-md);
+      font-size: 13px; font-weight: 700; color: var(--text-sub);
+      white-space: nowrap; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .nav-tab:hover { background: var(--bg-hover); color: var(--text-main); }
+    .nav-tab.active { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+
+    /* 카드 */
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .card-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; background: var(--bg-subtle);
+    }
+    .card-title { font-size: 14px; font-weight: 800; color: var(--text-main); }
+    .card-body { padding: 16px; }
+
+    /* 254 IP 비주얼 맵 */
+    .map-legend {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--text-sub);
+    }
+    .legend-dot {
+      display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+      vertical-align: middle; margin-right: 4px;
+    }
+    .ip-map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 5px;
+    }
+    .ip-cell {
+      height: 44px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.12s, border-color 0.12s;
+      padding: 2px;
+      overflow: hidden;
+    }
+    .ip-cell:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #0f172a;
+      z-index: 2;
+    }
+    .ip-cell-num { font-size: 11.5px; font-weight: 800; line-height: 1.1; }
+    .ip-cell-tag {
+      font-size: 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      opacity: 0.9; margin-top: 2px;
+    }
+    .cell-free { background: #f8fafc; color: #94a3b8; border-color: #e2e8f0; }
+    .cell-dhcp { background: #f0f9ff; color: #0369a1; border: 1px dashed #7dd3fc; }
+    .cell-use { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .cell-server { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .cell-reserved { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .cell-gw { background: #334155; color: #ffffff; border-color: #1e293b; }
+    .cell-conflict { background: #ffe4e6; color: #be123c; border: 2px solid #e11d48; }
+
+    /* 입력 컨트롤 & 필터 */
+    .input-ctrl, .select-ctrl {
+      padding: 7px 10px; border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); background: #fff; font-size: 12.5px; outline: none;
+    }
+    .input-ctrl:focus, .select-ctrl:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+    }
+    .filter-bar {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fff;
+    }
+    .search-box { flex: 1; min-width: 200px; }
+
+    /* 테이블 */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td {
+      padding: 9px 11px; border-bottom: 1px solid var(--border);
+      text-align: left; white-space: nowrap;
+    }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-sub); font-size: 11.5px; }
+    tbody tr:hover { background: var(--bg-subtle); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+
+    .report-table th { background: #0f172a; color: #fff; }
+    .report-table tr.total-row td {
+      background: #f0fdfa; font-weight: 800; color: var(--primary); border-top: 2px solid #5eead4;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* 배지 */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-use { background: #dbeafe; color: #1d4ed8; }
+    .b-server { background: #ede9fe; color: #6d28d9; }
+    .b-res { background: #fef3c7; color: #b45309; }
+    .b-free { background: #e2e8f0; color: #475569; }
+    .b-err { background: #ffe4e6; color: #be123c; }
+    .b-ok { background: #d1fae5; color: #047857; }
+    .b-dhcp { background: #e0f2fe; color: #0369a1; }
+
+    .bar-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+
+    /* 경고 배너 */
+    .alert-banner {
+      background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239;
+      border-radius: var(--radius-md); padding: 10px 14px;
+      font-size: 12.5px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* 드로어 */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42);
+      z-index: 70; display: none;
+    }
+    .backdrop.show { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 100%; max-width: 520px; background: #fff;
+      box-shadow: var(--shadow-lg); z-index: 80;
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform 0.22s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; background: var(--bg-subtle);
+    }
+    .drawer-body {
+      flex: 1; overflow-y: auto; padding: 18px;
+      display: flex; flex-direction: column; gap: 13px;
+    }
+    .drawer-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border); background: var(--bg-subtle);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; }
+
+    /* 모달 */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 500px; overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 14.5px;
+    }
+    .modal-body { padding: 18px; max-height: 72vh; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 18px; background: var(--bg-subtle); border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    /* 토스트 */
+    .toast-wrap {
+      position: fixed; top: 16px; right: 16px; z-index: 120;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 380px;
+    }
+    .toast {
+      pointer-events: auto; padding: 10px 14px; border-radius: var(--radius-md);
+      color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow-md);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toast-undo {
+      background: rgba(255,255,255,0.22); color: #fff;
+      padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700;
+    }
+
+    /* 워크스마트 랩 하단 */
+    .wsl-bottom {
+      margin-top: 8px; padding-top: 14px; border-top: 1px dashed var(--border-strong);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .wsl-blog-box {
+      background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-lg);
+      padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .wsl-blog-box a.text-link { color: #047857; font-weight: 700; text-decoration: underline; }
+    .wsl-blog-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 16px; border-radius: var(--radius-md);
+      background: #059669; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+    .wsl-blog-btn:hover { background: #047857; }
+    .footer-note { text-align: center; font-size: 11.5px; color: var(--text-muted); padding-bottom: 12px; }
+
+    .hidden { display: none !important; }
+    .print-header { display: none; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 12px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      .btn-label-pc { display: none; }
+      .ip-map-grid { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); }
+      .wsl-blog-box { flex-direction: column; text-align: center; }
+      .wsl-blog-btn { width: 100%; }
+    }
+    @media print {
+      body { background: #fff; font-size: 10.5pt; }
+      .topbar, .subnet-bar, .nav-tabs, .no-print, .wsl-bottom, .toast-wrap, .backdrop, .drawer, .modal-overlay {
+        display: none !important;
+      }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #94a3b8; break-inside: avoid; margin-bottom: 12px; }
+      .print-header { display: block !important; margin-bottom: 14px; border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <script id="embedded-ip-data" type="application/json">{}</script>
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <div class="app-wrap">
+    <!-- 상단 헤더 -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="./" class="brand" title="WorkSmart Lab 도구 모음으로 이동">
+          <div class="brand-badge">W</div>
+          <div>
+            <div class="brand-title">사내 IP 관리대장 (IPAM)</div>
+            <div class="brand-sub">254 비주얼 맵 · 충돌 감지 · ARP 대조 · WorkSmart Lab</div>
+          </div>
+        </a>
+
+        <div class="top-actions">
+          <a href="./" class="btn btn-outline">🏠 <span class="btn-label-pc">도구 모음</span></a>
+          <button class="btn btn-primary" onclick="quickAllocateNextIp()">⚡ <span class="btn-label-pc">다음 빈 IP 할당</span></button>
+          <button class="btn btn-dark" onclick="exportSelfContainedHtml()" title="현재 IP 대장이 포함된 단일 HTML 저장">💾 <span class="btn-label-pc">HTML 공유 저장</span></button>
+          <div class="dropdown-wrap">
+            <button class="btn btn-outline" onclick="toggleMenu(event)">📤 <span class="btn-label-pc">내보내기 · 백업</span> ▾</button>
+            <div id="export-menu" class="dropdown-menu">
+              <button class="dropdown-item" onclick="closeMenu(); exportIpCsv()">📊 전체 IP 대장 엑셀(CSV)</button>
+              <button class="dropdown-item" onclick="closeMenu(); exportReportCsv()">📑 대역별 수량 리포트 CSV</button>
+              <button class="dropdown-item" onclick="closeMenu(); copyReportSummary()">📋 보고용 IP 현황 요약 복사</button>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item" onclick="closeMenu(); exportJsonBackup()">🗂️ JSON 백업 다운로드</button>
+              <label class="dropdown-item" style="cursor:pointer;">
+                📥 JSON 불러오기 (복원)
+                <input type="file" accept=".json" style="display:none;" onchange="closeMenu(); handleJsonImport(event)" />
+              </label>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item" onclick="closeMenu(); confirmResetSample()">🔄 샘플 데이터 초기화</button>
+              <button class="dropdown-item" style="color:var(--danger);" onclick="closeMenu(); confirmClearAll()">🗑️ 현재 대역 IP 비우기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="print-header">
+        <h1 style="font-size:17pt; font-weight:800;">사내 네트워크 IP 할당 현황 및 최종 수량 리포트</h1>
+        <div id="print-meta" style="font-size:10pt; color:#475569; margin-top:4px;"></div>
+      </div>
+
+      <!-- 서브넷 대역 선택 바 -->
+      <section class="subnet-bar">
+        <div id="subnet-pills" class="subnet-pills"></div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-outline btn-sm" onclick="openSubnetModal(state.activeSubnetId)">⚙️ 현재 대역 설정</button>
+          <button class="btn btn-indigo btn-sm" onclick="openSubnetModal()">+ 대역(VLAN) 추가</button>
+        </div>
+      </section>
+
+      <!-- 중복/충돌 자동 경고 배너 -->
+      <div id="conflict-alert" class="alert-banner hidden">
+        <span id="conflict-alert-msg"></span>
+        <button class="btn btn-danger btn-sm" onclick="switchTab('table'); document.getElementById('f-status').value='충돌주의'; renderIpTable();">충돌 항목 보기</button>
+      </div>
+
+      <!-- 상단 KPI 요약 -->
+      <section id="kpi-section" class="kpi-grid"></section>
+
+      <!-- 메인 탭 -->
+      <nav class="nav-tabs" role="tablist">
+        <button id="tab-map" class="nav-tab active" onclick="switchTab('map')">🗺️ 254 IP 비주얼 맵</button>
+        <button id="tab-table" class="nav-tab" onclick="switchTab('table')">📋 IP 할당 대장</button>
+        <button id="tab-report" class="nav-tab" onclick="switchTab('report')">📊 대역별 최종 수량 리포트</button>
+        <button id="tab-audit" class="nav-tab" onclick="switchTab('audit')">🛡️ ARP 스캔 대조 · 일괄등록</button>
+        <button id="tab-calc" class="nav-tab" onclick="switchTab('calc')">🧮 서브넷(CIDR) 계산기</button>
+      </nav>
+
+      <!-- ========================================================= -->
+      <!-- [탭 1] 254 IP 비주얼 맵 -->
+      <!-- ========================================================= -->
+      <section id="panel-map" class="card">
+        <div class="card-head">
+          <div>
+            <div id="map-title" class="card-title">🗺️ 서브넷 IP 비주얼 맵 (.1 ~ .254)</div>
+            <div id="map-sub" style="font-size:11.5px; color:var(--text-sub); margin-top:2px;">빈 IP 칸을 클릭하면 즉시 신규 할당, 할당된 칸을 클릭하면 상세 정보를 수정할 수 있습니다.</div>
+          </div>
+          <div class="map-legend">
+            <span><i class="legend-dot" style="background:#334155;"></i>게이트웨이</span>
+            <span><i class="legend-dot" style="background:#dbeafe; border:1px solid #93c5fd;"></i>사용중(PC 등)</span>
+            <span><i class="legend-dot" style="background:#ede9fe; border:1px solid #c4b5fd;"></i>서버/장비</span>
+            <span><i class="legend-dot" style="background:#fef3c7; border:1px solid #fcd34d;"></i>예약</span>
+            <span><i class="legend-dot" style="background:#f0f9ff; border:1px dashed #7dd3fc;"></i>DHCP 풀</span>
+            <span><i class="legend-dot" style="background:#ffe4e6; border:1.5px solid #e11d48;"></i>충돌/중복</span>
+            <span><i class="legend-dot" style="background:#f8fafc; border:1px solid #e2e8f0;"></i>가용(빈 IP)</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="ip-map-grid" class="ip-map-grid"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- [탭 2] IP 할당 대장 (테이블) -->
+      <!-- ========================================================= -->
+      <section id="panel-table" class="hidden card">
+        <div class="filter-bar">
+          <input id="f-search" type="search" class="input-ctrl search-box" placeholder="IP, MAC 주소, 호스트명, 사용자, 부서, SAP 자산코드 검색..." oninput="renderIpTable()" />
+          <select id="f-scope" class="select-ctrl" onchange="renderIpTable()">
+            <option value="current">현재 선택 대역만</option>
+            <option value="all">전체 대역 통합</option>
+          </select>
+          <select id="f-type" class="select-ctrl" onchange="renderIpTable()">
+            <option value="all">전체 장비유형</option>
+            <option value="PC/노트북">PC/노트북</option>
+            <option value="서버">서버</option>
+            <option value="네트워크장비">네트워크장비</option>
+            <option value="프린터/복합기">프린터/복합기</option>
+            <option value="Wi-Fi AP">Wi-Fi AP</option>
+            <option value="CCTV/IoT">CCTV/IoT</option>
+          </select>
+          <select id="f-status" class="select-ctrl" onchange="renderIpTable()">
+            <option value="all">전체 상태</option>
+            <option value="사용중">사용중</option>
+            <option value="예약">예약</option>
+            <option value="미사용">미사용</option>
+            <option value="충돌주의">충돌주의</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="resetTableFilters()">초기화</button>
+          <button class="btn btn-primary btn-sm" onclick="openIpDrawer()">+ IP 등록</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>IP 주소</th>
+                <th>대역 / VLAN</th>
+                <th>상태</th>
+                <th>할당</th>
+                <th>장비유형</th>
+                <th>호스트명 / 장비명</th>
+                <th>MAC 주소</th>
+                <th>부서 / 사용자</th>
+                <th>위치 / SAP코드</th>
+                <th>비고</th>
+                <th class="center">작업</th>
+              </tr>
+            </thead>
+            <tbody id="ip-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- [탭 3] 대역별 최종 수량 리포트 -->
+      <!-- ========================================================= -->
+      <section id="panel-report" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card no-print">
+          <div class="card-head">
+            <div>
+              <div class="card-title">📊 대역별 · 장비유형별 · 부서별 최종 수량 리포트</div>
+              <div style="font-size:11.5px; color:var(--text-sub); margin-top:2px;">전체 서브넷의 고정 할당, DHCP 풀, 잔여 가용 IP와 사용률을 한눈에 집계합니다.</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="copyReportSummary()">📋 요약 텍스트 복사</button>
+              <button class="btn btn-excel btn-sm" onclick="exportReportCsv()">📊 리포트 CSV</button>
+              <button class="btn btn-dark btn-sm" onclick="printReport()">🖨️ A4 인쇄/PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">1. 서브넷(대역)별 IP 할당 및 잔여 가용 수량 현황</div>
+          </div>
+          <div class="table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>대역명 / VLAN</th>
+                  <th>네트워크 대역</th>
+                  <th>게이트웨이</th>
+                  <th>DHCP 풀</th>
+                  <th class="num">고정 사용중</th>
+                  <th class="num">예약</th>
+                  <th class="num">DHCP 예약수</th>
+                  <th class="num">잔여 가용 IP</th>
+                  <th class="num">사용률(%)</th>
+                </tr>
+              </thead>
+              <tbody id="rep-subnet-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">2. 장비유형별 IP 점유 수량</div></div>
+            <div class="table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>장비유형</th>
+                    <th class="num">사용중</th>
+                    <th class="num">예약</th>
+                    <th class="num">합계(개)</th>
+                    <th class="num">비중</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-type-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">3. 부서별 IP 할당 수량</div></div>
+            <div class="table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>부서명</th>
+                    <th class="num">PC/노트북</th>
+                    <th class="num">서버/장비</th>
+                    <th class="num">기타</th>
+                    <th class="num">합계(개)</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-dept-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- [탭 4] ARP / 스캔 결과 비인가 IP 대조 & 엑셀 일괄 등록 -->
+      <!-- ========================================================= -->
+      <section id="panel-audit" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">🛡️ ARP / 네트워크 스캔 비인가 IP 탐지기</div></div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:10px;">
+              <p style="font-size:12px; color:var(--text-sub); line-height:1.5;">
+                Windows <code>arp -a</code> 출력이나 IP 스캐너(IP + MAC) 결과를 그대로 붙여넣으면 현재 대장과 자동 대조해 <strong>미등록(비인가) IP</strong>와 <strong>MAC 주소 불일치 장비</strong>를 즉시 검출합니다.
+              </p>
+              <textarea id="arp-input" rows="8" class="input-ctrl mono" placeholder="예시 (arp -a 결과 그대로 붙여넣기 가능):
+  192.168.10.10         00-1a-2b-3c-4d-10     동적
+  192.168.10.11         aa-bb-cc-dd-ee-99     동적
+  192.168.10.77         f0-18-98-11-22-33     동적"></textarea>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary" onclick="runArpAudit()">🔍 비인가 IP 대조 실행</button>
+                <button class="btn btn-outline" onclick="fillSampleArp()">예시 데이터 채우기</button>
+              </div>
+              <div id="arp-result"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">📥 엑셀 복사·붙여넣기 일괄 등록</div></div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:10px;">
+              <p style="font-size:12px; color:var(--text-sub); line-height:1.5;">
+                엑셀에서 여러 행을 복사해 붙여넣으면 현재 선택된 대역 또는 IP 기준으로 자동 매칭하여 일괄 등록합니다.<br/>
+                컬럼 순서(탭/쉼표 구분):<br/>
+                <code>IP주소, 호스트명, MAC주소, 장비유형, 부서, 사용자, 위치, 할당방식(고정/DHCP예약), 상태, SAP자산코드, 비고</code>
+              </p>
+              <textarea id="bulk-input" rows="8" class="input-ctrl mono" placeholder="192.168.10.25,PC-IT-05,00:1A:2B:3C:4D:25,PC/노트북,정보기술팀,홍길동,본사 5층,고정,사용중,10000105-0,신규 지급"></textarea>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-excel" onclick="runBulkImport()">+ 일괄 등록/업데이트</button>
+                <button class="btn btn-outline" onclick="downloadBulkTemplate()">양식 CSV 받기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- [탭 5] 서브넷(CIDR) 계산기 -->
+      <!-- ========================================================= -->
+      <section id="panel-calc" class="hidden card">
+        <div class="card-head"><div class="card-title">🧮 IPv4 서브넷(CIDR) 계산기</div></div>
+        <div class="card-body" style="display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="field" style="width:200px;">
+              <label>기준 IPv4 주소</label>
+              <input id="calc-ip" type="text" class="input-ctrl mono" value="192.168.10.1" oninput="runSubnetCalc()" />
+            </div>
+            <div class="field" style="width:150px;">
+              <label>CIDR 프리픽스</label>
+              <select id="calc-cidr" class="select-ctrl mono" onchange="runSubnetCalc()">
+                <option value="24" selected>/24 (254 호스트)</option>
+                <option value="25">/25 (126 호스트)</option>
+                <option value="26">/26 (62 호스트)</option>
+                <option value="27">/27 (30 호스트)</option>
+                <option value="28">/28 (14 호스트)</option>
+                <option value="29">/29 (6 호스트)</option>
+                <option value="30">/30 (2 호스트)</option>
+                <option value="23">/23 (510 호스트)</option>
+                <option value="22">/22 (1,022 호스트)</option>
+                <option value="16">/16 (65,534 호스트)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="runSubnetCalc()">계산하기</button>
+          </div>
+          <div id="calc-output" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- 하단 워크스마트 랩 블로그 안내 박스 & 공통 쿠팡 배너 -->
+      <section class="wsl-bottom">
+        <div class="wsl-blog-box">
+          <p style="font-size:13px; color:#334155; font-weight:500;">
+            각 프로그램의 자세한 사용법과 상세 설명은 <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="text-link">워크스마트 랩 블로그</a>에서 확인하실 수 있습니다.
+          </p>
+          <a href="https://blog.naver.com/sosapdlfrl" target="_blank" rel="noopener noreferrer" class="wsl-blog-btn">
+            <span>🏠</span>
+            <span>워크스마트 랩 블로그 가기</span>
+          </a>
+        </div>
+
+        <div id="wsl-banner-wrap">
+          <script src="https://ads-partners.coupang.com/g.js"></script>
+          <script src="./coupang_banner.js" data-category="default"></script>
+        </div>
+
+        <p class="footer-note">
+          모든 사내 IP·MAC 정보는 외부 서버 전송 없이 본인 브라우저 로컬에만 안전하게 저장됩니다.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- 우측 IP 상세/등록 드로어 -->
+  <div id="drawer-backdrop" class="backdrop" onclick="closeIpDrawer()"></div>
+  <aside id="ip-drawer" class="drawer">
+    <div class="drawer-head">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <strong id="drawer-title" style="font-size:15px;">IP 등록</strong>
+        <span id="drawer-ip-badge" class="badge b-use mono hidden"></span>
+      </div>
+      <button class="btn-ghost" onclick="closeIpDrawer()">✕</button>
+    </div>
+
+    <form id="ip-form" class="drawer-body" onsubmit="saveIpForm(event)">
+      <div class="form-grid-2">
+        <div class="field">
+          <label>소속 대역 (서브넷)</label>
+          <select id="in-subnetId" class="select-ctrl" onchange="onDrawerSubnetChange()"></select>
+        </div>
+        <div class="field">
+          <label>IP 주소 *</label>
+          <input id="in-ip" type="text" class="input-ctrl mono" placeholder="192.168.10.20" required />
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label>운용 상태</label>
+          <select id="in-status" class="select-ctrl">
+            <option value="사용중">사용중</option>
+            <option value="예약">예약</option>
+            <option value="미사용">미사용</option>
+            <option value="충돌주의">충돌주의</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>할당 방식</label>
+          <select id="in-alloc" class="select-ctrl">
+            <option value="고정">고정 (Static)</option>
+            <option value="DHCP예약">DHCP 예약</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>장비유형</label>
+          <select id="in-type" class="select-ctrl">
+            <option value="PC/노트북">PC/노트북</option>
+            <option value="서버">서버</option>
+            <option value="네트워크장비">네트워크장비</option>
+            <option value="프린터/복합기">프린터/복합기</option>
+            <option value="Wi-Fi AP">Wi-Fi AP</option>
+            <option value="CCTV/IoT">CCTV/IoT</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>호스트명 / 장비명 *</label>
+          <input id="in-host" type="text" class="input-ctrl" placeholder="예: PC-IT-01 / ERP-DB-01" required />
+        </div>
+        <div class="field">
+          <label>MAC 주소 (자동 포맷)</label>
+          <input id="in-mac" type="text" class="input-ctrl mono" placeholder="AA:BB:CC:DD:EE:FF" onblur="this.value=formatMac(this.value)" />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>부서명</label>
+          <input id="in-dept" type="text" class="input-ctrl" placeholder="예: 정보기술팀" />
+        </div>
+        <div class="field">
+          <label>사용자 / 담당자</label>
+          <input id="in-user" type="text" class="input-ctrl" placeholder="예: 홍길동 (공용 시 공란)" />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>설치 위치</label>
+          <input id="in-loc" type="text" class="input-ctrl" placeholder="예: 본사 5층 / 서버실 랙2" />
+        </div>
+        <div class="field">
+          <label>SAP 자산코드 (선택 연동)</label>
+          <input id="in-sapCode" type="text" class="input-ctrl mono" placeholder="예: 10000101-0" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>비고 / 포트·방화벽 정책 메모</label>
+        <textarea id="in-note" rows="3" class="input-ctrl" placeholder="예: 스위치 Gi1/0/14 연결, 외부 VPN 허용 정책 적용"></textarea>
+      </div>
+    </form>
+
+    <div class="drawer-foot">
+      <button id="btn-drawer-del" type="button" class="btn btn-danger btn-sm hidden" onclick="confirmDeleteIp(editingIpId)">삭제</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button type="button" class="btn btn-outline" onclick="closeIpDrawer()">취소</button>
+        <button type="submit" form="ip-form" class="btn btn-primary">저장하기</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 공통 모달 -->
+  <div id="modal-overlay" class="modal-overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modal-title">알림</span>
+        <button class="btn-ghost" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+     * 1. 상수 및 유틸리티
+     * ========================================================= */
+    const STORAGE_KEY = 'worksmart_ip_manager_v1';
+    const DEVICE_TYPES = ['PC/노트북', '서버', '네트워크장비', '프린터/복합기', 'Wi-Fi AP', 'CCTV/IoT'];
+
+    let state = null;
+    let activeTab = 'map';
+    let editingIpId = null;
+    let undoSnapshot = null;
+
+    function uid(p = 'ip') { return `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`; }
+    function esc(s) {
+      if (s === null || s === undefined) return '';
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function nowStamp() {
+      const d = new Date();
+      return `${todayStr()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function ipToInt(ip) {
+      const p = String(ip || '').trim().split('.').map(Number);
+      if (p.length !== 4 || p.some(n => isNaN(n) || n < 0 || n > 255)) return 0;
+      return (((p[0] << 24) >>> 0) + (p[1] << 16) + (p[2] << 8) + p[3]) >>> 0;
+    }
+    function intToIp(num) {
+      return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join('.');
+    }
+    function isValidIpv4(ip) {
+      const p = String(ip || '').trim().split('.');
+      return p.length === 4 && p.every(x => /^\d+$/.test(x) && Number(x) >= 0 && Number(x) <= 255);
+    }
+    function getLastOctet(ip) {
+      const p = String(ip || '').trim().split('.');
+      return p.length === 4 ? Number(p[3]) : -1;
+    }
+    function formatMac(raw) {
+      const hex = String(raw || '').replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+      if (hex.length !== 12) return String(raw || '').trim().toUpperCase();
+      return hex.match(/.{2}/g).join(':');
+    }
+
+    function pushUndo() { undoSnapshot = JSON.stringify(state); }
+    function doUndo() {
+      if (!undoSnapshot) return;
+      state = JSON.parse(undoSnapshot);
+      undoSnapshot = null;
+      saveLocal();
+      renderAll();
+      toast('이전 상태로 되돌렸습니다.', 'info');
+    }
+
+    function toast(msg, type = 'info', allowUndo = false) {
+      const bg = { info:'#0f172a', success:'#059669', warning:'#d97706', error:'#e11d48' }[type] || '#0f172a';
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.style.background = bg;
+      el.innerHTML = `<span>${esc(msg)}</span>`;
+      if (allowUndo && undoSnapshot) {
+        const b = document.createElement('button');
+        b.className = 'toast-undo'; b.textContent = '실행 취소';
+        b.onclick = () => { el.remove(); doUndo(); };
+        el.appendChild(b);
+      }
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, allowUndo ? 5000 : 3000);
+    }
+
+    /* =========================================================
+     * 2. 초기 샘플 데이터 (범용 사내 네트워크 3개 대역)
+     * ========================================================= */
+    function createSampleState() {
+      return {
+        activeSubnetId: 'sub_office',
+        lastModified: new Date().toISOString(),
+        subnets: [
+          { id: 'sub_office', name: '본사 업무망', vlan: 'VLAN 10', prefix: '192.168.10', gateway: 1, dhcpStart: 150, dhcpEnd: 220, dns: '168.126.63.1', desc: '본사 사무실 PC·노트북·복합기 대역' },
+          { id: 'sub_server', name: '서버 · 인프라망', vlan: 'VLAN 20', prefix: '192.168.20', gateway: 1, dhcpStart: 0, dhcpEnd: 0, dns: '192.168.20.10', desc: 'ERP·그룹웨어·백업 서버 및 코어 스위치' },
+          { id: 'sub_plant', name: '제1사업장(공장)망', vlan: 'VLAN 30', prefix: '10.10.30', gateway: 1, dhcpStart: 200, dhcpEnd: 240, dns: '8.8.8.8', desc: '생산라인 MES 단말기·바코드 프린터·CCTV' }
+        ],
+        records: [
+          { id: 'r1', subnetId: 'sub_office', ip: '192.168.10.1', status: '사용중', alloc: '고정', type: '네트워크장비', host: 'GW-OFFICE-FW01', mac: '00:1A:2B:3C:4D:01', dept: '정보기술팀', user: '인프라', loc: '서버실 랙1', sapCode: '', note: '본사 업무망 기본 게이트웨이 (방화벽)' },
+          { id: 'r2', subnetId: 'sub_office', ip: '192.168.10.10', status: '사용중', alloc: '고정', type: 'PC/노트북', host: 'PC-IT-01', mac: '00:1A:2B:3C:4D:10', dept: '정보기술팀', user: '홍길동', loc: '본사 5층', sapCode: '10000101-0', note: 'ERP 운영 메인 PC' },
+          { id: 'r3', subnetId: 'sub_office', ip: '192.168.10.11', status: '사용중', alloc: '고정', type: 'PC/노트북', host: 'PC-SALES-01', mac: '00:1A:2B:3C:4D:11', dept: '영업1팀', user: '김민수', loc: '본사 4층', sapCode: '10000102-0', note: '영업 1팀 고정 IP' },
+          { id: 'r4', subnetId: 'sub_office', ip: '192.168.10.12', status: '사용중', alloc: '고정', type: 'PC/노트북', host: 'PC-MKT-02', mac: '00:1A:2B:3C:4D:12', dept: '마케팅팀', user: '최유진', loc: '본사 4층', sapCode: '10000120-0', note: '' },
+          { id: 'r5', subnetId: 'sub_office', ip: '192.168.10.50', status: '사용중', alloc: '고정', type: '프린터/복합기', host: 'MFP-4F-COLOR', mac: 'A4:5E:60:11:22:50', dept: '경영지원팀', user: '공용', loc: '본사 4층 OA존', sapCode: '', note: '컬러 복합기 (스캔 SMB 연동)' },
+          { id: 'r6', subnetId: 'sub_office', ip: '192.168.10.51', status: '사용중', alloc: '고정', type: '프린터/복합기', host: 'MFP-5F-MONO', mac: 'A4:5E:60:11:22:51', dept: '경영지원팀', user: '공용', loc: '본사 5층 OA존', sapCode: '', note: '흑백 복합기' },
+          { id: 'r7', subnetId: 'sub_office', ip: '192.168.10.100', status: '사용중', alloc: '고정', type: 'Wi-Fi AP', host: 'AP-5F-MEETING', mac: 'B8:27:EB:44:55:01', dept: '정보기술팀', user: '인프라', loc: '5층 대회의실', sapCode: '', note: 'PoE 포트 12번' },
+          { id: 'r8', subnetId: 'sub_office', ip: '192.168.10.20', status: '예약', alloc: '고정', type: 'PC/노트북', host: 'PC-NEW-EMP', mac: '', dept: '경영지원팀', user: '신규입사 예정', loc: '본사 5층', sapCode: '10000118-0', note: '다음 주 입사자 배정 예약' },
+
+          { id: 'r9', subnetId: 'sub_server', ip: '192.168.20.1', status: '사용중', alloc: '고정', type: '네트워크장비', host: 'CORE-L3-SW01', mac: '00:1B:44:11:3A:01', dept: '정보기술팀', user: '인프라', loc: '전산실 메인랙', sapCode: '', note: 'L3 코어 스위치' },
+          { id: 'r10', subnetId: 'sub_server', ip: '192.168.20.10', status: '사용중', alloc: '고정', type: '서버', host: 'SVR-AD-DNS01', mac: '00:50:56:AA:10:10', dept: '정보기술팀', user: '인프라', loc: '전산실 랙1', sapCode: '', note: '사내 AD / 내부 DNS 서버' },
+          { id: 'r11', subnetId: 'sub_server', ip: '192.168.20.20', status: '사용중', alloc: '고정', type: '서버', host: 'SVR-ERP-PRD', mac: '00:50:56:AA:10:20', dept: '정보기술팀', user: '인프라', loc: '전산실 랙2', sapCode: '', note: '운영 ERP DB/AP 서버' },
+          { id: 'r12', subnetId: 'sub_server', ip: '192.168.20.30', status: '사용중', alloc: '고정', type: '서버', host: 'SVR-NAS-BACKUP', mac: '00:11:32:BB:20:30', dept: '정보기술팀', user: '인프라', loc: '전산실 랙2', sapCode: '', note: '일일 백업 NAS (RAID6)' },
+
+          { id: 'r13', subnetId: 'sub_plant', ip: '10.10.30.1', status: '사용중', alloc: '고정', type: '네트워크장비', host: 'GW-PLANT-VPN', mac: '00:1A:2B:99:30:01', dept: '정보기술팀', user: '인프라', loc: '공장 통신실', sapCode: '', note: '본사-공장 IPsec VPN 게이트웨이' },
+          { id: 'r14', subnetId: 'sub_plant', ip: '10.10.30.15', status: '사용중', alloc: '고정', type: 'PC/노트북', host: 'MES-LINE1-PC', mac: 'D8:BB:C1:30:00:15', dept: '생산관리팀', user: '박서준', loc: '1공장 포장라인', sapCode: '10000045-0', note: '생산실적 입력 단말' },
+          { id: 'r15', subnetId: 'sub_plant', ip: '10.10.30.80', status: '사용중', alloc: '고정', type: 'CCTV/IoT', host: 'NVR-PLANT-01', mac: 'C0:56:E3:88:30:80', dept: '생산관리팀', user: '보안공용', loc: '공장 경비실', sapCode: '', note: '출입구 CCTV 녹화기' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const emb = document.getElementById('embedded-ip-data')?.textContent?.trim();
+        if (emb && emb !== '{}') {
+          const parsed = JSON.parse(emb);
+          if (parsed && Array.isArray(parsed.subnets) && parsed.subnets.length) {
+            state = parsed; saveLocal(false); return;
+          }
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.subnets) && parsed.subnets.length) {
+            state = parsed; return;
+          }
+        }
+      } catch (e) {}
+      state = createSampleState();
+      saveLocal(false);
+    }
+
+    function saveLocal(updateTime = true) {
+      if (updateTime) state.lastModified = new Date().toISOString();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {
+        toast('로컬 저장 공간이 부족합니다. JSON 백업을 권장합니다.', 'warning');
+      }
+    }
+
+    function getActiveSubnet() {
+      return state.subnets.find(s => s.id === state.activeSubnetId) || state.subnets[0];
+    }
+
+    /* =========================================================
+     * 3. 중복/충돌 탐지 & 다음 빈 IP 추천
+     * ========================================================= */
+    function detectConflicts() {
+      const ipCount = new Map();
+      const macCount = new Map();
+      state.records.forEach(r => {
+        if (r.status === '미사용') return;
+        const ip = (r.ip || '').trim();
+        if (ip) ipCount.set(ip, (ipCount.get(ip) || 0) + 1);
+        const mac = formatMac(r.mac || '');
+        if (mac && mac.length === 17) macCount.set(mac, (macCount.get(mac) || 0) + 1);
+      });
+      const dupIps = new Set([...ipCount.entries()].filter(([, c]) => c > 1).map(([k]) => k));
+      const dupMacs = new Set([...macCount.entries()].filter(([, c]) => c > 1).map(([k]) => k));
+      const conflictIds = new Set(state.records.filter(r =>
+        r.status === '충돌주의' || dupIps.has((r.ip || '').trim()) || dupMacs.has(formatMac(r.mac || ''))
+      ).map(r => r.id));
+      return { dupIps, dupMacs, conflictIds };
+    }
+
+    function isInDhcpPool(sub, hostNum) {
+      const s = Number(sub.dhcpStart) || 0;
+      const e = Number(sub.dhcpEnd) || 0;
+      return s > 0 && e >= s && hostNum >= s && hostNum <= e;
+    }
+
+    function findNextFreeIp(sub) {
+      const usedSet = new Set(
+        state.records
+          .filter(r => r.subnetId === sub.id && r.status !== '미사용')
+          .map(r => getLastOctet(r.ip))
+      );
+      usedSet.add(Number(sub.gateway) || 1);
+      // 일반 업무 IP는 2~254 중 DHCP 풀을 피해 첫 빈 번호 추천
+      for (let i = 2; i <= 254; i++) {
+        if (!usedSet.has(i) && !isInDhcpPool(sub, i)) {
+          return `${sub.prefix}.${i}`;
+        }
+      }
+      return null;
+    }
+
+    function quickAllocateNextIp() {
+      const sub = getActiveSubnet();
+      const nextIp = findNextFreeIp(sub);
+      if (!nextIp) {
+        toast(`[${sub.name}] 대역에 남은 가용 고정 IP가 없습니다.`, 'warning');
+        return;
+      }
+      openIpDrawer(null, nextIp);
+      toast(`다음 빈 IP(${nextIp})를 자동 추천했습니다.`, 'info');
+    }
+
+    /* =========================================================
+     * 4. 렌더링 엔진
+     * ========================================================= */
+    function switchTab(tab) {
+      activeTab = tab;
+      ['map', 'table', 'report', 'audit', 'calc'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'map') renderIpMap();
+      if (tab === 'table') renderIpTable();
+      if (tab === 'report') renderReport();
+      if (tab === 'calc') runSubnetCalc();
+    }
+
+    function renderAll() {
+      if (!state.subnets.length) state = createSampleState();
+      if (!state.subnets.some(s => s.id === state.activeSubnetId)) state.activeSubnetId = state.subnets[0].id;
+      renderSubnetBar();
+      renderConflictAlert();
+      renderKpi();
+      renderIpMap();
+      renderIpTable();
+      renderReport();
+    }
+
+    function renderSubnetBar() {
+      document.getElementById('subnet-pills').innerHTML = state.subnets.map(s => {
+        const cnt = state.records.filter(r => r.subnetId === s.id && r.status !== '미사용').length;
+        const active = s.id === state.activeSubnetId ? 'active' : '';
+        return `
+          <button type="button" class="subnet-pill ${active}" onclick="selectSubnet('${s.id}')">
+            <span>${esc(s.name)}</span>
+            <span class="mono" style="opacity:0.8; font-size:11px;">${esc(s.prefix)}.0/24</span>
+            <span style="font-size:10.5px; opacity:0.85;">(${cnt})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSubnet(id) {
+      state.activeSubnetId = id;
+      saveLocal(false);
+      renderAll();
+    }
+
+    function renderConflictAlert() {
+      const { dupIps, dupMacs, conflictIds } = detectConflicts();
+      const box = document.getElementById('conflict-alert');
+      if (dupIps.size === 0 && dupMacs.size === 0 && conflictIds.size === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      const parts = [];
+      if (dupIps.size) parts.push(`IP 중복 ${dupIps.size}건 (${[...dupIps].join(', ')})`);
+      if (dupMacs.size) parts.push(`MAC 중복 ${dupMacs.size}건`);
+      if (!parts.length) parts.push(`충돌주의 표시 ${conflictIds.size}건`);
+      document.getElementById('conflict-alert-msg').textContent = `⚠️ 네트워크 충돌/중복 감지: ${parts.join(' · ')}`;
+      box.classList.remove('hidden');
+    }
+
+    function calcSubnetStats(sub) {
+      const recs = state.records.filter(r => r.subnetId === sub.id && r.status !== '미사용');
+      const inUse = recs.filter(r => r.status === '사용중').length;
+      const reserved = recs.filter(r => r.status === '예약').length;
+      const dhcpCount = (sub.dhcpStart > 0 && sub.dhcpEnd >= sub.dhcpStart) ? (sub.dhcpEnd - sub.dhcpStart + 1) : 0;
+      const occupiedHostSet = new Set(recs.map(r => getLastOctet(r.ip)));
+      occupiedHostSet.add(Number(sub.gateway) || 1);
+      if (dhcpCount > 0) {
+        for (let i = sub.dhcpStart; i <= sub.dhcpEnd; i++) occupiedHostSet.add(i);
+      }
+      const freeCount = Math.max(0, 254 - occupiedHostSet.size);
+      const utilPct = Math.round(((254 - freeCount) / 254) * 100);
+      return { total: 254, inUse, reserved, dhcpCount, freeCount, utilPct, activeCount: recs.length };
+    }
+
+    function renderKpi() {
+      const sub = getActiveSubnet();
+      const st = calcSubnetStats(sub);
+      const allActive = state.records.filter(r => r.status !== '미사용').length;
+      const nextIp = findNextFreeIp(sub) || '없음';
+
+      document.getElementById('kpi-section').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">현재 대역 할당 / 전체 대역</div>
+          <div class="kpi-value">${st.activeCount}<span style="font-size:13px; color:var(--text-muted);"> / ${allActive}개</span></div>
+          <div class="kpi-sub">${esc(sub.name)} (${esc(sub.vlan || '-')})</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">사용중 / 예약 IP</div>
+          <div class="kpi-value" style="color:var(--indigo);">${st.inUse} <span style="font-size:14px; color:var(--text-muted);">/</span> <span style="color:var(--warning);">${st.reserved}</span></div>
+          <div class="kpi-sub">GW: ${esc(sub.prefix)}.${sub.gateway || 1}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">DHCP 자동 할당 풀</div>
+          <div class="kpi-value" style="color:#0369a1;">${st.dhcpCount}<span style="font-size:13px; font-weight:600;"> 개</span></div>
+          <div class="kpi-sub">${st.dhcpCount ? `.${sub.dhcpStart} ~ .${sub.dhcpEnd}` : 'DHCP 풀 미설정'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">잔여 가용 고정 IP (사용률)</div>
+          <div class="kpi-value" style="color:${st.freeCount < 20 ? 'var(--danger)' : 'var(--success)'};">${st.freeCount}<span style="font-size:13px;"> 개 (${st.utilPct}%)</span></div>
+          <div class="kpi-sub">254개 중 즉시 할당 가능</div>
+        </div>
+        <div class="kpi-card" style="cursor:pointer;" onclick="quickAllocateNextIp()" title="클릭하여 다음 빈 IP 바로 할당">
+          <div class="kpi-label">⚡ 다음 추천 가용 IP</div>
+          <div class="kpi-value mono" style="font-size:16px; color:var(--primary); padding-top:4px;">${esc(nextIp)}</div>
+          <div class="kpi-sub">클릭하면 즉시 할당 창 열림</div>
+        </div>
+      `;
+    }
+
+    function renderIpMap() {
+      const sub = getActiveSubnet();
+      document.getElementById('map-title').textContent = `🗺️ ${sub.name} (${sub.prefix}.1 ~ .254) 비주얼 맵`;
+      document.getElementById('map-sub').textContent = `${sub.desc || ''} · 게이트웨이: ${sub.prefix}.${sub.gateway || 1} · DNS: ${sub.dns || '-'}`;
+
+      const { conflictIds } = detectConflicts();
+      const mapByOctet = new Map();
+      state.records.filter(r => r.subnetId === sub.id && r.status !== '미사용').forEach(r => {
+        const oct = getLastOctet(r.ip);
+        if (oct >= 1 && oct <= 254) {
+          if (!mapByOctet.has(oct)) mapByOctet.set(oct, []);
+          mapByOctet.get(oct).push(r);
+        }
+      });
+
+      let html = '';
+      for (let i = 1; i <= 254; i++) {
+        const fullIp = `${sub.prefix}.${i}`;
+        const list = mapByOctet.get(i) || [];
+        const isGw = i === (Number(sub.gateway) || 1);
+        const inDhcp = isInDhcpPool(sub, i);
+
+        let cls = 'cell-free';
+        let tag = inDhcp ? 'DHCP' : '';
+        let titleTxt = `${fullIp} (미할당 - 클릭하여 등록)`;
+        let clickAttr = `openIpDrawer(null, '${fullIp}')`;
+
+        if (list.length > 0) {
+          const rec = list[0];
+          const isConf = list.length > 1 || conflictIds.has(rec.id);
+          if (isConf) {
+            cls = 'cell-conflict';
+            tag = list.length > 1 ? `중복(${list.length})` : '충돌';
+          } else if (isGw) {
+            cls = 'cell-gw';
+            tag = 'GW';
+          } else if (rec.status === '예약') {
+            cls = 'cell-reserved';
+            tag = rec.user || rec.host;
+          } else if (rec.type === '서버' || rec.type === '네트워크장비') {
+            cls = 'cell-server';
+            tag = rec.host;
+          } else {
+            cls = 'cell-use';
+            tag = rec.user || rec.host;
+          }
+          titleTxt = `${fullIp} | ${rec.host} (${rec.type}) | ${rec.dept || ''} ${rec.user || ''} | MAC: ${rec.mac || '-'}`;
+          clickAttr = `openIpDrawer('${rec.id}')`;
+        } else if (isGw) {
+          cls = 'cell-gw';
+          tag = 'GW';
+          titleTxt = `${fullIp} (게이트웨이 - 클릭하여 정보 등록)`;
+        } else if (inDhcp) {
+          cls = 'cell-dhcp';
+          tag = 'DHCP';
+          titleTxt = `${fullIp} (DHCP 자동할당 구간 - 클릭하여 예외 고정 할당)`;
+        }
+
+        html += `
+          <button type="button" class="ip-cell ${cls}" title="${esc(titleTxt)}" onclick="${clickAttr}">
+            <span class="ip-cell-num mono">.${i}</span>
+            <span class="ip-cell-tag">${esc(tag)}</span>
+          </button>
+        `;
+      }
+      document.getElementById('ip-map-grid').innerHTML = html;
+    }
+
+    function resetTableFilters() {
+      document.getElementById('f-search').value = '';
+      document.getElementById('f-scope').value = 'current';
+      document.getElementById('f-type').value = 'all';
+      document.getElementById('f-status').value = 'all';
+      renderIpTable();
+    }
+
+    function renderIpTable() {
+      const q = (document.getElementById('f-search').value || '').trim().toLowerCase();
+      const scope = document.getElementById('f-scope').value;
+      const ty = document.getElementById('f-type').value;
+      const st = document.getElementById('f-status').value;
+      const { conflictIds } = detectConflicts();
+
+      const list = state.records.filter(r => {
+        if (scope === 'current' && r.subnetId !== state.activeSubnetId) return false;
+        if (ty !== 'all' && r.type !== ty) return false;
+        if (st !== 'all') {
+          if (st === '충돌주의') {
+            if (!conflictIds.has(r.id)) return false;
+          } else if (r.status !== st) return false;
+        }
+        if (q) {
+          const hay = `${r.ip} ${r.mac} ${r.host} ${r.type} ${r.dept} ${r.user} ${r.loc} ${r.sapCode} ${r.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => ipToInt(a.ip) - ipToInt(b.ip));
+
+      const tbody = document.getElementById('ip-tbody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="center" style="padding:36px; color:var(--text-muted);">조건에 맞는 IP 할당 내역이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => {
+        const sub = state.subnets.find(s => s.id === r.subnetId);
+        const isConf = conflictIds.has(r.id);
+        const stCls = isConf ? 'b-err' : (r.status === '사용중' ? 'b-use' : r.status === '예약' ? 'b-res' : 'b-free');
+        const stTxt = isConf ? '충돌/중복' : r.status;
+        return `
+          <tr style="cursor:pointer; ${isConf ? 'background:#fff1f2;' : ''}" onclick="openIpDrawer('${r.id}')">
+            <td class="mono" style="font-weight:800; color:${isConf ? 'var(--danger)' : 'var(--primary)'};">${esc(r.ip)}</td>
+            <td style="font-size:11.5px; color:var(--text-sub);">${esc(sub ? sub.name : '-')}</td>
+            <td><span class="badge ${stCls}">${esc(stTxt)}</span></td>
+            <td><span class="badge ${r.alloc === 'DHCP예약' ? 'b-dhcp' : 'b-free'}">${esc(r.alloc || '고정')}</span></td>
+            <td><strong>${esc(r.type)}</strong></td>
+            <td><strong>${esc(r.host)}</strong></td>
+            <td class="mono" style="color:var(--text-sub);">${esc(r.mac || '-')}</td>
+            <td>${esc(r.dept || '-')} / <strong>${esc(r.user || '공용')}</strong></td>
+            <td style="font-size:11.5px;">${esc(r.loc || '-')}${r.sapCode ? ` <span class="mono" style="color:var(--indigo);">[${esc(r.sapCode)}]</span>` : ''}</td>
+            <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; color:var(--text-muted);">${esc(r.note || '-')}</td>
+            <td class="center" onclick="event.stopPropagation()">
+              <button class="btn-ghost" title="수정" onclick="openIpDrawer('${r.id}')">✎</button>
+              <button class="btn-ghost" style="color:var(--danger);" title="삭제" onclick="confirmDeleteIp('${r.id}')">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================
+     * 5. 대역별 최종 수량 리포트
+     * ========================================================= */
+    function renderReport() {
+      document.getElementById('print-meta').textContent = `출력일시: ${nowStamp()} | 관리 대역: ${state.subnets.length}개 | 총 활성 할당: ${state.records.filter(r => r.status !== '미사용').length}개`;
+
+      // 1) 대역별 집계
+      let tUse = 0, tRes = 0, tDhcp = 0, tFree = 0, tTotal = 0;
+      document.getElementById('rep-subnet-tbody').innerHTML = state.subnets.map(s => {
+        const st = calcSubnetStats(s);
+        tUse += st.inUse; tRes += st.reserved; tDhcp += st.dhcpCount; tFree += st.freeCount; tTotal += st.total;
+        return `
+          <tr>
+            <td><strong>${esc(s.name)}</strong> <span style="font-size:11px; color:var(--text-muted);">${esc(s.vlan || '')}</span></td>
+            <td class="mono">${esc(s.prefix)}.0/24</td>
+            <td class="mono">${esc(s.prefix)}.${s.gateway || 1}</td>
+            <td class="mono">${st.dhcpCount ? `.${s.dhcpStart}~.${s.dhcpEnd}` : '-'}</td>
+            <td class="num" style="font-weight:700; color:var(--indigo);">${st.inUse}</td>
+            <td class="num">${st.reserved}</td>
+            <td class="num">${st.dhcpCount}</td>
+            <td class="num" style="font-weight:800; color:${st.freeCount < 20 ? 'var(--danger)' : 'var(--success)'};">${st.freeCount}</td>
+            <td class="num" style="font-weight:700;">${st.utilPct}%</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="total-row">
+          <td colspan="4">전체 대역 최종 합계 (${state.subnets.length}개 대역 / 총 ${tTotal} IP)</td>
+          <td class="num">${tUse}</td>
+          <td class="num">${tRes}</td>
+          <td class="num">${tDhcp}</td>
+          <td class="num">${tFree}</td>
+          <td class="num">${tTotal ? Math.round(((tTotal - tFree) / tTotal) * 100) : 0}%</td>
+        </tr>
+      `;
+
+      // 2) 장비유형별 집계
+      const activeRecs = state.records.filter(r => r.status !== '미사용');
+      const totalActive = activeRecs.length || 1;
+      let sumU = 0, sumR = 0;
+      document.getElementById('rep-type-tbody').innerHTML = DEVICE_TYPES.map(ty => {
+        const sub = activeRecs.filter(r => r.type === ty);
+        const u = sub.filter(r => r.status === '사용중').length;
+        const r = sub.filter(r => r.status === '예약').length;
+        sumU += u; sumR += r;
+        const pct = Math.round((sub.length / totalActive) * 100);
+        return `
+          <tr>
+            <td><strong>${esc(ty)}</strong></td>
+            <td class="num">${u}</td>
+            <td class="num">${r}</td>
+            <td class="num" style="font-weight:800;">${sub.length}</td>
+            <td class="num">${activeRecs.length ? pct + '%' : '0%'}</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="total-row">
+          <td>합계</td>
+          <td class="num">${sumU}</td>
+          <td class="num">${sumR}</td>
+          <td class="num">${activeRecs.length}</td>
+          <td class="num">100%</td>
+        </tr>
+      `;
+
+      // 3) 부서별 집계
+      const depts = Array.from(new Set(activeRecs.map(r => r.dept || '미지정'))).sort();
+      let dPc = 0, dSrv = 0, dEtc = 0;
+      document.getElementById('rep-dept-tbody').innerHTML = depts.map(dp => {
+        const sub = activeRecs.filter(r => (r.dept || '미지정') === dp);
+        const pc = sub.filter(r => r.type === 'PC/노트북').length;
+        const srv = sub.filter(r => r.type === '서버' || r.type === '네트워크장비').length;
+        const etc = sub.length - pc - srv;
+        dPc += pc; dSrv += srv; dEtc += etc;
+        return `
+          <tr>
+            <td><strong>${esc(dp)}</strong></td>
+            <td class="num">${pc || '-'}</td>
+            <td class="num">${srv || '-'}</td>
+            <td class="num">${etc || '-'}</td>
+            <td class="num" style="font-weight:800;">${sub.length}</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="total-row">
+          <td>합계</td>
+          <td class="num">${dPc}</td>
+          <td class="num">${dSrv}</td>
+          <td class="num">${dEtc}</td>
+          <td class="num">${activeRecs.length}</td>
+        </tr>
+      `;
+    }
+
+    function printReport() {
+      switchTab('report');
+      setTimeout(() => window.print(), 120);
+    }
+
+    /* =========================================================
+     * 6. ARP / 스캔 비인가 IP 대조 & 엑셀 일괄 등록
+     * ========================================================= */
+    function fillSampleArp() {
+      document.getElementById('arp-input').value = [
+        '  192.168.10.10         00-1a-2b-3c-4d-10     동적',
+        '  192.168.10.11         aa-bb-cc-dd-ee-99     동적',
+        '  192.168.10.77         f0-18-98-11-22-33     동적'
+      ].join('\n');
+    }
+
+    function runArpAudit() {
+      const raw = document.getElementById('arp-input').value || '';
+      const lines = raw.split(/\r?\n/);
+      const scanned = new Map();
+      const ipRe = /\b(\d{1,3}(?:\.\d{1,3}){3})\b/;
+      const macRe = /\b([0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5})\b/;
+
+      lines.forEach(line => {
+        const im = line.match(ipRe);
+        if (!im || !isValidIpv4(im[1])) return;
+        const ip = im[1];
+        // 멀티캐스트/브로드캐스트 제외
+        const first = Number(ip.split('.')[0]);
+        if (first >= 224 || ip.endsWith('.255')) return;
+        const mm = line.match(macRe);
+        const mac = mm ? formatMac(mm[1]) : '';
+        scanned.set(ip, mac);
+      });
+
+      if (!scanned.size) { toast('유효한 IPv4 주소가 포함된 스캔 결과를 입력해 주세요.', 'warning'); return; }
+
+      const regMap = new Map(state.records.filter(r => r.status !== '미사용').map(r => [r.ip.trim(), r]));
+      const ok = [], macDiff = [], rogue = [];
+
+      scanned.forEach((mac, ip) => {
+        const rec = regMap.get(ip);
+        if (!rec) {
+          rogue.push({ ip, mac });
+        } else if (mac && rec.mac && formatMac(rec.mac) !== mac) {
+          macDiff.push({ ip, host: rec.host, regMac: formatMac(rec.mac), scanMac: mac });
+        } else {
+          ok.push(ip);
+        }
+      });
+
+      document.getElementById('arp-result').innerHTML = `
+        <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px; font-size:12px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge b-ok">정상 일치 ${ok.length}건</span>
+            <span class="badge b-res">MAC 불일치 ${macDiff.length}건</span>
+            <span class="badge b-err">미등록(비인가) IP ${rogue.length}건</span>
+          </div>
+          ${rogue.length ? `<div><strong>🚨 대장에 미등록된 비인가/신규 IP:</strong><br/>${rogue.map(x => `<span class="mono">${esc(x.ip)}</span> (MAC: ${esc(x.mac || '미확인')}) <button class="btn-ghost" style="color:var(--primary); padding:1px 6px;" onclick="openIpDrawer(null,'${esc(x.ip)}','${esc(x.mac)}')">+ 즉시 등록</button>`).join('<br/>')}</div>` : ''}
+          ${macDiff.length ? `<div><strong>⚠️ MAC 주소 불일치 (장비 교체/IP 도용 의심):</strong><br/>${macDiff.map(x => `<span class="mono">${esc(x.ip)}</span> (${esc(x.host)}): 대장 <b>${esc(x.regMac)}</b> vs 스캔 <b>${esc(x.scanMac)}</b>`).join('<br/>')}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function runBulkImport() {
+      const lines = (document.getElementById('bulk-input').value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) { toast('붙여넣기 할 데이터가 없습니다.', 'warning'); return; }
+      pushUndo();
+      let added = 0, updated = 0;
+
+      lines.forEach(line => {
+        const delim = line.includes('\t') ? '\t' : ',';
+        const c = line.split(delim).map(s => s.trim().replace(/^"|"$/g, ''));
+        if (!isValidIpv4(c[0])) return;
+        const ip = c[0];
+        const prefix = ip.split('.').slice(0, 3).join('.');
+        const matchedSub = state.subnets.find(s => s.prefix === prefix) || getActiveSubnet();
+        const existing = state.records.find(r => r.ip === ip);
+
+        const obj = {
+          id: existing ? existing.id : uid('r'),
+          subnetId: matchedSub.id,
+          ip,
+          host: c[1] || `HOST-${getLastOctet(ip)}`,
+          mac: formatMac(c[2] || ''),
+          type: DEVICE_TYPES.includes(c[3]) ? c[3] : 'PC/노트북',
+          dept: c[4] || '',
+          user: c[5] || '',
+          loc: c[6] || '',
+          alloc: c[7] === 'DHCP예약' ? 'DHCP예약' : '고정',
+          status: ['사용중','예약','미사용','충돌주의'].includes(c[8]) ? c[8] : '사용중',
+          sapCode: c[9] || '',
+          note: c[10] || ''
+        };
+        if (existing) { Object.assign(existing, obj); updated++; }
+        else { state.records.push(obj); added++; }
+      });
+
+      saveLocal();
+      renderAll();
+      document.getElementById('bulk-input').value = '';
+      toast(`일괄 반영 완료: 신규 ${added}건, 업데이트 ${updated}건`, 'success', true);
+    }
+
+    function downloadBulkTemplate() {
+      const csv = '\uFEFFIP주소,호스트명,MAC주소,장비유형,부서,사용자,위치,할당방식,상태,SAP자산코드,비고\r\n192.168.10.25,PC-IT-05,00:1A:2B:3C:4D:25,PC/노트북,정보기술팀,홍길동,본사 5층,고정,사용중,10000105-0,신규 지급';
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'IP관리대장_일괄등록양식.csv');
+    }
+
+    /* =========================================================
+     * 7. 서브넷(CIDR) 계산기
+     * ========================================================= */
+    function runSubnetCalc() {
+      const ipStr = document.getElementById('calc-ip').value.trim();
+      const cidr = Number(document.getElementById('calc-cidr').value);
+      const out = document.getElementById('calc-output');
+      if (!isValidIpv4(ipStr)) {
+        out.innerHTML = `<div style="color:var(--danger); font-weight:700;">올바른 IPv4 주소를 입력해 주세요. (예: 192.168.10.1)</div>`;
+        return;
+      }
+      const ipInt = ipToInt(ipStr);
+      const maskInt = cidr === 0 ? 0 : ((0xFFFFFFFF << (32 - cidr)) >>> 0);
+      const wildInt = (~maskInt) >>> 0;
+      const netInt = (ipInt & maskInt) >>> 0;
+      const bcastInt = (netInt | wildInt) >>> 0;
+      const totalHosts = cidr >= 31 ? 0 : Math.pow(2, 32 - cidr) - 2;
+      const firstHost = totalHosts > 0 ? intToIp((netInt + 1) >>> 0) : '-';
+      const lastHost = totalHosts > 0 ? intToIp((bcastInt - 1) >>> 0) : '-';
+
+      const rows = [
+        ['네트워크 주소 (Network ID)', `${intToIp(netInt)} / ${cidr}`],
+        ['브로드캐스트 주소 (Broadcast)', intToIp(bcastInt)],
+        ['서브넷 마스크 (Subnet Mask)', intToIp(maskInt)],
+        ['와일드카드 마스크 (ACL용)', intToIp(wildInt)],
+        ['가용 호스트 IP 범위', `${firstHost} ~ ${lastHost}`],
+        ['총 할당 가능 호스트 수', `${totalHosts.toLocaleString('ko-KR')} 개`]
+      ];
+      out.innerHTML = rows.map(([k, v]) => `
+        <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:12px;">
+          <div style="font-size:11px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">${esc(k)}</div>
+          <div class="mono" style="font-size:15px; font-weight:800; color:var(--primary);">${esc(v)}</div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================
+     * 8. IP 드로어 & 서브넷 설정 모달
+     * ========================================================= */
+    function openIpDrawer(id = null, presetIp = '', presetMac = '') {
+      editingIpId = id;
+      const r = id ? state.records.find(x => x.id === id) : null;
+      const subSel = document.getElementById('in-subnetId');
+      subSel.innerHTML = state.subnets.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.prefix)}.0/24)</option>`).join('');
+
+      let targetSubId = r ? r.subnetId : state.activeSubnetId;
+      if (!r && presetIp && isValidIpv4(presetIp)) {
+        const pref = presetIp.split('.').slice(0, 3).join('.');
+        const foundSub = state.subnets.find(s => s.prefix === pref);
+        if (foundSub) targetSubId = foundSub.id;
+      }
+      subSel.value = targetSubId;
+
+      document.getElementById('drawer-title').textContent = r ? 'IP 할당 정보 수정' : '신규 IP 할당 등록';
+      const badge = document.getElementById('drawer-ip-badge');
+      if (r) { badge.textContent = r.ip; badge.classList.remove('hidden'); }
+      else badge.classList.add('hidden');
+      document.getElementById('btn-drawer-del').classList.toggle('hidden', !r);
+
+      document.getElementById('in-ip').value = r ? r.ip : (presetIp || findNextFreeIp(getActiveSubnet()) || '');
+      document.getElementById('in-status').value = r ? r.status : '사용중';
+      document.getElementById('in-alloc').value = r ? (r.alloc || '고정') : '고정';
+      document.getElementById('in-type').value = r ? r.type : 'PC/노트북';
+      document.getElementById('in-host').value = r ? r.host : '';
+      document.getElementById('in-mac').value = r ? (r.mac || '') : formatMac(presetMac);
+      document.getElementById('in-dept').value = r ? (r.dept || '') : '';
+      document.getElementById('in-user').value = r ? (r.user || '') : '';
+      document.getElementById('in-loc').value = r ? (r.loc || '') : '';
+      document.getElementById('in-sapCode').value = r ? (r.sapCode || '') : '';
+      document.getElementById('in-note').value = r ? (r.note || '') : '';
+
+      document.getElementById('drawer-backdrop').classList.add('show');
+      document.getElementById('ip-drawer').classList.add('open');
+    }
+
+    function onDrawerSubnetChange() {
+      if (editingIpId) return;
+      const sid = document.getElementById('in-subnetId').value;
+      const sub = state.subnets.find(s => s.id === sid);
+      if (sub) {
+        const nextIp = findNextFreeIp(sub);
+        if (nextIp) document.getElementById('in-ip').value = nextIp;
+      }
+    }
+
+    function closeIpDrawer() {
+      editingIpId = null;
+      document.getElementById('drawer-backdrop').classList.remove('show');
+      document.getElementById('ip-drawer').classList.remove('open');
+    }
+
+    function saveIpForm(e) {
+      e.preventDefault();
+      const ip = document.getElementById('in-ip').value.trim();
+      if (!isValidIpv4(ip)) { toast('올바른 IPv4 형식(예: 192.168.10.25)으로 입력해 주세요.', 'error'); return; }
+
+      const payload = {
+        subnetId: document.getElementById('in-subnetId').value,
+        ip,
+        status: document.getElementById('in-status').value,
+        alloc: document.getElementById('in-alloc').value,
+        type: document.getElementById('in-type').value,
+        host: document.getElementById('in-host').value.trim(),
+        mac: formatMac(document.getElementById('in-mac').value),
+        dept: document.getElementById('in-dept').value.trim(),
+        user: document.getElementById('in-user').value.trim(),
+        loc: document.getElementById('in-loc').value.trim(),
+        sapCode: document.getElementById('in-sapCode').value.trim(),
+        note: document.getElementById('in-note').value.trim()
+      };
+
+      const dup = state.records.find(x => x.ip === ip && x.id !== editingIpId && x.status !== '미사용');
+      if (dup && payload.status !== '미사용') {
+        toast(`주의: ${ip}는 이미 [${dup.host}]에 할당되어 있어 충돌 경고가 표시됩니다.`, 'warning');
+      }
+
+      if (editingIpId) {
+        const rec = state.records.find(x => x.id === editingIpId);
+        if (rec) Object.assign(rec, payload);
+        toast(`[${ip}] 정보가 수정되었습니다.`, 'success');
+      } else {
+        state.records.push({ id: uid('r'), ...payload });
+        toast(`[${ip}] 신규 IP가 할당되었습니다.`, 'success');
+      }
+
+      saveLocal();
+      closeIpDrawer();
+      renderAll();
+    }
+
+    function confirmDeleteIp(id) {
+      const r = state.records.find(x => x.id === id);
+      if (!r) return;
+      openModal('IP 할당 삭제', `<p><strong>${esc(r.ip)} (${esc(r.host)})</strong> 항목을 대장에서 삭제하시겠습니까?</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">취소</button>
+         <button class="btn btn-danger" onclick="pushUndo(); state.records=state.records.filter(x=>x.id!=='${r.id}'); saveLocal(); closeModal(); closeIpDrawer(); renderAll(); toast('IP 항목이 삭제되었습니다.','info',true);">삭제</button>`);
+    }
+
+    function openSubnetModal(sid = null) {
+      const s = sid ? state.subnets.find(x => x.id === sid) : null;
+      openModal(
+        s ? '서브넷(대역) 설정 수정' : '새 서브넷(VLAN) 대역 추가',
+        `
+          <form id="subnet-form" onsubmit="event.preventDefault(); saveSubnet('${sid || ''}')" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="form-grid-2">
+              <div class="field"><label>대역명 *</label><input id="m-s-name" type="text" class="input-ctrl" value="${esc(s?.name || '')}" placeholder="예: 본사 무선망" required /></div>
+              <div class="field"><label>VLAN 태그</label><input id="m-s-vlan" type="text" class="input-ctrl mono" value="${esc(s?.vlan || '')}" placeholder="예: VLAN 40" /></div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field"><label>C클래스 프리픽스 (앞 3옥텟) *</label><input id="m-s-prefix" type="text" class="input-ctrl mono" value="${esc(s?.prefix || '192.168.40')}" placeholder="192.168.40" required /></div>
+              <div class="field"><label>게이트웨이 끝자리 (1~254)</label><input id="m-s-gw" type="number" min="1" max="254" class="input-ctrl" value="${s?.gateway || 1}" /></div>
+            </div>
+            <div class="form-grid-3">
+              <div class="field"><label>DHCP 시작 (0=미사용)</label><input id="m-s-ds" type="number" min="0" max="254" class="input-ctrl" value="${s?.dhcpStart || 0}" /></div>
+              <div class="field"><label>DHCP 종료</label><input id="m-s-de" type="number" min="0" max="254" class="input-ctrl" value="${s?.dhcpEnd || 0}" /></div>
+              <div class="field"><label>DNS 서버</label><input id="m-s-dns" type="text" class="input-ctrl mono" value="${esc(s?.dns || '168.126.63.1')}" /></div>
+            </div>
+            <div class="field"><label>설명</label><input id="m-s-desc" type="text" class="input-ctrl" value="${esc(s?.desc || '')}" placeholder="용도 설명" /></div>
+          </form>
+        `,
+        `${s && state.subnets.length > 1 ? `<button class="btn btn-danger btn-sm" style="margin-right:auto;" onclick="deleteSubnet('${s.id}')">대역 삭제</button>` : ''}
+         <button class="btn btn-outline" onclick="closeModal()">취소</button>
+         <button class="btn btn-primary" onclick="saveSubnet('${sid || ''}')">저장</button>`
+      );
+    }
+
+    function saveSubnet(sid) {
+      const name = document.getElementById('m-s-name').value.trim();
+      const prefix = document.getElementById('m-s-prefix').value.trim();
+      if (!name || !/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(prefix)) {
+        toast('대역명과 올바른 3옥텟 프리픽스(예: 192.168.40)를 입력해 주세요.', 'warning');
+        return;
+      }
+      const obj = {
+        name,
+        vlan: document.getElementById('m-s-vlan').value.trim(),
+        prefix,
+        gateway: Number(document.getElementById('m-s-gw').value) || 1,
+        dhcpStart: Number(document.getElementById('m-s-ds').value) || 0,
+        dhcpEnd: Number(document.getElementById('m-s-de').value) || 0,
+        dns: document.getElementById('m-s-dns').value.trim(),
+        desc: document.getElementById('m-s-desc').value.trim()
+      };
+      if (sid) {
+        const s = state.subnets.find(x => x.id === sid);
+        if (s) Object.assign(s, obj);
+      } else {
+        const ns = { id: uid('sub'), ...obj };
+        state.subnets.push(ns);
+        state.activeSubnetId = ns.id;
+      }
+      saveLocal();
+      closeModal();
+      renderAll();
+      toast(sid ? '대역 설정이 수정되었습니다.' : '새 서브넷 대역이 추가되었습니다.', 'success');
+    }
+
+    function deleteSubnet(sid) {
+      if (state.subnets.length <= 1) return;
+      pushUndo();
+      state.subnets = state.subnets.filter(s => s.id !== sid);
+      state.records = state.records.filter(r => r.subnetId !== sid);
+      state.activeSubnetId = state.subnets[0].id;
+      saveLocal();
+      closeModal();
+      renderAll();
+      toast('서브넷 대역이 삭제되었습니다.', 'info', true);
+    }
+
+    /* =========================================================
+     * 9. 내보내기 / 백업 / 단일 HTML 공유
+     * ========================================================= */
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    function csvEsc(val) {
+      let s = val === null || val === undefined ? '' : String(val);
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportIpCsv() {
+      const headers = ['대역명','VLAN','IP주소','상태','할당방식','장비유형','호스트명','MAC주소','부서','사용자','위치','SAP자산코드','비고'];
+      const rows = [...state.records].sort((a, b) => ipToInt(a.ip) - ipToInt(b.ip)).map(r => {
+        const sub = state.subnets.find(s => s.id === r.subnetId);
+        return [sub?.name || '', sub?.vlan || '', r.ip, r.status, r.alloc, r.type, r.host, r.mac, r.dept, r.user, r.loc, r.sapCode, r.note].map(csvEsc).join(',');
+      });
+      const csv = '\uFEFF' + [headers.map(csvEsc).join(','), ...rows].join('\r\n');
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `사내_IP관리대장_${todayStr().replace(/-/g,'')}.csv`);
+      toast('전체 IP 관리대장 CSV를 다운로드했습니다.', 'success');
+    }
+
+    function exportReportCsv() {
+      const headers = ['대역명','VLAN','네트워크대역','게이트웨이','DHCP풀','고정사용중','예약','DHCP예약수','잔여가용IP','사용률(%)'];
+      const rows = state.subnets.map(s => {
+        const st = calcSubnetStats(s);
+        return [s.name, s.vlan, `${s.prefix}.0/24`, `${s.prefix}.${s.gateway||1}`, st.dhcpCount ? `.${s.dhcpStart}~.${s.dhcpEnd}` : '-', st.inUse, st.reserved, st.dhcpCount, st.freeCount, `${st.utilPct}%`].map(csvEsc).join(',');
+      });
+      const csv = '\uFEFF' + [headers.map(csvEsc).join(','), ...rows].join('\r\n');
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `IP대역별_최종수량리포트_${todayStr().replace(/-/g,'')}.csv`);
+      toast('대역별 최종 수량 리포트 CSV를 다운로드했습니다.', 'success');
+    }
+
+    async function copyReportSummary() {
+      const lines = [
+        `[사내 네트워크 IP 할당 현황 리포트] (${todayStr()})`,
+        '----------------------------------------'
+      ];
+      state.subnets.forEach(s => {
+        const st = calcSubnetStats(s);
+        lines.push(`■ ${s.name} (${s.prefix}.0/24, ${s.vlan || '-'}): 사용중 ${st.inUse} / 예약 ${st.reserved} / DHCP풀 ${st.dhcpCount} / 잔여 가용 ${st.freeCount}개 (사용률 ${st.utilPct}%)`);
+      });
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('보고용 IP 현황 요약이 클립보드에 복사되었습니다.', 'success');
+      } catch (e) { window.prompt('아래 내용을 복사하세요.', text); }
+    }
+
+    function exportJsonBackup() {
+      saveLocal(true);
+      downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' }), `ip_manager_backup_${todayStr().replace(/-/g,'')}.json`);
+      toast('JSON 백업 파일을 다운로드했습니다.', 'success');
+    }
+
+    function handleJsonImport(e) {
+      const file = e.target.files[0]; e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.subnets) || !Array.isArray(parsed.records)) {
+            toast('올바른 IP 관리대장 JSON 파일이 아닙니다.', 'error'); return;
+          }
+          pushUndo();
+          state = parsed;
+          saveLocal(true);
+          renderAll();
+          toast(`JSON 복원 완료 (대역 ${state.subnets.length}개, IP ${state.records.length}건)`, 'success', true);
+        } catch (err) { toast('JSON 파일 읽기 오류가 발생했습니다.', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportSelfContainedHtml() {
+      try {
+        saveLocal(true);
+        const clone = document.documentElement.cloneNode(true);
+        ['#toast-wrap', '#ip-map-grid', '#ip-tbody', '#rep-subnet-tbody', '#rep-type-tbody', '#rep-dept-tbody', '#arp-result'].forEach(sel => {
+          const el = clone.querySelector(sel);
+          if (el) el.innerHTML = '';
+        });
+        const bWrap = clone.querySelector('#wsl-banner-wrap');
+        if (bWrap) Array.from(bWrap.children).forEach(ch => { if (ch.tagName !== 'SCRIPT') ch.remove(); });
+        clone.querySelector('#ip-drawer')?.classList.remove('open');
+        clone.querySelector('#drawer-backdrop')?.classList.remove('show');
+        clone.querySelector('#modal-overlay')?.classList.remove('show');
+        clone.querySelector('#export-menu')?.classList.remove('open');
+
+        // 닫는 스크립트 태그 및 HTML 주석 깨짐 방지 이스케이프
+        const safeJson = JSON.stringify(state).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--');
+        clone.querySelector('#embedded-ip-data').textContent = safeJson;
+
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), `ip_manager_${todayStr().replace(/-/g,'')}.html`);
+        toast('현재 IP 대장 데이터가 포함된 단일 HTML 파일을 저장했습니다.', 'success');
+      } catch (err) { toast('HTML 저장 중 오류가 발생했습니다.', 'error'); }
+    }
+
+    function confirmResetSample() {
+      openModal('샘플 데이터 초기화', '<p>현재 IP 대장을 지우고 3개 대역 샘플 데이터로 초기화하시겠습니까?</p>',
+        `<button class="btn btn-outline" onclick="closeModal()">취소</button>
+         <button class="btn btn-primary" onclick="pushUndo(); state=createSampleState(); saveLocal(); closeModal(); renderAll(); toast('샘플 데이터로 초기화되었습니다.','success',true);">초기화</button>`);
+    }
+
+    function confirmClearAll() {
+      const sub = getActiveSubnet();
+      openModal('현재 대역 IP 비우기', `<p><strong>[${esc(sub.name)}]</strong> 대역의 모든 IP 할당 기록을 삭제하시겠습니까?</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">취소</button>
+         <button class="btn btn-danger" onclick="pushUndo(); state.records=state.records.filter(r=>r.subnetId!=='${sub.id}'); saveLocal(); closeModal(); renderAll(); toast('현재 대역 IP를 비웠습니다.','info',true);">비우기</button>`);
+    }
+
+    /* =========================================================
+     * 10. 모달, 드롭다운, 단축키, 초기화
+     * ========================================================= */
+    function openModal(title, bodyHtml, footHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-foot').innerHTML = footHtml;
+      document.getElementById('modal-overlay').classList.add('show');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+    function toggleMenu(e) { e.stopPropagation(); document.getElementById('export-menu').classList.toggle('open'); }
+    function closeMenu() { document.getElementById('export-menu')?.classList.remove('open'); }
+
+    document.addEventListener('click', (e) => { if (!e.target.closest('.dropdown-wrap')) closeMenu(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('modal-overlay').classList.contains('show')) closeModal();
+        else if (document.getElementById('ip-drawer').classList.contains('open')) closeIpDrawer();
+        else closeMenu();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      runSubnetCalc();
+    });
+  </script>
+</body>
+</html>
